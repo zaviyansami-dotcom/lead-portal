@@ -98,19 +98,23 @@
       <h3>Bulk Upload (500+ Sites via CSV / Excel)</h3>
       <div class="row" style="margin-bottom: 10px;">
         <div class="col">
-          <label>CSV / XLSX File Chunein (Columns: domain, emails, phones, added_by)</label>
+          <label>CSV / XLSX File Chunein (domain, emails, phones, added_by)</label>
           <input type="file" id="bulk-file" accept=".csv,.xlsx,.xls" />
         </div>
         <div class="col">
-          <label>Default Member Name (agar file mein added_by khali ho)</label>
-          <input type="text" id="bulk-member" placeholder="maslan: hassan" />
+          <label>Default Member Name (jis ki entry hai)</label>
+          <input type="text" id="bulk-member" placeholder="maslan: hassan ya sami" />
+        </div>
+        <div class="col">
+          <label>Save Date (Default: 30-Nov-2026)</label>
+          <input type="date" id="bulk-date" value="2026-11-30" />
         </div>
       </div>
       <div class="action-row">
         <button type="button" id="bulk-btn" class="btn-green" onclick="bulkUploadSites()">Verify Active & Bulk Save</button>
         <span id="bulk-progress" class="hint" style="margin:0;"></span>
       </div>
-      <div class="hint">Duplicate domains aur offline/invalid domains khud skip ho jayenge; sirf active + unique sites save hongi.</div>
+      <div class="hint">Duplicates aur offline/invalid domains skip honge; active + unique entries chuni gayi date (`30-nov-26`) aur member ke naam ke saath save hongi.</div>
     </div>
 
     <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;" />
@@ -296,6 +300,27 @@
     box.style.display = 'none';
   }
 
+  function toIsoTimestamp(dateVal, fallbackIso) {
+    if (!dateVal) return fallbackIso;
+    if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
+      return dateVal.toISOString();
+    }
+    const str = String(dateVal).trim();
+    if (!str) return fallbackIso;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return `${str}T12:00:00.000Z`;
+    }
+    const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (dmy) {
+      const dd = dmy[1].padStart(2, '0');
+      const mm = dmy[2].padStart(2, '0');
+      const yy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
+      return `${yy}-${mm}-${dd}T12:00:00.000Z`;
+    }
+    const parsed = new Date(str);
+    return isNaN(parsed.getTime()) ? fallbackIso : parsed.toISOString();
+  }
+
   function validateRowFields(rawDomain, rawEmails, rawPhones) {
     if (!rawDomain || rawDomain.includes('http://') || rawDomain.includes('https://') || rawDomain.includes('www.') || rawDomain.includes('/')) {
       return { ok: false, reason: "Domain mein http/https/www// allowed nahi" };
@@ -422,6 +447,8 @@
     const bulkBtn = document.getElementById('bulk-btn');
     const prog = document.getElementById('bulk-progress');
     const fallbackMember = (document.getElementById('bulk-member').value || currentUser.email.split('@')[0]).trim();
+    const selectedDateVal = document.getElementById('bulk-date').value || '2026-11-30';
+    const defaultIso = toIsoTimestamp(selectedDateVal, '2026-11-30T12:00:00.000Z');
 
     if (!fileInput.files || fileInput.files.length === 0) {
       return showMsg("Error: Pehle CSV ya Excel (.xlsx) file chunein.");
@@ -432,7 +459,7 @@
 
     try {
       const buf = await fileInput.files[0].arrayBuffer();
-      const wb = XLSX.read(buf, { type: 'array' });
+      const wb = XLSX.read(buf, { type: 'array', cellDates: true });
       const firstSheet = wb.SheetNames[0];
       const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: '' });
 
@@ -460,6 +487,7 @@
         const rawEmails = norm.emails || norm.email || '';
         const rawPhones = norm.phones || norm.phone || norm.contacts || '';
         const memberName = String(norm.added_by || norm.member || fallbackMember || '').trim() || currentUser.email.split('@')[0];
+        const rowIso = toIsoTimestamp(norm.date || norm.created_at, defaultIso);
 
         const check = validateRowFields(rawDomain, rawEmails, rawPhones);
         if (!check.ok) {
@@ -477,7 +505,8 @@
           domain: check.domain,
           emails: check.emails,
           phones: check.phones,
-          added_by: memberName
+          added_by: memberName,
+          created_at: rowIso
         });
       }
 
@@ -531,7 +560,7 @@
       fileInput.value = '';
 
       showMsg(
-        `Bulk Process Mukammal!\n• Saved (Active & Unique): ${savedCount}\n• Duplicates Skipped: ${duplicateCount}\n• Offline/Down Skipped: ${offlineCount}\n• Invalid Format Skipped: ${invalidCount}` +
+        `Bulk Process Mukammal (${selectedDateVal})!\n• Saved (Active & Unique): ${savedCount}\n• Duplicates Skipped: ${duplicateCount}\n• Offline/Down Skipped: ${offlineCount}\n• Invalid Format Skipped: ${invalidCount}` +
         (dbErrorCount ? `\n• DB Errors: ${dbErrorCount}` : ''),
         savedCount === 0
       );
