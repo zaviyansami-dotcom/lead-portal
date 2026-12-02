@@ -242,8 +242,8 @@
     .zone-box {
       border-radius: 12px;
       padding: 18px 20px;
-      border: 2px solid #dc2626;
-      background: #fef2f2;
+      border: 2px solid #f97316;
+      background: #fff7ed;
     }
     .zone-top {
       display: flex;
@@ -271,6 +271,21 @@
       margin-bottom: 10px;
       text-transform: capitalize;
     }
+    .zone-subgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .zone-mini {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
     .track {
       width: 100%;
       height: 16px;
@@ -284,7 +299,7 @@
       border-radius: 999px;
       transition: width 0.35s ease;
     }
-    .zone-desc { font-size: 13px; font-weight: 600; margin-top: 12px; line-height: 1.5; text-transform: capitalize; }
+    .zone-desc { font-size: 13px; font-weight: 600; margin-top: 12px; line-height: 1.55; text-transform: capitalize; }
     .summary-bar {
       display: flex;
       justify-content: space-between;
@@ -371,14 +386,14 @@
     }
     .modal-card {
       background: #ffffff;
-      max-width: 440px;
+      max-width: 450px;
       width: 100%;
       border-radius: 14px;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-      border-top: 5px solid var(--danger);
+      border-top: 5px solid #ea580c;
     }
-    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: var(--danger); text-transform: capitalize; }
+    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: #c2410c; text-transform: capitalize; }
     .modal-card p { margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; color: #334155; text-transform: capitalize; }
     .hidden { display: none !important; }
   </style>
@@ -395,14 +410,14 @@
 
   <div id="hassan-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3>Monthly Laptop Target Alert (10,000 Sites)</h3>
-      <p style="font-weight: 700; color: #991b1b;">
-        To Keep Your Laptop, You Must Complete 10,000 Sites Every Month — Failing To Reach The Target Puts Your Laptop At Risk.
+      <h3>Monthly Working Target Update (10,000 Sites — Sundays Off)</h3>
+      <p style="font-weight: 700; color: #334155;">
+        Monthly Target Is 10,000 Sites Across Working Days (Sundays Excluded). Progress Percentage Is Calculated Against Expected Working Days Completed So Far.
       </p>
-      <p id="hassan-modal-status" style="background: #fef2f2; padding: 10px 12px; border-radius: 8px; font-weight: 700; color: #7f1d1d;">
-        Loading Monthly Progress...
+      <p id="hassan-modal-status" style="background: #fff7ed; padding: 10px 12px; border-radius: 8px; font-weight: 700; color: #7c2d12;">
+        Loading Working-Day Progress...
       </p>
-      <button type="button" class="action-btn btn-danger" style="width: 100%;" onclick="closeHassanModal()">Acknowledge &amp; Continue</button>
+      <button type="button" class="action-btn" style="width: 100%;" onclick="closeHassanModal()">Acknowledge &amp; Continue</button>
     </div>
   </div>
 
@@ -519,19 +534,26 @@
       </div>
 
       <div id="section-zone" class="panel hidden">
-        <h2 class="panel-title">Monthly Target &amp; Laptop Zone Status</h2>
+        <h2 class="panel-title">Monthly Target &amp; Zone Status (Sundays Excluded)</h2>
         <div id="hassan-tracker-box" class="zone-box">
           <div class="zone-top">
             <div class="zone-heading" id="hassan-tracker-title">Monthly Target: 10,000 Sites</div>
             <span class="zone-chip" id="hassan-zone-badge">Checking</span>
           </div>
           <div class="zone-metrics">
-            <span id="hassan-progress-numbers">Completed: 0 / 10,000 Sites (0.00%)</span>
+            <span id="hassan-progress-numbers">Completed: 0 / 10,000 Sites</span>
             <span id="hassan-remaining-text">Remaining: 10,000 Sites</span>
           </div>
           <div class="track">
             <div class="fill" id="hassan-progress-bar"></div>
           </div>
+
+          <div class="zone-subgrid">
+            <div class="zone-mini" id="hassan-expected-to-date">Expected By Today: 0 Sites</div>
+            <div class="zone-mini" id="hassan-working-days-info">Working Days Passed: 0 / 0</div>
+            <div class="zone-mini" id="hassan-daily-pace-info">Required Pace: 0 Sites / Working Day</div>
+          </div>
+
           <div class="zone-desc" id="hassan-zone-advice"></div>
         </div>
       </div>
@@ -659,16 +681,55 @@
       document.getElementById('device-modal').classList.add('hidden');
     }
 
-    function showHassanModal(monthCount, pct, zoneLabel) {
+    function showHassanModal(summaryText) {
       const statusEl = document.getElementById('hassan-modal-status');
       if (statusEl) {
-        statusEl.innerText = `Current Month Progress: ${monthCount.toLocaleString('en-US')} / 10,000 Sites (${pct.toFixed(2)}%) — ${toTitleCase(zoneLabel)}`;
+        statusEl.innerText = toTitleCase(summaryText);
       }
       document.getElementById('hassan-modal').classList.remove('hidden');
     }
 
     function closeHassanModal() {
       document.getElementById('hassan-modal').classList.add('hidden');
+    }
+
+    function getMonthWorkingStats(now) {
+      const y = now.getFullYear();
+      const monthIdx = now.getMonth();
+      const daysInMonth = new Date(y, monthIdx + 1, 0).getDate();
+      const currentDay = now.getDate();
+
+      let totalWorkingDays = 0;
+      let elapsedWorkingDays = 0;
+      let remainingWorkingDays = 0;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(y, monthIdx, day);
+        const isSunday = d.getDay() === 0;
+        if (!isSunday) {
+          totalWorkingDays++;
+          if (day <= currentDay) {
+            elapsedWorkingDays++;
+          } else {
+            remainingWorkingDays++;
+          }
+        }
+      }
+
+      const effectiveElapsedDays = Math.max(1, elapsedWorkingDays);
+      const dailyQuota = HASSAN_TARGET / Math.max(1, totalWorkingDays);
+      const expectedToDate = Math.round(dailyQuota * effectiveElapsedDays);
+
+      return {
+        daysInMonth,
+        currentDay,
+        totalWorkingDays,
+        elapsedWorkingDays,
+        effectiveElapsedDays,
+        remainingWorkingDays,
+        dailyQuota,
+        expectedToDate
+      };
     }
 
     function getDateBoundsISO() {
@@ -682,8 +743,7 @@
       const endToday = new Date(`${dateStr}T23:59:59.999`);
       const startMonth = new Date(y, now.getMonth(), 1, 0, 0, 0, 0);
       const endMonth = new Date(y, now.getMonth() + 1, 0, 23, 59, 59, 999);
-      const daysInMonth = new Date(y, now.getMonth() + 1, 0).getDate();
-      const currentDayOfMonth = now.getDate();
+      const workStats = getMonthWorkingStats(now);
 
       return {
         dateStr,
@@ -693,8 +753,7 @@
         todayEndIso: endToday.toISOString(),
         monthStartIso: startMonth.toISOString(),
         monthEndIso: endMonth.toISOString(),
-        daysInMonth,
-        currentDayOfMonth
+        workStats
       };
     }
 
@@ -836,27 +895,41 @@
     }
 
     function evaluateHassanZone(monthCount, bounds) {
-      const pct = (monthCount / HASSAN_TARGET) * 100;
-      const expectedPct = (bounds.currentDayOfMonth / bounds.daysInMonth) * 100;
-      const remaining = Math.max(0, HASSAN_TARGET - monthCount);
-      const daysLeft = Math.max(1, bounds.daysInMonth - bounds.currentDayOfMonth + 1);
-      const requiredPerDay = Math.ceil(remaining / daysLeft);
+      const ws = bounds.workStats;
+      const pacePct = (monthCount / Math.max(1, ws.expectedToDate)) * 100;
+      const overallPct = (monthCount / HASSAN_TARGET) * 100;
+      const remainingTotal = Math.max(0, HASSAN_TARGET - monthCount);
+      const paceDiff = monthCount - ws.expectedToDate;
+      const daysLeftForPace = Math.max(1, ws.remainingWorkingDays + (new Date().getDay() !== 0 ? 1 : 0));
+      const requiredPerWorkingDay = Math.ceil(remainingTotal / daysLeftForPace);
 
-      if (pct >= 100) {
+      const paceNote = paceDiff >= 0
+        ? `${paceDiff.toLocaleString('en-US')} Sites Ahead Of Expected Pace`
+        : `${Math.abs(paceDiff).toLocaleString('en-US')} Sites Behind Expected Pace`;
+
+      if (monthCount >= HASSAN_TARGET || pacePct >= 100) {
         return {
-          pct,
-          label: "Target Completed — Safe",
+          pacePct,
+          overallPct,
+          remainingTotal,
+          requiredPerWorkingDay,
+          paceNote,
+          label: "Target On Track / Safe (100%+)",
           bg: "#f0fdf4",
           border: "#16a34a",
           pillBg: "#16a34a",
           pillColor: "#ffffff",
           barColor: "#16a34a",
           textColor: "#14532d",
-          advice: `Target Achieved (${pct.toFixed(2)}%). Your 10,000 Monthly Site Quota Is Complete And Your Laptop Is Safe.`
+          advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Keep Up This Steady Pace.`
         };
-      } else if (pct >= 80) {
+      } else if (pacePct >= 80) {
         return {
-          pct,
+          pacePct,
+          overallPct,
+          remainingTotal,
+          requiredPerWorkingDay,
+          paceNote,
           label: "Safe Zone (80% – 99%)",
           bg: "#f0fdf4",
           border: "#22c55e",
@@ -864,11 +937,15 @@
           pillColor: "#ffffff",
           barColor: "#22c55e",
           textColor: "#14532d",
-          advice: `You Are In The Safe Zone (${pct.toFixed(2)}%). ${remaining.toLocaleString('en-US')} Sites Remaining (~${requiredPerDay}/Day) To Finish The Monthly Goal.`
+          advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Aim For ~${requiredPerWorkingDay} Sites/Working Day To Stay Safe.`
         };
-      } else if (pct >= 50) {
+      } else if (pacePct >= 50) {
         return {
-          pct,
+          pacePct,
+          overallPct,
+          remainingTotal,
+          requiredPerWorkingDay,
+          paceNote,
           label: "Moderate Zone (50% – 79%)",
           bg: "#fefce8",
           border: "#eab308",
@@ -876,11 +953,15 @@
           pillColor: "#ffffff",
           barColor: "#eab308",
           textColor: "#713f12",
-          advice: `You Are In The Moderate Zone (${pct.toFixed(2)}% Actual Vs ${expectedPct.toFixed(1)}% Month Pace). Aim For ${requiredPerDay} Sites/Day To Reach The 80%+ Safe Zone.`
+          advice: `You Are In The Moderate Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Complete ~${requiredPerWorkingDay} Sites/Working Day To Move Into The Safe Zone.`
         };
-      } else if (pct >= 25) {
+      } else if (pacePct >= 25) {
         return {
-          pct,
+          pacePct,
+          overallPct,
+          remainingTotal,
+          requiredPerWorkingDay,
+          paceNote,
           label: "High Risk Zone (25% – 49%)",
           bg: "#fff7ed",
           border: "#f97316",
@@ -888,11 +969,15 @@
           pillColor: "#ffffff",
           barColor: "#f97316",
           textColor: "#7c2d12",
-          advice: `High Risk Zone (${pct.toFixed(2)}% Completed, ${remaining.toLocaleString('en-US')} Remaining). Increase Output To At Least ${requiredPerDay} Sites/Day To Protect Your Laptop.`
+          advice: `You Are Currently In The High Risk Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
         };
       } else {
         return {
-          pct,
+          pacePct,
+          overallPct,
+          remainingTotal,
+          requiredPerWorkingDay,
+          paceNote,
           label: "Critical Danger Zone (0% – 24%)",
           bg: "#fef2f2",
           border: "#dc2626",
@@ -900,7 +985,7 @@
           pillColor: "#ffffff",
           barColor: "#dc2626",
           textColor: "#7f1d1d",
-          advice: `Critical Danger Zone (${pct.toFixed(2)}% Completed, ${remaining.toLocaleString('en-US')} Remaining). Complete ${requiredPerDay} Sites/Day To Meet The 10,000 Monthly Target And Keep Your Laptop.`
+          advice: `You Are In The Critical Danger Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
         };
       }
     }
@@ -944,9 +1029,9 @@
       const zoneTabBtn = document.getElementById('tab-btn-zone');
       if (isHassanUser) {
         zoneTabBtn.classList.remove('hidden');
+        const ws = bounds.workStats;
         const zone = evaluateHassanZone(totalMonth, bounds);
-        const clampedBar = Math.min(100, Math.max(2, zone.pct));
-        const remaining = Math.max(0, HASSAN_TARGET - totalMonth);
+        const clampedBar = Math.min(100, Math.max(2, zone.pacePct));
 
         const trackerBox = document.getElementById('hassan-tracker-box');
         trackerBox.style.background = zone.bg;
@@ -958,16 +1043,23 @@
         badge.style.color = zone.pillColor;
 
         document.getElementById('hassan-tracker-title').innerText =
-          `Monthly Target (${bounds.displayMonth}): 10,000 Sites`;
+          `Monthly Target (${bounds.displayMonth}): 10,000 Sites (Sundays Off)`;
         document.getElementById('hassan-tracker-title').style.color = zone.textColor;
 
         document.getElementById('hassan-progress-numbers').innerText =
-          `Completed: ${totalMonth.toLocaleString('en-US')} / 10,000 Sites (${zone.pct.toFixed(2)}%)`;
+          `Completed: ${totalMonth.toLocaleString('en-US')} Sites (${zone.pacePct.toFixed(1)}% Of Working-Day Target | ${zone.overallPct.toFixed(2)}% Of 10,000)`;
         document.getElementById('hassan-progress-numbers').style.color = zone.textColor;
 
         document.getElementById('hassan-remaining-text').innerText =
-          `Remaining: ${remaining.toLocaleString('en-US')} Sites`;
+          `Remaining For Month: ${zone.remainingTotal.toLocaleString('en-US')} Sites`;
         document.getElementById('hassan-remaining-text').style.color = zone.textColor;
+
+        document.getElementById('hassan-expected-to-date').innerText =
+          `Expected By Day ${ws.currentDay} (${ws.elapsedWorkingDays} Working Days): ~${ws.expectedToDate.toLocaleString('en-US')} Sites`;
+        document.getElementById('hassan-working-days-info').innerText =
+          `Working Days: ${ws.elapsedWorkingDays} Done / ${ws.totalWorkingDays} Total (Sundays Excluded)`;
+        document.getElementById('hassan-daily-pace-info').innerText =
+          `Required Pace: ~${zone.requiredPerWorkingDay.toLocaleString('en-US')} Sites / Working Day`;
 
         const bar = document.getElementById('hassan-progress-bar');
         bar.style.width = `${clampedBar}%`;
@@ -978,7 +1070,9 @@
         adviceEl.style.color = zone.textColor;
 
         if (showPopupForHassan) {
-          showHassanModal(totalMonth, zone.pct, zone.label);
+          showHassanModal(
+            `Current Zone: ${zone.label}\nCompleted: ${totalMonth.toLocaleString('en-US')} Sites (${zone.pacePct.toFixed(1)}% Of Working-Day Pace)\nExpected By Today: ~${ws.expectedToDate.toLocaleString('en-US')} Sites (${zone.paceNote})`
+          );
         }
       } else {
         zoneTabBtn.classList.add('hidden');
