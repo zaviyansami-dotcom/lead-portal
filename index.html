@@ -404,6 +404,10 @@
       background: linear-gradient(135deg, #0d9488, #06b6d4) !important;
       box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25) !important;
     }
+    .btn-merge {
+      background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important;
+    }
     .preset-btn {
       background: var(--surface-2);
       color: var(--ink);
@@ -865,7 +869,7 @@
       <div id="section-add" class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Add New Site</h2>
-          <span class="smart-pill">Smart Auto-Clean Enabled</span>
+          <span class="smart-pill">3-Way Smart Email Merger &amp; Auto-Deduplicator</span>
         </div>
         <div class="row">
           <div class="col">
@@ -878,12 +882,13 @@
             />
           </div>
           <div class="col">
-            <label>Emails (Auto-Cleans &amp; Deduplicates)</label>
+            <label>Emails (Auto-Merges &amp; Skips Duplicates)</label>
             <input
               type="text"
               id="site-emails"
               placeholder="info@site.com, contact@site.com"
               onblur="smartCleanAddInputs()"
+              onpaste="setTimeout(smartCleanAddInputs, 20)"
             />
           </div>
           <div class="col">
@@ -899,6 +904,7 @@
         <div class="action-row">
           <button type="button" id="save-btn" class="action-btn" onclick="saveSite()">Verify &amp; Save Site</button>
           <button type="button" id="auto-fetch-btn" class="action-btn btn-fetch hidden" onclick="autoFetchDomainContacts()">Auto-Fetch Details</button>
+          <button type="button" class="action-btn btn-merge" onclick="mergeClipboardEmails()" title="Merge Emails Copied From Email Hunter Extension Without Removing Existing Ones">Merge Extension / Clipboard</button>
           <button type="button" class="action-btn btn-secondary" onclick="clearForm()">Clear</button>
           <span id="fetch-status-hint" class="hint hidden" style="margin: 0;"></span>
         </div>
@@ -921,7 +927,7 @@
           </div>
           <div class="col">
             <label>Entry Date</label>
-            <input type="date" id="bulk-date" value="2026-12-03" />
+            <input type="date" id="bulk-date" value="2026-12-04" />
           </div>
         </div>
         <div class="action-row">
@@ -1158,7 +1164,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 2200);
+      }, 2400);
     }
 
     // One-Click Copy Helper
@@ -1207,7 +1213,7 @@
         .replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
     }
 
-    // Smart Auto-Clean Functions
+    // Smart Auto-Clean & Deduplication Functions
     function smartCleanDomain(raw) {
       let d = String(raw || '').trim().toLowerCase();
       d = d.replace(/^mailto:/i, '');
@@ -1218,12 +1224,39 @@
       return d.trim();
     }
 
+    function extractAllEmailsFromText(raw) {
+      const normalized = String(raw || '')
+        .replace(/mailto:/gi, ' ')
+        .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi, '@')
+        .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi, '.');
+      const matches = normalized.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+      return [...new Set(matches.map(e => e.trim().toLowerCase().replace(/\.+$/, '')))];
+    }
+
     function smartCleanEmails(raw) {
+      const extracted = extractAllEmailsFromText(raw);
+      if (extracted.length > 0) {
+        return extracted.join(', ');
+      }
       const parts = String(raw || '')
         .split(/[,;\n\s]+/)
         .map(e => e.trim().toLowerCase().replace(/^mailto:/i, '').replace(/[,;]+$/, ''))
         .filter(Boolean);
       return [...new Set(parts)].join(', ');
+    }
+
+    function mergeUniqueEmails(...sources) {
+      const combined = new Set();
+      for (const src of sources) {
+        if (Array.isArray(src)) {
+          src.forEach(item => {
+            extractAllEmailsFromText(item).forEach(e => combined.add(e));
+          });
+        } else if (src) {
+          extractAllEmailsFromText(src).forEach(e => combined.add(e));
+        }
+      }
+      return [...combined];
     }
 
     function smartCleanPhones(raw) {
@@ -1241,6 +1274,35 @@
       if (dEl && dEl.value.trim()) dEl.value = smartCleanDomain(dEl.value);
       if (eEl && eEl.value.trim()) eEl.value = smartCleanEmails(eEl.value);
       if (pEl && pEl.value.trim()) pEl.value = smartCleanPhones(pEl.value);
+    }
+
+    // Merge Emails Copied From Email Hunter Extension / Clipboard
+    async function mergeClipboardEmails() {
+      const emailsInput = document.getElementById('site-emails');
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          return showMsg("Clipboard Access Not Supported. Paste Directly Into The Emails Box — Duplicates Will Auto-Skip.");
+        }
+        const clipText = await navigator.clipboard.readText();
+        const incoming = extractAllEmailsFromText(clipText);
+        if (incoming.length === 0) {
+          return showMsg("No Valid Email Addresses Found In Clipboard. Copy From Email Hunter Extension First.");
+        }
+
+        const beforeList = extractAllEmailsFromText(emailsInput.value);
+        const mergedList = mergeUniqueEmails(beforeList, incoming);
+        const newlyAddedCount = mergedList.length - beforeList.length;
+        const skippedCount = incoming.length - newlyAddedCount;
+
+        emailsInput.value = mergedList.join(', ');
+        showToast(`Merged: +${newlyAddedCount} New, ${skippedCount} Duplicate(s) Skipped`);
+        showMsg(
+          `Merged Extension/Clipboard Emails: ${newlyAddedCount} New Added, ${skippedCount} Duplicate(s) Skipped. Total: ${mergedList.length}.`,
+          false
+        );
+      } catch (err) {
+        showMsg("Browser Blocked Clipboard Read. Simply Paste Into The Emails Box — Duplicates Will Auto-Skip.");
+      }
     }
 
     function switchOptionTab(tabName) {
@@ -1711,6 +1773,7 @@
       loadSites();
     }
 
+    // Deep Server Auto-Fetch + Deduplicated Merge With Any Existing/Extension Emails
     async function autoFetchDomainContacts() {
       if (!isAdmin) return showMsg("Unauthorized: Auto-Fetch Is Restricted To Admin.");
 
@@ -1728,8 +1791,8 @@
 
       domainInput.value = cleanDomain;
       fetchBtn.disabled = true;
-      fetchBtn.innerText = "Fetching...";
-      hintEl.innerText = `Scanning ${cleanDomain} For Emails & Contacts...`;
+      fetchBtn.innerText = "Scanning Pages...";
+      hintEl.innerText = `Deep Scanning ${cleanDomain} (/contact, /about, mailto, obfuscated)...`;
 
       try {
         const res = await fetch(`/api/scrape-site?domain=${encodeURIComponent(cleanDomain)}`);
@@ -1743,23 +1806,31 @@
           return showMsg("Could Not Fetch Details For " + cleanDomain + ".");
         }
 
+        const existingEmails = extractAllEmailsFromText(emailsInput.value);
         const foundEmails = Array.isArray(json.emails) ? json.emails : [];
         const foundPhones = Array.isArray(json.phones) ? json.phones : [];
 
-        if (foundEmails.length > 0) {
-          emailsInput.value = smartCleanEmails([emailsInput.value, ...foundEmails].filter(Boolean).join(', '));
+        const mergedEmails = mergeUniqueEmails(existingEmails, foundEmails);
+        const newEmailsAdded = mergedEmails.length - existingEmails.length;
+        const skippedDuplicates = foundEmails.length - newEmailsAdded;
+
+        if (mergedEmails.length > 0) {
+          emailsInput.value = mergedEmails.join(', ');
         }
         if (foundPhones.length > 0) {
           phonesInput.value = smartCleanPhones([phonesInput.value, ...foundPhones].filter(Boolean).join(', '));
         }
 
         if (foundEmails.length > 0 || foundPhones.length > 0) {
-          hintEl.innerText = `Found ${foundEmails.length} Email(s) & ${foundPhones.length} Contact(s) On ${cleanDomain}`;
-          showToast(`Fetched ${foundEmails.length} Email(s) & ${foundPhones.length} Contact(s)`);
-          showMsg(`Auto-Fetched Details For ${cleanDomain}: ${foundEmails.length} Email(s), ${foundPhones.length} Contact(s).`, false);
+          hintEl.innerText = `Total Unique: ${mergedEmails.length} Email(s) (+${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped) & ${foundPhones.length} Contact(s)`;
+          showToast(`+${newEmailsAdded} New Email(s) Merged (${skippedDuplicates} Duplicate Skipped)`);
+          showMsg(
+            `Deep Scan Complete For ${cleanDomain}:\n• Total Unique Emails: ${mergedEmails.length} (${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped)\n• Contacts Found: ${foundPhones.length}`,
+            false
+          );
         } else if (json.alive) {
-          hintEl.innerText = `Site Is Active, But No Public Email/Phone Found Automatically.`;
-          showMsg(`${cleanDomain} Is Active, But No Public Email/Phone Was Found On Its Pages. Please Enter Manually.`, true);
+          hintEl.innerText = `Site Active, No Extra Public Email Found. You Can Use Merge Extension / Clipboard.`;
+          showMsg(`${cleanDomain} Is Active, But Blocked Server Scan Or Uses Dynamic Forms. Use Email Hunter Extension + 'Merge Extension / Clipboard'.`, true);
         } else {
           hintEl.innerText = `Site Did Not Respond Or Is Unreachable.`;
           showMsg(`${cleanDomain} Appears Offline Or Blocked Automated Requests.`, true);
