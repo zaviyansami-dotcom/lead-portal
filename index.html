@@ -1,98 +1,223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Z&amp;U Link Building Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #eef2ff;
+      --bg-accent: radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.12), transparent 42%),
+                   radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.10), transparent 40%),
+                   radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.09), transparent 45%);
+      --card: rgba(255, 255, 255, 0.96);
+      --surface: #f8fafc;
+      --surface-2: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --surface: #f8fafc;
+      --primary: #4f46e5;
+      --primary-2: #2563eb;
+      --primary-hover: #4338ca;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-line: #a7f3d0;
+      --blue-bg: #eff6ff;
+      --blue-line: #bfdbfe;
+      --violet: #7c3aed;
+      --violet-bg: #f5f3ff;
+      --violet-line: #ddd6fe;
+      --teal: #0d9488;
+      --danger: #dc2626;
+      --shadow-lg: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-accent: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
+                   radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12), transparent 40%);
+      --card: rgba(15, 23, 42, 0.94);
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+      --primary: #6366f1;
+      --primary-2: #3b82f6;
+      --primary-hover: #4f46e5;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-line: rgba(52, 211, 153, 0.3);
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-line: rgba(96, 165, 250, 0.3);
+      --violet: #a78bfa;
+      --violet-bg: rgba(139, 92, 246, 0.14);
+      --violet-line: rgba(167, 139, 250, 0.3);
+      --teal: #14b8a6;
+      --danger: #ef4444;
+      --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
     * { box-sizing: border-box; }
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-accent);
+      background-attachment: fixed;
       color: var(--ink);
       margin: 0;
-      padding: 24px 16px;
+      padding: 24px 16px 48px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
+
     .shell {
-      max-width: 1080px;
+      max-width: 1160px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 22px;
       padding: 28px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(12px);
     }
+
+    /* Brand Header */
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-      padding-bottom: 18px;
+      gap: 16px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--line);
     }
-    .brand-wrap {
+    .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       flex-wrap: wrap;
+    }
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32);
+      flex-shrink: 0;
     }
     .brand-title {
       margin: 0;
       font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--ink);
-      text-transform: capitalize;
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .pill-user {
-      background: #eff6ff;
+      background: var(--blue-bg);
       color: var(--primary);
-      border: 1px solid #bfdbfe;
+      border: 1px solid var(--blue-line);
       font-size: 13px;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       text-transform: capitalize;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
     }
     .pill-admin {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f172a, #334155);
       color: #ffffff;
       font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
+      font-weight: 800;
+      padding: 6px 13px;
       border-radius: 999px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       text-transform: capitalize;
     }
+    .theme-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .theme-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Colourful KPI Strip */
     .earnings-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin: 18px 0;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin: 22px 0;
     }
     .stat-tile {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 18px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    .stat-tile.emerald-card {
+      background: linear-gradient(135deg, var(--emerald-bg) 0%, var(--surface-2) 100%);
+      border-color: var(--emerald-line);
+    }
+    .stat-tile.blue-card {
+      background: linear-gradient(135deg, var(--blue-bg) 0%, var(--surface-2) 100%);
+      border-color: var(--blue-line);
+    }
+    .stat-tile.violet-card {
+      background: linear-gradient(135deg, var(--violet-bg) 0%, var(--surface-2) 100%);
+      border-color: var(--violet-line);
     }
     .stat-label {
       font-size: 12px;
@@ -102,74 +227,105 @@
       text-transform: capitalize;
     }
     .stat-value {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: var(--ink);
-      margin-top: 4px;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
     }
     .stat-badge {
-      background: #dcfce7;
-      color: var(--success);
-      font-size: 13px;
+      background: #10b981;
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 800;
-      padding: 6px 12px;
-      border-radius: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
     }
     .stat-badge.blue {
-      background: #dbeafe;
-      color: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
     }
+    .stat-badge.violet {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28);
+    }
+
+    /* Segmented Navigation */
     .option-nav {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 12px;
+      padding: 8px;
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      margin-bottom: 22px;
     }
     .nav-btn {
-      background: #ffffff;
-      color: var(--ink);
-      border: 1px solid #cbd5e1;
-      padding: 10px 16px;
-      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 18px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
       text-transform: capitalize;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }
     .nav-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+      color: var(--ink);
+      background: var(--surface-2);
     }
     .nav-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
     }
+
+    /* Panels & Inputs */
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
     }
     .panel-title {
-      margin: 0 0 14px 0;
-      font-size: 17px;
+      margin: 0;
+      font-size: 18px;
       font-weight: 800;
+      letter-spacing: -0.01em;
       text-transform: capitalize;
     }
-    .row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-    .col { flex: 1; min-width: 200px; }
+    .smart-pill {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-line);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+    .col { flex: 1; min-width: 210px; }
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      color: #334155;
+      color: var(--muted);
       margin-bottom: 6px;
       text-transform: capitalize;
     }
@@ -179,180 +335,241 @@
     input[type="date"],
     input[type="file"] {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       font-size: 14px;
-      background: #ffffff;
+      font-family: inherit;
+      background: var(--surface-2);
       color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     input:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
     }
     .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 68px; }
+    .pass-wrap input { padding-right: 72px; }
     .toggle-pass {
       position: absolute;
       right: 8px;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
       padding: 5px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-transform: capitalize;
     }
+
+    /* Buttons */
     button.action-btn {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #ffffff;
       border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
       font-size: 13px;
+      font-family: inherit;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       text-transform: capitalize;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
-    button.action-btn:hover:not(:disabled) { background: var(--primary-hover); }
+    button.action-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3);
+    }
     button.action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary { background: #64748b !important; }
+    .btn-secondary {
+      background: #64748b !important;
+      box-shadow: none !important;
+    }
     .btn-secondary:hover:not(:disabled) { background: #475569 !important; }
-    .btn-success { background: var(--success) !important; }
-    .btn-success:hover:not(:disabled) { background: #166534 !important; }
-    .btn-danger { background: var(--danger) !important; }
-    .btn-danger:hover:not(:disabled) { background: #991b1b !important; }
-    .btn-fetch { background: #0f766e !important; }
-    .btn-fetch:hover:not(:disabled) { background: #115e59 !important; }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981) !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
+    }
+    .btn-fetch {
+      background: linear-gradient(135deg, #0d9488, #06b6d4) !important;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25) !important;
+    }
     .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    /* Alerts & Hints */
     .msg {
-      padding: 12px 14px;
-      border-radius: 9px;
+      padding: 13px 16px;
+      border-radius: 12px;
       margin-bottom: 16px;
       display: none;
       font-size: 13px;
       font-weight: 700;
       white-space: pre-line;
     }
-    .error { background: #fef2f2; color: var(--danger); border: 1px solid #fca5a5; }
-    .success { background: #f0fdf4; color: var(--success); border: 1px solid #86efac; }
+    .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .success { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-transform: capitalize; }
+
+    /* Domain Check Card */
     .domain-lookup-card {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
     .domain-check-result {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       text-transform: capitalize;
     }
-    .domain-check-result.found {
-      background: #f0fdf4;
-      color: #14532d;
-      border: 1px solid #86efac;
-    }
-    .domain-check-result.not-found {
-      background: #fefce8;
-      color: #854d0e;
-      border: 1px solid #fde047;
-    }
+    .domain-check-result.found { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+    .domain-check-result.not-found { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
+
+    /* Hassan Zone Box */
     .zone-box {
-      border-radius: 12px;
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 20px;
       border: 2px solid #f97316;
       background: #fff7ed;
     }
-    .zone-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .zone-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .zone-heading { font-size: 16px; font-weight: 800; text-transform: capitalize; }
-    .zone-chip {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: capitalize;
-    }
-    .zone-metrics {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      text-transform: capitalize;
-    }
-    .zone-subgrid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin: 12px 0;
-    }
-    .zone-mini {
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(15, 23, 42, 0.1);
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: capitalize;
-    }
-    .track {
-      width: 100%;
-      height: 16px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
+    .zone-chip { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: capitalize; }
+    .zone-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 700; margin-bottom: 10px; text-transform: capitalize; }
+    .zone-subgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+    .zone-mini { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #0f172a; text-transform: capitalize; }
+    .track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease; }
     .zone-desc { font-size: 13px; font-weight: 600; margin-top: 12px; line-height: 1.55; text-transform: capitalize; }
+
+    /* Summary & Instant Filter Bar */
     .summary-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 10px 14px;
-      border-radius: 9px;
+      gap: 12px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-line);
+      color: var(--primary);
+      padding: 12px 16px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 800;
       margin-top: 12px;
       text-transform: capitalize;
     }
+    .quick-search-wrap {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .quick-search-wrap input {
+      max-width: 360px;
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+
+    /* Modern Data Table & Copy Chips */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
-      background: #ffffff;
       font-size: 13px;
     }
-    th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; color: #334155; text-transform: capitalize; }
-    .member-cell { text-transform: capitalize; }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface);
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: capitalize;
+    }
+    tbody tr:hover { background: rgba(79, 70, 229, 0.04); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .member-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .avatar-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 2px 4px 2px 0;
+      transition: all 0.15s ease;
+    }
+    .copy-chip:hover {
+      border-color: var(--primary);
+      background: var(--blue-bg);
+      color: var(--primary);
+    }
+    .copy-chip.email-chip {
+      background: var(--blue-bg);
+      border-color: var(--blue-line);
+      color: var(--primary);
+    }
+    .copy-chip.phone-chip {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-line);
+      color: var(--emerald);
+    }
+    .copy-icon {
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    /* Pagination & Member Checklist */
     .pagination-bar {
       display: flex;
       justify-content: space-between;
@@ -360,29 +577,29 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 14px;
-      padding: 10px 12px;
-      background: #ffffff;
+      padding: 12px 14px;
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 9px;
+      border-radius: 12px;
       text-transform: capitalize;
     }
     .page-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .page-btns button {
       border: none;
       padding: 6px 11px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-transform: capitalize;
     }
     .member-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
       padding: 8px 10px;
-      max-height: 110px;
+      max-height: 115px;
       overflow-y: auto;
-      background: #ffffff;
+      background: var(--surface-2);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -398,34 +615,67 @@
       text-transform: capitalize;
     }
     .member-item input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-    .member-actions { display: flex; justify-content: space-between; font-size: 12px; margin-top: 4px; text-transform: capitalize; }
-    .member-actions a { color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 600; }
+    .member-actions { display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px; text-transform: capitalize; }
+    .member-actions a { color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 700; }
     .member-actions a:hover { text-decoration: underline; }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      border-left: 4px solid #10b981;
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 9999;
       padding: 16px;
+      backdrop-filter: blur(4px);
     }
     .modal-card {
-      background: #ffffff;
+      background: var(--surface-2);
+      color: var(--ink);
       max-width: 450px;
       width: 100%;
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
       border-top: 5px solid #ea580c;
     }
-    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: #c2410c; text-transform: capitalize; }
-    .modal-card p { margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; color: #334155; text-transform: capitalize; }
+    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: #ea580c; text-transform: capitalize; }
+    .modal-card p { margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; text-transform: capitalize; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+
+  <div id="toast-container" class="toast-container"></div>
 
   <div id="device-modal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -438,10 +688,10 @@
   <div id="hassan-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3>Monthly Working Target Update (10,000 Sites — Sundays Off)</h3>
-      <p style="font-weight: 700; color: #334155;">
+      <p style="font-weight: 700;">
         Monthly Target Is 10,000 Sites Across Working Days (Sundays Excluded). Progress Percentage Is Calculated Against Expected Working Days Completed So Far.
       </p>
-      <p id="hassan-modal-status" style="background: #fff7ed; padding: 10px 12px; border-radius: 8px; font-weight: 700; color: #7c2d12;">
+      <p id="hassan-modal-status" style="background: #fff7ed; padding: 10px 12px; border-radius: 10px; font-weight: 700; color: #7c2d12;">
         Loading Working-Day Progress...
       </p>
       <button type="button" class="action-btn" style="width: 100%;" onclick="closeHassanModal()">Acknowledge &amp; Continue</button>
@@ -449,15 +699,24 @@
   </div>
 
   <div class="shell">
+    <!-- Auth Box -->
     <div id="auth-box">
       <div class="topbar">
-        <div class="brand-wrap">
-          <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-          <span class="pill-user">Portal Sign In</span>
+        <div class="brand-left">
+          <div class="brand-logo">Z&amp;U</div>
+          <div>
+            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
+            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="pill-user"><span class="live-dot"></span> Portal Sign In</span>
+          <button type="button" class="theme-btn" id="theme-toggle-auth" onclick="toggleTheme()">Dark Mode</button>
         </div>
       </div>
-      <div id="auth-msg" class="msg error" style="margin-top: 16px;"></div>
-      <div class="row" style="margin-top: 18px;">
+
+      <div id="auth-msg" class="msg error" style="margin-top: 18px;"></div>
+      <div class="row" style="margin-top: 20px;">
         <div class="col">
           <label>Email Address</label>
           <input type="email" id="login-email" placeholder="name@zaviyanteam.com" />
@@ -465,7 +724,7 @@
         <div class="col">
           <label>Password</label>
           <div class="pass-wrap">
-            <input type="password" id="login-pass" placeholder="Enter Password" />
+            <input type="password" id="login-pass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') login();" />
             <button
               type="button"
               id="toggle-pass-btn"
@@ -475,21 +734,30 @@
           </div>
         </div>
       </div>
-      <button type="button" id="login-btn" class="action-btn" onclick="login()">Sign In</button>
+      <button type="button" id="login-btn" class="action-btn" onclick="login()">Sign In To Portal</button>
     </div>
 
+    <!-- Main App Box -->
     <div id="app-box" class="hidden">
       <div class="topbar">
-        <div class="brand-wrap">
-          <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-          <span class="pill-user" id="user-display"></span>
-          <span id="admin-badge" class="pill-admin hidden">Admin</span>
+        <div class="brand-left">
+          <div class="brand-logo">Z&amp;U</div>
+          <div>
+            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
+            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
+          </div>
         </div>
-        <button type="button" class="action-btn btn-danger" onclick="logout()">Logout</button>
+        <div class="topbar-right">
+          <span class="pill-user"><span class="live-dot"></span> <span id="user-display"></span></span>
+          <span id="admin-badge" class="pill-admin hidden">Admin</span>
+          <button type="button" class="theme-btn" id="theme-toggle-app" onclick="toggleTheme()">Dark Mode</button>
+          <button type="button" class="action-btn btn-danger" onclick="logout()">Logout</button>
+        </div>
       </div>
 
+      <!-- KPI Strip -->
       <div class="earnings-strip">
-        <div class="stat-tile">
+        <div class="stat-tile emerald-card">
           <div>
             <div class="stat-label">Today's Earnings (<span id="calc-date-label"></span>)</div>
             <div class="stat-value" id="calc-today-formula">0 Sites × Rs. 2 = Rs. 0</div>
@@ -497,15 +765,24 @@
           <div class="stat-badge" id="calc-today-count">0</div>
         </div>
 
-        <div class="stat-tile">
+        <div class="stat-tile blue-card">
           <div>
             <div class="stat-label">Monthly Earnings (<span id="calc-month-label"></span>)</div>
             <div class="stat-value" id="calc-month-formula">0 Sites × Rs. 2 = Rs. 0</div>
           </div>
           <div class="stat-badge blue" id="calc-month-count">0</div>
         </div>
+
+        <div class="stat-tile violet-card hidden" id="admin-total-tile">
+          <div>
+            <div class="stat-label">Total Agency Database</div>
+            <div class="stat-value" id="calc-agency-total">0 Verified Sites</div>
+          </div>
+          <div class="stat-badge violet" id="calc-agency-badge">Live</div>
+        </div>
       </div>
 
+      <!-- Navigation Tabs -->
       <div class="option-nav">
         <button type="button" class="nav-btn active" id="tab-btn-add" onclick="switchOptionTab('add')">Add Site</button>
         <button type="button" class="nav-btn hidden" id="tab-btn-bulk" onclick="switchOptionTab('bulk')">Bulk Upload</button>
@@ -515,20 +792,39 @@
 
       <div id="status-msg" class="msg"></div>
 
+      <!-- Add New Site Panel -->
       <div id="section-add" class="panel">
-        <h2 class="panel-title">Add New Site</h2>
+        <div class="panel-header">
+          <h2 class="panel-title">Add New Site</h2>
+          <span class="smart-pill">Smart Auto-Clean Enabled</span>
+        </div>
         <div class="row">
           <div class="col">
-            <label>Domain (Example.com Only)</label>
-            <input type="text" id="site-domain" placeholder="example.com" />
+            <label>Domain (Auto-Cleans URLs)</label>
+            <input
+              type="text"
+              id="site-domain"
+              placeholder="Paste URL or domain (e.g. https://www.example.com/contact)"
+              onblur="smartCleanAddInputs()"
+            />
           </div>
           <div class="col">
-            <label>Emails (Comma-Separated)</label>
-            <input type="text" id="site-emails" placeholder="info@site.com, contact@site.com" />
+            <label>Emails (Auto-Cleans &amp; Deduplicates)</label>
+            <input
+              type="text"
+              id="site-emails"
+              placeholder="info@site.com, contact@site.com"
+              onblur="smartCleanAddInputs()"
+            />
           </div>
           <div class="col">
-            <label>Contact Numbers (Optional, Comma-Separated)</label>
-            <input type="text" id="site-phones" placeholder="Optional" />
+            <label>Contact Numbers (Optional)</label>
+            <input
+              type="text"
+              id="site-phones"
+              placeholder="Optional"
+              onblur="smartCleanAddInputs()"
+            />
           </div>
         </div>
         <div class="action-row">
@@ -539,8 +835,12 @@
         </div>
       </div>
 
+      <!-- Bulk Upload Panel -->
       <div id="section-bulk" class="panel hidden">
-        <h2 class="panel-title">Bulk Upload (CSV / Excel — Admin Only)</h2>
+        <div class="panel-header">
+          <h2 class="panel-title">Bulk Upload (CSV / Excel — Admin Only)</h2>
+          <span class="smart-pill">Auto-Clean &amp; Duplicate Shield</span>
+        </div>
         <div class="row">
           <div class="col">
             <label>Upload File (.csv, .xlsx, .xls)</label>
@@ -552,18 +852,21 @@
           </div>
           <div class="col">
             <label>Entry Date</label>
-            <input type="date" id="bulk-date" value="2026-11-30" />
+            <input type="date" id="bulk-date" value="2026-12-03" />
           </div>
         </div>
         <div class="action-row">
           <button type="button" id="bulk-btn" class="action-btn btn-success" onclick="bulkUploadSites()">Verify Active &amp; Bulk Save</button>
           <span id="bulk-progress" class="hint" style="margin: 0;"></span>
         </div>
-        <div class="hint">Duplicates And Offline Or Invalid Domains Are Automatically Skipped; Active And Unique Records Save With The Chosen Date And Member Name.</div>
+        <div class="hint">URLs, Spaces, Duplicates, And Offline Domains Are Automatically Cleaned Or Skipped.</div>
       </div>
 
+      <!-- Hassan Zone Panel -->
       <div id="section-zone" class="panel hidden">
-        <h2 class="panel-title">Monthly Target &amp; Zone Status (Sundays Excluded)</h2>
+        <div class="panel-header">
+          <h2 class="panel-title">Monthly Target &amp; Zone Status (Sundays Excluded)</h2>
+        </div>
         <div id="hassan-tracker-box" class="zone-box">
           <div class="zone-top">
             <div class="zone-heading" id="hassan-tracker-title">Monthly Target: 10,000 Sites</div>
@@ -587,8 +890,12 @@
         </div>
       </div>
 
+      <!-- History & Search Panel -->
       <div id="section-history" class="panel hidden">
-        <h2 class="panel-title" id="section-title">Today's Entries</h2>
+        <div class="panel-header">
+          <h2 class="panel-title" id="section-title">Today's Entries</h2>
+          <span class="smart-pill">Click Any Domain, Email, Or Phone To Copy</span>
+        </div>
 
         <div id="admin-controls" class="hidden">
           <div class="domain-lookup-card">
@@ -598,7 +905,7 @@
                 <input
                   type="text"
                   id="admin-domain-search"
-                  placeholder="Enter Domain (e.g. example.com)"
+                  placeholder="Enter Domain or paste full URL (auto-cleans)"
                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDomainAdmin(); }"
                 />
               </div>
@@ -639,24 +946,35 @@
           <span id="total-search-summary">Total Searched Sites: 0</span>
           <span id="page-indicator">Page 1 Of 1 (250 Per Page)</span>
         </div>
-        <div id="history-hint" class="hint"></div>
 
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 65px;">S.No</th>
-              <th>Date &amp; Time</th>
-              <th id="member-col-head">Member</th>
-              <th>Domain</th>
-              <th>Emails</th>
-              <th>Contacts</th>
-            </tr>
-          </thead>
-          <tbody id="sites-table"></tbody>
-        </table>
+        <div class="quick-search-wrap">
+          <input
+            type="text"
+            id="instant-table-filter"
+            placeholder="Instant Filter Loaded Rows (Type Domain, Email, Phone, Or Member)..."
+            oninput="applyInstantFilter()"
+          />
+          <span id="history-hint" class="hint" style="margin: 0;"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 65px;">S.No</th>
+                <th>Date &amp; Time</th>
+                <th id="member-col-head">Member</th>
+                <th>Domain (Click To Copy)</th>
+                <th>Emails (Click To Copy)</th>
+                <th>Contacts (Click To Copy)</th>
+              </tr>
+            </thead>
+            <tbody id="sites-table"></tbody>
+          </table>
+        </div>
 
         <div id="pagination-bar" class="pagination-bar hidden">
-          <span id="pagination-range-text" style="font-size: 13px; font-weight: 700; color: #334155;">Showing 1 – 250</span>
+          <span id="pagination-range-text" style="font-size: 13px; font-weight: 700;">Showing 1 – 250</span>
           <div class="page-btns">
             <button type="button" class="btn-secondary" id="prev-page-btn" onclick="changePage(-1)">Previous</button>
             <span id="page-numbers-wrap" style="display: flex; gap: 5px; flex-wrap: wrap;"></span>
@@ -682,8 +1000,83 @@
     let isAdmin = false;
     let isHassanUser = false;
     let currentData = [];
+    let filteredData = [];
     let currentPage = 1;
     let heartbeatTimer = null;
+
+    // Theme Switcher
+    function applySavedTheme() {
+      const saved = localStorage.getItem('zu_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      const label = saved === 'dark' ? 'Light Mode' : 'Dark Mode';
+      const b1 = document.getElementById('theme-toggle-auth');
+      const b2 = document.getElementById('theme-toggle-app');
+      if (b1) b1.innerText = label;
+      if (b2) b2.innerText = label;
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('zu_theme', next);
+      applySavedTheme();
+    }
+    applySavedTheme();
+
+    // Toast Notification
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerText = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    // One-Click Copy Helper
+    function copyValue(text, label = 'Value') {
+      const clean = String(text || '').trim();
+      if (!clean || clean === '-') return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).then(() => {
+          showToast(`Copied ${label}: ${clean}`);
+        }).catch(() => fallbackCopy(clean, label));
+      } else {
+        fallbackCopy(clean, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`Copied ${label}: ${text}`);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAvatarColor(name) {
+      const palette = ['#4f46e5', '#059669', '#0284c7', '#7c3aed', '#db2777', '#d97706', '#0d9488'];
+      const s = String(name || 'U').toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
+      return palette[Math.abs(hash) % palette.length];
+    }
 
     function toTitleCase(str) {
       return String(str || '')
@@ -691,14 +1084,40 @@
         .replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
     }
 
-    function normalizeDomainInput(raw) {
-      return String(raw || '')
-        .trim()
-        .toLowerCase()
-        .replace(/^https?:\/\//, '')
-        .replace(/^www\./, '')
-        .split('/')[0]
-        .trim();
+    // Smart Auto-Clean Functions
+    function smartCleanDomain(raw) {
+      let d = String(raw || '').trim().toLowerCase();
+      d = d.replace(/^mailto:/i, '');
+      d = d.replace(/^(https?:\/\/)+/i, '');
+      d = d.replace(/^www\./i, '');
+      d = d.split(/[\/?#\s]/)[0];
+      d = d.replace(/\.+$/, '');
+      return d.trim();
+    }
+
+    function smartCleanEmails(raw) {
+      const parts = String(raw || '')
+        .split(/[,;\n\s]+/)
+        .map(e => e.trim().toLowerCase().replace(/^mailto:/i, '').replace(/[,;]+$/, ''))
+        .filter(Boolean);
+      return [...new Set(parts)].join(', ');
+    }
+
+    function smartCleanPhones(raw) {
+      const parts = String(raw || '')
+        .split(/[,;\n]+/)
+        .map(p => p.trim().replace(/^tel:/i, '').replace(/\s+/g, ''))
+        .filter(Boolean);
+      return [...new Set(parts)].join(', ');
+    }
+
+    function smartCleanAddInputs() {
+      const dEl = document.getElementById('site-domain');
+      const eEl = document.getElementById('site-emails');
+      const pEl = document.getElementById('site-phones');
+      if (dEl && dEl.value.trim()) dEl.value = smartCleanDomain(dEl.value);
+      if (eEl && eEl.value.trim()) eEl.value = smartCleanEmails(eEl.value);
+      if (pEl && pEl.value.trim()) pEl.value = smartCleanPhones(pEl.value);
     }
 
     function switchOptionTab(tabName) {
@@ -743,9 +1162,7 @@
 
     function showHassanModal(summaryText) {
       const statusEl = document.getElementById('hassan-modal-status');
-      if (statusEl) {
-        statusEl.innerText = toTitleCase(summaryText);
-      }
+      if (statusEl) statusEl.innerText = toTitleCase(summaryText);
       document.getElementById('hassan-modal').classList.remove('hidden');
     }
 
@@ -768,11 +1185,8 @@
         const isSunday = d.getDay() === 0;
         if (!isSunday) {
           totalWorkingDays++;
-          if (day <= currentDay) {
-            elapsedWorkingDays++;
-          } else {
-            remainingWorkingDays++;
-          }
+          if (day <= currentDay) elapsedWorkingDays++;
+          else remainingWorkingDays++;
         }
       }
 
@@ -836,10 +1250,7 @@
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (fetchErr) {
-        console.warn('Session Lock Check Skipped:', fetchErr.message);
-        return true;
-      }
+      if (fetchErr) return true;
 
       const nowMs = Date.now();
       const isActiveElsewhere = existing &&
@@ -921,7 +1332,7 @@
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
         btn.disabled = false;
-        btn.innerText = "Sign In";
+        btn.innerText = "Sign In To Portal";
         authBox.innerText = toTitleCase(error.message);
         authBox.style.display = 'block';
         return;
@@ -929,11 +1340,9 @@
 
       const allowed = await claimSingleDeviceLock(data.user, true);
       btn.disabled = false;
-      btn.innerText = "Sign In";
+      btn.innerText = "Sign In To Portal";
 
-      if (allowed) {
-        initApp(data.user, true);
-      }
+      if (allowed) initApp(data.user, true);
     }
 
     async function logout() {
@@ -969,82 +1378,37 @@
 
       if (monthCount >= HASSAN_TARGET || pacePct >= 100) {
         return {
-          pacePct,
-          overallPct,
-          remainingTotal,
-          requiredPerWorkingDay,
-          paceNote,
+          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
           label: "Target On Track / Safe (100%+)",
-          bg: "#f0fdf4",
-          border: "#16a34a",
-          pillBg: "#16a34a",
-          pillColor: "#ffffff",
-          barColor: "#16a34a",
-          textColor: "#14532d",
+          bg: "#f0fdf4", border: "#16a34a", pillBg: "#16a34a", pillColor: "#ffffff", barColor: "#16a34a", textColor: "#14532d",
           advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Keep Up This Steady Pace.`
         };
       } else if (pacePct >= 80) {
         return {
-          pacePct,
-          overallPct,
-          remainingTotal,
-          requiredPerWorkingDay,
-          paceNote,
+          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
           label: "Safe Zone (80% – 99%)",
-          bg: "#f0fdf4",
-          border: "#22c55e",
-          pillBg: "#15803d",
-          pillColor: "#ffffff",
-          barColor: "#22c55e",
-          textColor: "#14532d",
+          bg: "#f0fdf4", border: "#22c55e", pillBg: "#15803d", pillColor: "#ffffff", barColor: "#22c55e", textColor: "#14532d",
           advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Aim For ~${requiredPerWorkingDay} Sites/Working Day To Stay Safe.`
         };
       } else if (pacePct >= 50) {
         return {
-          pacePct,
-          overallPct,
-          remainingTotal,
-          requiredPerWorkingDay,
-          paceNote,
+          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
           label: "Moderate Zone (50% – 79%)",
-          bg: "#fefce8",
-          border: "#eab308",
-          pillBg: "#ca8a04",
-          pillColor: "#ffffff",
-          barColor: "#eab308",
-          textColor: "#713f12",
+          bg: "#fefce8", border: "#eab308", pillBg: "#ca8a04", pillColor: "#ffffff", barColor: "#eab308", textColor: "#713f12",
           advice: `You Are In The Moderate Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Complete ~${requiredPerWorkingDay} Sites/Working Day To Move Into The Safe Zone.`
         };
       } else if (pacePct >= 25) {
         return {
-          pacePct,
-          overallPct,
-          remainingTotal,
-          requiredPerWorkingDay,
-          paceNote,
+          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
           label: "High Risk Zone (25% – 49%)",
-          bg: "#fff7ed",
-          border: "#f97316",
-          pillBg: "#ea580c",
-          pillColor: "#ffffff",
-          barColor: "#f97316",
-          textColor: "#7c2d12",
+          bg: "#fff7ed", border: "#f97316", pillBg: "#ea580c", pillColor: "#ffffff", barColor: "#f97316", textColor: "#7c2d12",
           advice: `You Are Currently In The High Risk Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
         };
       } else {
         return {
-          pacePct,
-          overallPct,
-          remainingTotal,
-          requiredPerWorkingDay,
-          paceNote,
+          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
           label: "Critical Danger Zone (0% – 24%)",
-          bg: "#fef2f2",
-          border: "#dc2626",
-          pillBg: "#dc2626",
-          pillColor: "#ffffff",
-          barColor: "#dc2626",
-          textColor: "#7f1d1d",
+          bg: "#fef2f2", border: "#dc2626", pillBg: "#dc2626", pillColor: "#ffffff", barColor: "#dc2626", textColor: "#7f1d1d",
           advice: `You Are In The Critical Danger Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
         };
       }
@@ -1085,6 +1449,15 @@
       document.getElementById('calc-month-count').innerText = totalMonth.toLocaleString('en-US');
       document.getElementById('calc-month-formula').innerText =
         `${totalMonth.toLocaleString('en-US')} Sites × Rs. ${RATE_PER_SITE} = Rs. ${monthEarning.toLocaleString('en-PK')}`;
+
+      if (isAdmin) {
+        const { count: allCnt, error: allErr } = await sb
+          .from('sites')
+          .select('*', { count: 'exact', head: true });
+        if (!allErr && typeof allCnt === 'number') {
+          document.getElementById('calc-agency-total').innerText = `${allCnt.toLocaleString('en-US')} Verified Sites`;
+        }
+      }
 
       const zoneTabBtn = document.getElementById('tab-btn-zone');
       if (isHassanUser) {
@@ -1152,12 +1525,14 @@
       const bulkTabBtn = document.getElementById('tab-btn-bulk');
       const autoFetchBtn = document.getElementById('auto-fetch-btn');
       const fetchHint = document.getElementById('fetch-status-hint');
+      const adminTotalTile = document.getElementById('admin-total-tile');
 
       if (isAdmin) {
         document.getElementById('admin-badge').classList.remove('hidden');
         bulkTabBtn.classList.remove('hidden');
         autoFetchBtn.classList.remove('hidden');
         fetchHint.classList.remove('hidden');
+        adminTotalTile.classList.remove('hidden');
         document.getElementById('admin-controls').classList.remove('hidden');
         document.getElementById('section-title').innerText = "Search & Team History";
         document.getElementById('member-col-head').classList.remove('hidden');
@@ -1169,6 +1544,7 @@
         bulkTabBtn.classList.add('hidden');
         autoFetchBtn.classList.add('hidden');
         fetchHint.classList.add('hidden');
+        adminTotalTile.classList.add('hidden');
         document.getElementById('admin-controls').classList.add('hidden');
         document.getElementById('section-title').innerText = "Today's Entries";
         document.getElementById('member-col-head').classList.add('hidden');
@@ -1182,13 +1558,14 @@
     async function autoFetchDomainContacts() {
       if (!isAdmin) return showMsg("Unauthorized: Auto-Fetch Is Restricted To Admin.");
 
+      smartCleanAddInputs();
       const domainInput = document.getElementById('site-domain');
       const emailsInput = document.getElementById('site-emails');
       const phonesInput = document.getElementById('site-phones');
       const fetchBtn = document.getElementById('auto-fetch-btn');
       const hintEl = document.getElementById('fetch-status-hint');
 
-      const cleanDomain = normalizeDomainInput(domainInput.value);
+      const cleanDomain = smartCleanDomain(domainInput.value);
       if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
         return showMsg("Please Enter A Valid Domain First (e.g. example.com).");
       }
@@ -1213,24 +1590,19 @@
         const foundEmails = Array.isArray(json.emails) ? json.emails : [];
         const foundPhones = Array.isArray(json.phones) ? json.phones : [];
 
-        if (foundEmails.length > 0 && !emailsInput.value.trim()) {
-          emailsInput.value = foundEmails.join(', ');
-        } else if (foundEmails.length > 0) {
-          const existing = new Set(emailsInput.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
-          foundEmails.forEach(e => existing.add(e));
-          emailsInput.value = [...existing].join(', ');
+        if (foundEmails.length > 0) {
+          const combinedEmails = [emailsInput.value, ...foundEmails].filter(Boolean).join(', ');
+          emailsInput.value = smartCleanEmails(combinedEmails);
         }
 
-        if (foundPhones.length > 0 && !phonesInput.value.trim()) {
-          phonesInput.value = foundPhones.join(', ');
-        } else if (foundPhones.length > 0) {
-          const existingP = new Set(phonesInput.value.split(',').map(s => s.trim()).filter(Boolean));
-          foundPhones.forEach(p => existingP.add(p));
-          phonesInput.value = [...existingP].join(', ');
+        if (foundPhones.length > 0) {
+          const combinedPhones = [phonesInput.value, ...foundPhones].filter(Boolean).join(', ');
+          phonesInput.value = smartCleanPhones(combinedPhones);
         }
 
         if (foundEmails.length > 0 || foundPhones.length > 0) {
           hintEl.innerText = `Found ${foundEmails.length} Email(s) & ${foundPhones.length} Contact(s) On ${cleanDomain}`;
+          showToast(`Fetched ${foundEmails.length} Email(s) & ${foundPhones.length} Contact(s)`);
           showMsg(`Auto-Fetched Details For ${cleanDomain}: ${foundEmails.length} Email(s), ${foundPhones.length} Contact(s).`, false);
         } else if (json.alive) {
           hintEl.innerText = `Site Is Active, But No Public Email/Phone Found Automatically.`;
@@ -1252,7 +1624,8 @@
       const inputEl = document.getElementById('admin-domain-search');
       const resBox = document.getElementById('domain-check-result');
       const btn = document.getElementById('domain-search-btn');
-      const queryDomain = normalizeDomainInput(inputEl.value);
+      const queryDomain = smartCleanDomain(inputEl.value);
+      inputEl.value = queryDomain;
 
       if (!queryDomain) {
         resBox.classList.add('hidden');
@@ -1295,9 +1668,11 @@
       }
 
       currentData = matches;
+      document.getElementById('instant-table-filter').value = '';
+      filteredData = [...currentData];
       currentPage = 1;
       document.getElementById('history-hint').innerText =
-        `Domain Search Results For "${queryDomain}" — Displaying Up To 250 Records Per Page.`;
+        `Domain Search Results For "${queryDomain}"`;
       renderCurrentPage();
     }
 
@@ -1387,8 +1762,8 @@
       container.innerHTML = entries.map(([key, rawName]) => {
         const checked = prevSelected.has(key) ? 'checked' : '';
         return `<label class="member-item">
-          <input type="checkbox" value="${rawName}" ${checked} onchange="updateSelectedMembersLabel()" />
-          <span>${toTitleCase(rawName)}</span>
+          <input type="checkbox" value="${escapeHtml(rawName)}" ${checked} onchange="updateSelectedMembersLabel()" />
+          <span>${escapeHtml(toTitleCase(rawName))}</span>
         </label>`;
       }).join('');
 
@@ -1435,25 +1810,21 @@
     }
 
     function validateRowFields(rawDomain, rawEmails, rawPhones) {
-      const cleanDomain = String(rawDomain || '').trim().toLowerCase();
-      if (!cleanDomain || cleanDomain.includes('http://') || cleanDomain.includes('https://') || cleanDomain.includes('www.') || cleanDomain.includes('/')) {
-        return { ok: false, reason: "Domain Cannot Contain Http, Https, Www, Or Slash" };
-      }
-      if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
+      const cleanDomain = smartCleanDomain(rawDomain);
+      if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
         return { ok: false, reason: "Invalid Domain Format" };
       }
 
-      const emailList = String(rawEmails || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+      const cleanedEmailsStr = smartCleanEmails(rawEmails);
+      const emailList = cleanedEmailsStr ? cleanedEmailsStr.split(', ').filter(Boolean) : [];
       if (emailList.length === 0 || !emailList.every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))) {
         return { ok: false, reason: "Valid Email Required" };
       }
 
-      let phoneList = [];
-      if (String(rawPhones || '').trim()) {
-        phoneList = String(rawPhones).split(',').map(p => p.trim().replace(/\s+/g, '')).filter(Boolean);
-        if (!phoneList.every(p => /^\+?[0-9()-]{7,20}$/.test(p))) {
-          return { ok: false, reason: "Invalid Phone Format" };
-        }
+      const cleanedPhonesStr = smartCleanPhones(rawPhones);
+      const phoneList = cleanedPhonesStr ? cleanedPhonesStr.split(', ').filter(Boolean) : [];
+      if (phoneList.length > 0 && !phoneList.every(p => /^\+?[0-9()-]{7,20}$/.test(p))) {
+        return { ok: false, reason: "Invalid Phone Format" };
       }
 
       return {
@@ -1475,10 +1846,11 @@
     }
 
     async function saveSite() {
+      smartCleanAddInputs();
       const btn = document.getElementById('save-btn');
-      const rawDomain = document.getElementById('site-domain').value.trim().toLowerCase();
+      const rawDomain = document.getElementById('site-domain').value;
       const rawEmails = document.getElementById('site-emails').value;
-      const rawPhones = document.getElementById('site-phones').value.trim();
+      const rawPhones = document.getElementById('site-phones').value;
 
       const parsed = validateRowFields(rawDomain, rawEmails, rawPhones);
       if (!parsed.ok) {
@@ -1488,7 +1860,7 @@
       btn.disabled = true;
       btn.innerText = "Verifying...";
 
-      const { data: exists, error: dupErr } = await sb.rpc('check_domain_exists', { check_domain: rawDomain });
+      const { data: exists, error: dupErr } = await sb.rpc('check_domain_exists', { check_domain: parsed.domain });
       if (dupErr) {
         btn.disabled = false;
         btn.innerText = "Verify & Save Site";
@@ -1497,14 +1869,14 @@
       if (exists) {
         btn.disabled = false;
         btn.innerText = "Verify & Save Site";
-        return showMsg("Duplicate Error: " + rawDomain + " Already Exists In The Database.");
+        return showMsg("Duplicate Error: " + parsed.domain + " Already Exists In The Database.");
       }
 
-      const alive = await isDomainAlive(rawDomain);
+      const alive = await isDomainAlive(parsed.domain);
       if (!alive) {
         btn.disabled = false;
         btn.innerText = "Verify & Save Site";
-        return showMsg("Offline Error: " + rawDomain + " Is Unreachable Or Inactive.");
+        return showMsg("Offline Error: " + parsed.domain + " Is Unreachable Or Inactive.");
       }
 
       const { error } = await sb.from('sites').insert([{
@@ -1523,6 +1895,7 @@
       }
 
       clearForm();
+      showToast(`Saved: ${parsed.domain}`);
       showMsg("Site Verified And Saved Successfully.", false);
       await updateCalculatorsAndHassanZone(false);
       if (isAdmin) await populateMembers();
@@ -1557,8 +1930,8 @@
       const bulkBtn = document.getElementById('bulk-btn');
       const prog = document.getElementById('bulk-progress');
       const fallbackMember = toTitleCase((document.getElementById('bulk-member').value || currentUser.email.split('@')[0]).trim());
-      const selectedDateVal = document.getElementById('bulk-date').value || '2026-11-30';
-      const defaultIso = toIsoTimestamp(selectedDateVal, '2026-11-30T12:00:00.000Z');
+      const selectedDateVal = document.getElementById('bulk-date').value || '2026-12-03';
+      const defaultIso = toIsoTimestamp(selectedDateVal, '2026-12-03T12:00:00.000Z');
 
       if (!fileInput.files || fileInput.files.length === 0) {
         return showMsg("Please Select A CSV Or Excel File First.");
@@ -1579,7 +1952,7 @@
           return showMsg("The Selected File Has No Rows.");
         }
 
-        prog.innerText = "Checking Duplicates And Formatting...";
+        prog.innerText = "Auto-Cleaning & Checking Duplicates...";
         const existingDomains = await fetchExistingDomainsSet();
         const seenInFile = new Set();
 
@@ -1593,7 +1966,7 @@
             norm[String(k).trim().toLowerCase()] = r[k];
           }
 
-          const rawDomain = String(norm.domain || norm.website || '').trim().toLowerCase();
+          const rawDomain = norm.domain || norm.website || '';
           const rawEmails = norm.emails || norm.email || '';
           const rawPhones = norm.phones || norm.phone || norm.contacts || '';
           const rawMem = String(norm.added_by || norm.member || fallbackMember || '').trim() || currentUser.email.split('@')[0];
@@ -1634,11 +2007,8 @@
           const activeBatch = [];
 
           batch.forEach((item, idx) => {
-            if (aliveFlags[idx]) {
-              activeBatch.push(item);
-            } else {
-              offlineCount++;
-            }
+            if (aliveFlags[idx]) activeBatch.push(item);
+            else offlineCount++;
           });
 
           if (activeBatch.length > 0) {
@@ -1692,7 +2062,7 @@
       if (isAdmin) {
         const from = document.getElementById('from-date').value;
         const to = document.getElementById('to-date').value;
-        const domainFilter = normalizeDomainInput((document.getElementById('admin-domain-search') || {}).value || '');
+        const domainFilter = smartCleanDomain((document.getElementById('admin-domain-search') || {}).value || '');
 
         if (domainFilter) {
           query = query.ilike('domain', `%${domainFilter}%`);
@@ -1750,27 +2120,45 @@
 
       if (filterBtn) filterBtn.disabled = false;
       currentData = allRows;
+      document.getElementById('instant-table-filter').value = '';
+      filteredData = [...currentData];
       currentPage = 1;
 
       if (isAdmin) {
         const from = document.getElementById('from-date').value;
         const to = document.getElementById('to-date').value;
-        const domainFilter = normalizeDomainInput((document.getElementById('admin-domain-search') || {}).value || '');
+        const domainFilter = smartCleanDomain((document.getElementById('admin-domain-search') || {}).value || '');
         const hasFilter = Boolean(selectedMembers.length > 0 || from || to || domainFilter);
         const memberText = selectedMembers.length > 0 ? selectedMembers.map(toTitleCase).join(', ') : 'All Members';
 
         document.getElementById('history-hint').innerText = hasFilter
-          ? `Filtered By ${memberText}${domainFilter ? ` & Domain "${domainFilter}"` : ''} — Displaying Up To 250 Records Per Page.`
-          : `All Team History — Displaying Up To 250 Records Per Page.`;
+          ? `Filtered By ${memberText}${domainFilter ? ` & Domain "${domainFilter}"` : ''}`
+          : `Showing All Team History`;
       } else {
-        document.getElementById('history-hint').innerText = `Showing Your Entries For Today.`;
+        document.getElementById('history-hint').innerText = `Showing Your Entries For Today`;
       }
 
       renderCurrentPage();
     }
 
+    function applyInstantFilter() {
+      const q = (document.getElementById('instant-table-filter').value || '').trim().toLowerCase();
+      if (!q) {
+        filteredData = [...currentData];
+      } else {
+        filteredData = currentData.filter(r =>
+          String(r.domain || '').toLowerCase().includes(q) ||
+          String(r.emails || '').toLowerCase().includes(q) ||
+          String(r.phones || '').toLowerCase().includes(q) ||
+          String(r.added_by || '').toLowerCase().includes(q)
+        );
+      }
+      currentPage = 1;
+      renderCurrentPage();
+    }
+
     function changePage(delta) {
-      const totalPages = Math.max(1, Math.ceil(currentData.length / PAGE_SIZE_UI));
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
       const next = currentPage + delta;
       if (next >= 1 && next <= totalPages) {
         currentPage = next;
@@ -1779,21 +2167,33 @@
     }
 
     function goToPage(pageNum) {
-      const totalPages = Math.max(1, Math.ceil(currentData.length / PAGE_SIZE_UI));
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
       if (pageNum >= 1 && pageNum <= totalPages) {
         currentPage = pageNum;
         renderCurrentPage();
       }
     }
 
+    function renderCopyChips(csvStr, typeClass, labelName) {
+      const items = String(csvStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (items.length === 0) return '<span style="color: var(--muted);">-</span>';
+      return items.map(item => {
+        const safe = escapeHtml(item);
+        return `<span class="copy-chip ${typeClass}" title="Click To Copy ${labelName}" onclick="copyValue('${safe}', '${labelName}')">
+          <span>${safe}</span>
+          <span class="copy-icon">📋</span>
+        </span>`;
+      }).join('');
+    }
+
     function renderCurrentPage() {
-      const totalCount = currentData.length;
+      const totalCount = filteredData.length;
       const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE_UI));
       if (currentPage > totalPages) currentPage = totalPages;
 
       const startIdx = (currentPage - 1) * PAGE_SIZE_UI;
       const endIdx = Math.min(startIdx + PAGE_SIZE_UI, totalCount);
-      const pageRows = currentData.slice(startIdx, endIdx);
+      const pageRows = filteredData.slice(startIdx, endIdx);
 
       document.getElementById('total-search-summary').innerText =
         `Total Searched Sites: ${totalCount.toLocaleString('en-US')}`;
@@ -1803,18 +2203,33 @@
       const tbody = document.getElementById('sites-table');
       if (pageRows.length === 0) {
         const colSpan = isAdmin ? 6 : 5;
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center; color: #64748b; padding: 18px;">No Matching Records Found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center; color: var(--muted); padding: 22px;">No Matching Records Found.</td></tr>`;
       } else {
         tbody.innerHTML = pageRows.map((row, idx) => {
           const dt = new Date(row.created_at).toLocaleString('en-GB');
-          const memberCell = isAdmin ? `<td class="member-cell"><strong>${toTitleCase(row.added_by)}</strong></td>` : '';
+          const memName = toTitleCase(row.added_by);
+          const initial = (memName[0] || 'U').toUpperCase();
+          const avatarBg = getAvatarColor(memName);
+          const memberCell = isAdmin
+            ? `<td><span class="member-badge-wrap"><span class="avatar-dot" style="background:${avatarBg};">${escapeHtml(initial)}</span>${escapeHtml(memName)}</span></td>`
+            : '';
+
+          const safeDomain = escapeHtml(row.domain);
+          const domainChip = `<span class="copy-chip" title="Click To Copy Domain" onclick="copyValue('${safeDomain}', 'Domain')">
+            <strong>${safeDomain}</strong>
+            <span class="copy-icon">📋</span>
+          </span>`;
+
+          const emailChips = renderCopyChips(row.emails, 'email-chip', 'Email');
+          const phoneChips = renderCopyChips(row.phones, 'phone-chip', 'Contact');
+
           return `<tr>
             <td><strong>${startIdx + idx + 1}</strong></td>
-            <td>${dt}</td>
+            <td style="white-space: nowrap; color: var(--muted); font-size: 12px;">${dt}</td>
             ${memberCell}
-            <td>${row.domain}</td>
-            <td>${row.emails}</td>
-            <td>${row.phones || '-'}</td>
+            <td>${domainChip}</td>
+            <td>${emailChips}</td>
+            <td>${phoneChips}</td>
           </tr>`;
         }).join('');
       }
@@ -1833,11 +2248,11 @@
         for (let p = 1; p <= totalPages; p++) {
           if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
             const activeStyle = p === currentPage
-              ? 'background: #1d4ed8; color: #ffffff;'
-              : 'background: #e2e8f0; color: #0f172a;';
+              ? 'background: #4f46e5; color: #ffffff;'
+              : 'background: var(--surface); color: var(--ink); border: 1px solid var(--line);';
             btnsHtml += `<button type="button" style="${activeStyle}" onclick="goToPage(${p})">${p}</button>`;
           } else if (Math.abs(p - currentPage) === 3) {
-            btnsHtml += `<span style="padding: 0 4px; color: #64748b;">...</span>`;
+            btnsHtml += `<span style="padding: 0 4px; color: var(--muted);">...</span>`;
           }
         }
         wrap.innerHTML = btnsHtml;
@@ -1848,9 +2263,9 @@
 
     function exportExcel() {
       if (!isAdmin) return alert("Unauthorized!");
-      if (currentData.length === 0) return alert("No Data Available To Export.");
+      if (filteredData.length === 0) return alert("No Data Available To Export.");
       const selectedMembers = getSelectedMembers();
-      const formatted = currentData.map((row, index) => ({
+      const formatted = filteredData.map((row, index) => ({
         "S.No": index + 1,
         "Date & Time": new Date(row.created_at).toLocaleString('en-GB'),
         "Added By": toTitleCase(row.added_by),
