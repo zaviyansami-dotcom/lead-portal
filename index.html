@@ -12,10 +12,10 @@
   <style>
     :root {
       --bg: #eef2ff;
-      --bg-accent: radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.12), transparent 42%),
-                   radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.10), transparent 40%),
-                   radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.09), transparent 45%);
-      --card: rgba(255, 255, 255, 0.96);
+      --bg-accent: radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.13), transparent 42%),
+                   radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.11), transparent 40%),
+                   radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.10), transparent 45%);
+      --card: rgba(255, 255, 255, 0.97);
       --surface: #f8fafc;
       --surface-2: #ffffff;
       --ink: #0f172a;
@@ -32,9 +32,12 @@
       --violet: #7c3aed;
       --violet-bg: #f5f3ff;
       --violet-line: #ddd6fe;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-line: #fde68a;
       --teal: #0d9488;
       --danger: #dc2626;
-      --shadow-lg: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 22px 48px -15px rgba(15, 23, 42, 0.13);
       --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
 
@@ -42,7 +45,7 @@
       --bg: #0b1120;
       --bg-accent: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
                    radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12), transparent 40%);
-      --card: rgba(15, 23, 42, 0.94);
+      --card: rgba(15, 23, 42, 0.95);
       --surface: #1e293b;
       --surface-2: #0f172a;
       --ink: #f1f5f9;
@@ -59,6 +62,9 @@
       --violet: #a78bfa;
       --violet-bg: rgba(139, 92, 246, 0.14);
       --violet-line: rgba(167, 139, 250, 0.3);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-line: rgba(251, 191, 36, 0.3);
       --teal: #14b8a6;
       --danger: #ef4444;
       --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
@@ -73,12 +79,12 @@
       background-attachment: fixed;
       color: var(--ink);
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 52px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .shell {
-      max-width: 1160px;
+      max-width: 1180px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--line);
@@ -105,9 +111,9 @@
       flex-wrap: wrap;
     }
     .brand-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
       background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
       color: #ffffff;
       font-weight: 800;
@@ -116,7 +122,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.34);
       flex-shrink: 0;
     }
     .brand-title {
@@ -148,7 +154,7 @@
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       text-transform: capitalize;
     }
     .live-dot {
@@ -172,7 +178,7 @@
       background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--line);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
@@ -200,12 +206,10 @@
       border: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      position: relative;
-      overflow: hidden;
     }
     .stat-tile:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14);
     }
     .stat-tile.emerald-card {
       background: linear-gradient(135deg, var(--emerald-bg) 0%, var(--surface-2) 100%);
@@ -273,9 +277,6 @@
       cursor: pointer;
       transition: all 0.18s ease;
       text-transform: capitalize;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
     }
     .nav-btn:hover {
       color: var(--ink);
@@ -315,7 +316,7 @@
       border: 1px solid var(--emerald-line);
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       text-transform: capitalize;
     }
@@ -370,7 +371,7 @@
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
       color: #ffffff;
       border: none;
-      padding: 11px 18px;
+      padding: 10px 17px;
       border-radius: 10px;
       font-size: 13px;
       font-family: inherit;
@@ -403,6 +404,22 @@
       background: linear-gradient(135deg, #0d9488, #06b6d4) !important;
       box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25) !important;
     }
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--blue-bg);
+    }
     .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
     /* Alerts & Hints */
@@ -429,14 +446,68 @@
     }
     .domain-check-result {
       margin-top: 12px;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.55;
       text-transform: capitalize;
     }
     .domain-check-result.found { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
     .domain-check-result.not-found { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
+
+    /* Filter Box */
+    .filter-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .preset-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+    .preset-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Team Pulse Strip */
+    .pulse-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .pulse-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pulse-k {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+    .pulse-v {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
 
     /* Hassan Zone Box */
     .zone-box {
@@ -475,12 +546,13 @@
     .quick-search-wrap {
       margin-top: 12px;
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
     }
     .quick-search-wrap input {
-      max-width: 360px;
+      max-width: 400px;
       padding: 9px 13px;
       font-size: 13px;
     }
@@ -564,10 +636,7 @@
       border-color: var(--emerald-line);
       color: var(--emerald);
     }
-    .copy-icon {
-      font-size: 11px;
-      opacity: 0.75;
-    }
+    .copy-icon { font-size: 11px; opacity: 0.75; }
 
     /* Pagination & Member Checklist */
     .pagination-bar {
@@ -597,9 +666,9 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px 10px;
-      max-height: 115px;
+      max-height: 118px;
       overflow-y: auto;
-      background: var(--surface-2);
+      background: var(--surface);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -894,18 +963,18 @@
       <div id="section-history" class="panel hidden">
         <div class="panel-header">
           <h2 class="panel-title" id="section-title">Today's Entries</h2>
-          <span class="smart-pill">Click Any Domain, Email, Or Phone To Copy</span>
+          <span class="smart-pill">Click Any Chip To Copy • Shortcut: Ctrl + /</span>
         </div>
 
         <div id="admin-controls" class="hidden">
           <div class="domain-lookup-card">
             <div class="row" style="margin-bottom: 0; align-items: flex-end;">
               <div class="col" style="min-width: 260px;">
-                <label>Check Or Search Any Site / Domain In Software</label>
+                <label>Check Single Or Multiple Domains In Software</label>
                 <input
                   type="text"
                   id="admin-domain-search"
-                  placeholder="Enter Domain or paste full URL (auto-cleans)"
+                  placeholder="Enter domain or paste multiple (e.g. site1.com, site2.com)"
                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDomainAdmin(); }"
                 />
               </div>
@@ -917,27 +986,62 @@
             <div id="domain-check-result" class="domain-check-result hidden"></div>
           </div>
 
-          <div class="row">
-            <div class="col" style="min-width: 220px;">
-              <label>Members (Select One Or More)</label>
-              <div id="member-checklist" class="member-box"></div>
-              <div class="member-actions">
-                <span id="selected-members-label" class="hint" style="margin: 0;">All Members</span>
-                <a onclick="clearSelectedMembers()">Clear Selection</a>
+          <div class="filter-card">
+            <div class="row" style="margin-bottom: 0; align-items: flex-start;">
+              <div class="col" style="min-width: 220px;">
+                <label>Members (Select One Or More)</label>
+                <div id="member-checklist" class="member-box"></div>
+                <div class="member-actions">
+                  <span id="selected-members-label" class="hint" style="margin: 0;">All Members</span>
+                  <a onclick="clearSelectedMembers()">Clear Selection</a>
+                </div>
+              </div>
+              <div class="col">
+                <label>From Date</label>
+                <input type="date" id="from-date" />
+              </div>
+              <div class="col">
+                <label>To Date</label>
+                <input type="date" id="to-date" />
+              </div>
+              <div class="col" style="display: flex; flex-direction: column; gap: 8px; min-width: 220px;">
+                <label>Actions</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" id="filter-btn" class="action-btn" onclick="loadSites()">Filter History</button>
+                  <button type="button" class="action-btn btn-secondary" onclick="filterMyTodayAdmin()">My Today</button>
+                </div>
+                <button type="button" class="action-btn btn-success" style="width: 100%;" onclick="exportExcel()">Export Excel (.xlsx)</button>
               </div>
             </div>
-            <div class="col">
-              <label>From Date</label>
-              <input type="date" id="from-date" />
+
+            <div class="preset-bar">
+              <div class="preset-group">
+                <span class="hint" style="margin: 0; font-weight: 700;">Quick Ranges:</span>
+                <button type="button" class="preset-btn" onclick="applyDatePreset('today')">Today</button>
+                <button type="button" class="preset-btn" onclick="applyDatePreset('7days')">Last 7 Days</button>
+                <button type="button" class="preset-btn" onclick="applyDatePreset('month')">This Month</button>
+                <button type="button" class="preset-btn" onclick="applyDatePreset('all')">All Dates</button>
+              </div>
             </div>
-            <div class="col">
-              <label>To Date</label>
-              <input type="date" id="to-date" />
+          </div>
+
+          <!-- Team Pulse Strip -->
+          <div class="pulse-grid" id="admin-pulse-grid">
+            <div class="pulse-box">
+              <span class="pulse-k">Active Members In View</span>
+              <span class="pulse-v" id="pulse-members-count">0</span>
             </div>
-            <div class="col" style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; min-width: 280px;">
-              <button type="button" id="filter-btn" class="action-btn" onclick="loadSites()">Filter History</button>
-              <button type="button" class="action-btn btn-secondary" onclick="filterMyTodayAdmin()">My Today</button>
-              <button type="button" class="action-btn btn-success" onclick="exportExcel()">Export Excel (.xlsx)</button>
+            <div class="pulse-box">
+              <span class="pulse-k">Extracted Emails In View</span>
+              <span class="pulse-v" id="pulse-emails-count">0</span>
+            </div>
+            <div class="pulse-box">
+              <span class="pulse-k">Extracted Contacts In View</span>
+              <span class="pulse-v" id="pulse-phones-count">0</span>
+            </div>
+            <div class="pulse-box">
+              <span class="pulse-k">Est. Value (@ Rs. 2)</span>
+              <span class="pulse-v" id="pulse-value-rs">Rs. 0</span>
             </div>
           </div>
         </div>
@@ -951,7 +1055,7 @@
           <input
             type="text"
             id="instant-table-filter"
-            placeholder="Instant Filter Loaded Rows (Type Domain, Email, Phone, Or Member)..."
+            placeholder="Instant Filter Loaded Rows (Domain, Email, Phone, Or Member)..."
             oninput="applyInstantFilter()"
           />
           <span id="history-hint" class="hint" style="margin: 0;"></span>
@@ -1003,6 +1107,25 @@
     let filteredData = [];
     let currentPage = 1;
     let heartbeatTimer = null;
+
+    // Keyboard Shortcut Ctrl + /
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault();
+        if (!currentUser) return;
+        const histVisible = !document.getElementById('section-history').classList.contains('hidden');
+        if (histVisible && isAdmin) {
+          const domInp = document.getElementById('admin-domain-search');
+          if (domInp) domInp.focus();
+        } else if (histVisible) {
+          const instInp = document.getElementById('instant-table-filter');
+          if (instInp) instInp.focus();
+        } else {
+          const addDom = document.getElementById('site-domain');
+          if (addDom) addDom.focus();
+        }
+      }
+    });
 
     // Theme Switcher
     function applySavedTheme() {
@@ -1229,6 +1352,39 @@
         monthEndIso: endMonth.toISOString(),
         workStats
       };
+    }
+
+    function formatLocalYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function applyDatePreset(preset) {
+      const now = new Date();
+      const fromEl = document.getElementById('from-date');
+      const toEl = document.getElementById('to-date');
+      if (!fromEl || !toEl) return;
+
+      if (preset === 'today') {
+        const s = formatLocalYMD(now);
+        fromEl.value = s;
+        toEl.value = s;
+      } else if (preset === '7days') {
+        const past = new Date(now);
+        past.setDate(now.getDate() - 6);
+        fromEl.value = formatLocalYMD(past);
+        toEl.value = formatLocalYMD(now);
+      } else if (preset === 'month') {
+        const first = new Date(now.getFullYear(), now.getMonth(), 1);
+        fromEl.value = formatLocalYMD(first);
+        toEl.value = formatLocalYMD(now);
+      } else if (preset === 'all') {
+        fromEl.value = '';
+        toEl.value = '';
+      }
+      loadSites();
     }
 
     function generateToken() {
@@ -1591,13 +1747,10 @@
         const foundPhones = Array.isArray(json.phones) ? json.phones : [];
 
         if (foundEmails.length > 0) {
-          const combinedEmails = [emailsInput.value, ...foundEmails].filter(Boolean).join(', ');
-          emailsInput.value = smartCleanEmails(combinedEmails);
+          emailsInput.value = smartCleanEmails([emailsInput.value, ...foundEmails].filter(Boolean).join(', '));
         }
-
         if (foundPhones.length > 0) {
-          const combinedPhones = [phonesInput.value, ...foundPhones].filter(Boolean).join(', ');
-          phonesInput.value = smartCleanPhones(combinedPhones);
+          phonesInput.value = smartCleanPhones([phonesInput.value, ...foundPhones].filter(Boolean).join(', '));
         }
 
         if (foundEmails.length > 0 || foundPhones.length > 0) {
@@ -1619,60 +1772,86 @@
       }
     }
 
+    // Supports Single OR Multiple Domain Check
     async function searchDomainAdmin() {
       if (!isAdmin) return;
       const inputEl = document.getElementById('admin-domain-search');
       const resBox = document.getElementById('domain-check-result');
       const btn = document.getElementById('domain-search-btn');
-      const queryDomain = smartCleanDomain(inputEl.value);
-      inputEl.value = queryDomain;
 
-      if (!queryDomain) {
+      const rawParts = String(inputEl.value || '')
+        .split(/[,;\n]+/)
+        .map(smartCleanDomain)
+        .filter(Boolean);
+      const uniqueDomains = [...new Set(rawParts)];
+
+      if (uniqueDomains.length === 0) {
         resBox.classList.add('hidden');
         return loadSites();
       }
 
+      inputEl.value = uniqueDomains.join(', ');
       btn.disabled = true;
       btn.innerText = "Checking...";
-      document.getElementById('history-hint').innerText = `Searching Software For "${queryDomain}"...`;
+      document.getElementById('history-hint').innerText = `Checking ${uniqueDomains.length} Domain(s) In Database...`;
 
-      const { data, error } = await sb
-        .from('sites')
-        .select('*')
-        .ilike('domain', `%${queryDomain}%`)
-        .order('created_at', { ascending: false })
-        .limit(1000);
+      const collected = [];
+      const existingMap = new Map();
+      const missingDomains = [];
+
+      for (const dom of uniqueDomains) {
+        const { data, error } = await sb
+          .from('sites')
+          .select('*')
+          .ilike('domain', `%${dom}%`)
+          .order('created_at', { ascending: false })
+          .limit(200);
+
+        if (!error && data && data.length > 0) {
+          const exact = data.find(r => String(r.domain || '').trim().toLowerCase() === dom);
+          if (exact) {
+            existingMap.set(dom, exact);
+          }
+          data.forEach(r => {
+            if (!collected.some(x => x.id === r.id)) collected.push(r);
+          });
+        } else {
+          missingDomains.push(dom);
+        }
+      }
 
       btn.disabled = false;
       btn.innerText = "Check Site";
 
-      if (error) {
-        document.getElementById('history-hint').innerText = "";
-        return alert(toTitleCase(error.message));
-      }
-
-      const matches = data || [];
-      const exactMatch = matches.find(r => String(r.domain || '').trim().toLowerCase() === queryDomain);
-
       resBox.classList.remove('hidden', 'found', 'not-found');
-      if (exactMatch) {
-        const addedDate = new Date(exactMatch.created_at).toLocaleString('en-GB');
-        resBox.classList.add('found');
-        resBox.innerText = `Status: Already Exists In Software — ${exactMatch.domain} | Added By: ${toTitleCase(exactMatch.added_by)} | Date: ${addedDate}`;
-      } else if (matches.length > 0) {
-        resBox.classList.add('found');
-        resBox.innerText = `Exact Domain "${queryDomain}" Not Found, But ${matches.length} Similar Domain(s) Exist In Software.`;
+      if (uniqueDomains.length === 1) {
+        const qDom = uniqueDomains[0];
+        const exactMatch = existingMap.get(qDom);
+        if (exactMatch) {
+          const addedDate = new Date(exactMatch.created_at).toLocaleString('en-GB');
+          resBox.classList.add('found');
+          resBox.innerText = `Status: Already Exists In Software — ${exactMatch.domain} | Added By: ${toTitleCase(exactMatch.added_by)} | Date: ${addedDate}`;
+        } else if (collected.length > 0) {
+          resBox.classList.add('found');
+          resBox.innerText = `Exact Domain "${qDom}" Not Found, But ${collected.length} Similar Domain(s) Exist In Software.`;
+        } else {
+          resBox.classList.add('not-found');
+          resBox.innerText = `Status: Not Found In Software — "${qDom}" Is Not Added Yet.`;
+        }
       } else {
-        resBox.classList.add('not-found');
-        resBox.innerText = `Status: Not Found In Software — "${queryDomain}" Is Not Added Yet.`;
+        const foundCount = existingMap.size;
+        const notFoundCount = missingDomains.length;
+        resBox.classList.add(foundCount > 0 ? 'found' : 'not-found');
+        resBox.innerText =
+          `Multi-Domain Check (${uniqueDomains.length} Checked): ${foundCount} Already Exist | ${notFoundCount} Not In Software` +
+          (notFoundCount > 0 ? `\nFresh / Missing: ${missingDomains.join(', ')}` : '');
       }
 
-      currentData = matches;
+      currentData = collected;
       document.getElementById('instant-table-filter').value = '';
       filteredData = [...currentData];
       currentPage = 1;
-      document.getElementById('history-hint').innerText =
-        `Domain Search Results For "${queryDomain}"`;
+      document.getElementById('history-hint').innerText = `Showing Matches For ${uniqueDomains.join(', ')}`;
       renderCurrentPage();
     }
 
@@ -1930,8 +2109,8 @@
       const bulkBtn = document.getElementById('bulk-btn');
       const prog = document.getElementById('bulk-progress');
       const fallbackMember = toTitleCase((document.getElementById('bulk-member').value || currentUser.email.split('@')[0]).trim());
-      const selectedDateVal = document.getElementById('bulk-date').value || '2026-12-03';
-      const defaultIso = toIsoTimestamp(selectedDateVal, '2026-12-03T12:00:00.000Z');
+      const selectedDateVal = document.getElementById('bulk-date').value || formatLocalYMD(new Date());
+      const defaultIso = toIsoTimestamp(selectedDateVal, `${selectedDateVal}T12:00:00.000Z`);
 
       if (!fileInput.files || fileInput.files.length === 0) {
         return showMsg("Please Select A CSV Or Excel File First.");
@@ -2141,6 +2320,29 @@
       renderCurrentPage();
     }
 
+    function updateAdminPulse(rows) {
+      if (!isAdmin) return;
+      const membersSet = new Set();
+      let emailTotal = 0;
+      let phoneTotal = 0;
+
+      for (const r of rows) {
+        if (r.added_by) membersSet.add(String(r.added_by).trim().toLowerCase());
+        if (r.emails) {
+          emailTotal += String(r.emails).split(',').map(s => s.trim()).filter(Boolean).length;
+        }
+        if (r.phones) {
+          phoneTotal += String(r.phones).split(',').map(s => s.trim()).filter(Boolean).length;
+        }
+      }
+
+      const estValue = rows.length * RATE_PER_SITE;
+      document.getElementById('pulse-members-count').innerText = membersSet.size.toLocaleString('en-US');
+      document.getElementById('pulse-emails-count').innerText = emailTotal.toLocaleString('en-US');
+      document.getElementById('pulse-phones-count').innerText = phoneTotal.toLocaleString('en-US');
+      document.getElementById('pulse-value-rs').innerText = `Rs. ${estValue.toLocaleString('en-PK')}`;
+    }
+
     function applyInstantFilter() {
       const q = (document.getElementById('instant-table-filter').value || '').trim().toLowerCase();
       if (!q) {
@@ -2187,6 +2389,8 @@
     }
 
     function renderCurrentPage() {
+      updateAdminPulse(filteredData);
+
       const totalCount = filteredData.length;
       const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE_UI));
       if (currentPage > totalPages) currentPage = totalPages;
