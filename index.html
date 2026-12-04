@@ -231,7 +231,7 @@
       text-transform: capitalize;
     }
     .stat-value {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--ink);
       margin-top: 6px;
@@ -833,7 +833,7 @@
         <div class="stat-tile emerald-card">
           <div>
             <div class="stat-label">Today's Earnings (<span id="calc-date-label"></span>)</div>
-            <div class="stat-value" id="calc-today-formula">0 Sites × Rs. 2 = Rs. 0</div>
+            <div class="stat-value" id="calc-today-formula">0 Sites = Rs. 0</div>
           </div>
           <div class="stat-badge" id="calc-today-count">0</div>
         </div>
@@ -841,7 +841,7 @@
         <div class="stat-tile blue-card">
           <div>
             <div class="stat-label">Monthly Earnings (<span id="calc-month-label"></span>)</div>
-            <div class="stat-value" id="calc-month-formula">0 Sites × Rs. 2 = Rs. 0</div>
+            <div class="stat-value" id="calc-month-formula">0 Sites = Rs. 0</div>
           </div>
           <div class="stat-badge blue" id="calc-month-count">0</div>
         </div>
@@ -868,12 +868,12 @@
       <!-- Add New Site Panel -->
       <div id="section-add" class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Add New Site</h2>
-          <span class="smart-pill">3-Way Smart Email Merger &amp; Auto-Deduplicator</span>
+          <h2 class="panel-title">Add New Site (Rs. 0.75 / Site)</h2>
+          <span class="smart-pill">Auto-Fetch + 3-Way Smart Email Merger</span>
         </div>
         <div class="row">
           <div class="col">
-            <label>Domain (Auto-Cleans URLs)</label>
+            <label>Domain (Press Tab To Auto-Fetch)</label>
             <input
               type="text"
               id="site-domain"
@@ -905,10 +905,10 @@
         </div>
         <div class="action-row">
           <button type="button" id="save-btn" class="action-btn" onclick="saveSite()">Verify &amp; Save Site</button>
-          <button type="button" id="auto-fetch-btn" class="action-btn btn-fetch hidden" onclick="autoFetchDomainContacts()">Auto-Fetch Details</button>
+          <button type="button" id="auto-fetch-btn" class="action-btn btn-fetch" onclick="autoFetchDomainContacts()">Auto-Fetch Details</button>
           <button type="button" class="action-btn btn-merge" onclick="mergeClipboardEmails()" title="Merge Emails Copied From Email Hunter Extension Without Removing Existing Ones">Merge Extension / Clipboard</button>
           <button type="button" class="action-btn btn-secondary" onclick="clearForm()">Clear</button>
-          <span id="fetch-status-hint" class="hint hidden" style="margin: 0;"></span>
+          <span id="fetch-status-hint" class="hint" style="margin: 0;"></span>
         </div>
       </div>
 
@@ -929,7 +929,7 @@
           </div>
           <div class="col">
             <label>Entry Date</label>
-            <input type="date" id="bulk-date" value="2026-12-04" />
+            <input type="date" id="bulk-date" value="2026-12-05" />
           </div>
         </div>
         <div class="action-row">
@@ -1048,7 +1048,7 @@
               <span class="pulse-v" id="pulse-phones-count">0</span>
             </div>
             <div class="pulse-box">
-              <span class="pulse-k">Est. Value (@ Rs. 2)</span>
+              <span class="pulse-k">Est. Value (Old Rs.2 / New Rs.0.75)</span>
               <span class="pulse-v" id="pulse-value-rs">Rs. 0</span>
             </div>
           </div>
@@ -1103,7 +1103,12 @@
     const ADMIN_EMAIL = "sami@zaviyanteam.com";
     const HASSAN_EMAIL = "hassan@zaviyanteam.com";
     const PAGE_SIZE_UI = 250;
-    const RATE_PER_SITE = 2;
+
+    // Rate Transition: Purani sites Rs. 2 par mehfooz, is waqt ke baad Rs. 0.75 (75 Paisa)
+    const OLD_RATE_PER_SITE = 2;
+    const NEW_RATE_PER_SITE = 0.75;
+    const RATE_CUTOFF_ISO = "2026-12-05T02:31:00+05:00";
+
     const HASSAN_TARGET = 10000;
     const SESSION_STALE_MS = 12 * 60 * 60 * 1000;
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1116,6 +1121,20 @@
     let currentPage = 1;
     let heartbeatTimer = null;
     let lastFetchedDomain = '';
+
+    function getSiteRate(createdAt) {
+      if (!createdAt) return NEW_RATE_PER_SITE;
+      return new Date(createdAt).getTime() < new Date(RATE_CUTOFF_ISO).getTime()
+        ? OLD_RATE_PER_SITE
+        : NEW_RATE_PER_SITE;
+    }
+
+    function formatRs(amount) {
+      const rounded = Math.round(amount * 100) / 100;
+      return Number.isInteger(rounded)
+        ? rounded.toLocaleString('en-PK')
+        : rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
     // Keyboard Shortcut Ctrl + /
     document.addEventListener('keydown', (e) => {
@@ -1299,7 +1318,7 @@
       }
     }
 
-    // Domain likh kar Tab dabate hi Auto-Fetch chalana
+    // Domain likh kar Tab dabate hi Auto-Fetch chalana (Tamam members + Admin ke liye)
     function handleDomainKeyDown(e) {
       if (e.key === 'Tab') {
         const domEl = document.getElementById('site-domain');
@@ -1308,7 +1327,7 @@
 
         if (cleanDomain && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
           if (domEl) domEl.value = cleanDomain;
-          if (isAdmin && typeof autoFetchDomainContacts === 'function') {
+          if (typeof autoFetchDomainContacts === 'function') {
             if (!emailsEl || !emailsEl.value.trim() || cleanDomain !== lastFetchedDomain) {
               lastFetchedDomain = cleanDomain;
               autoFetchDomainContacts();
@@ -1674,6 +1693,46 @@
       }
     }
 
+    async function calculateMemberRangeEarnings(myName, startIso, endIso) {
+      let oldCount = 0;
+      let newCount = 0;
+      const pageSize = 1000;
+      let fromIdx = 0;
+
+      while (true) {
+        const { data, error } = await sb
+          .from('sites')
+          .select('created_at')
+          .ilike('added_by', myName)
+          .gte('created_at', startIso)
+          .lte('created_at', endIso)
+          .range(fromIdx, fromIdx + pageSize - 1);
+
+        if (error || !data || data.length === 0) break;
+
+        for (const r of data) {
+          if (getSiteRate(r.created_at) === OLD_RATE_PER_SITE) oldCount++;
+          else newCount++;
+        }
+
+        if (data.length < pageSize) break;
+        fromIdx += pageSize;
+      }
+
+      const totalSites = oldCount + newCount;
+      const totalAmount = (oldCount * OLD_RATE_PER_SITE) + (newCount * NEW_RATE_PER_SITE);
+      return { oldCount, newCount, totalSites, totalAmount };
+    }
+
+    function formatEarningSummary(stats) {
+      if (stats.oldCount > 0 && stats.newCount > 0) {
+        return `${stats.totalSites.toLocaleString('en-US')} Sites = Rs. ${formatRs(stats.totalAmount)} (${stats.oldCount}×2 + ${stats.newCount}×0.75)`;
+      } else if (stats.oldCount > 0) {
+        return `${stats.oldCount.toLocaleString('en-US')} Sites × Rs. ${OLD_RATE_PER_SITE} = Rs. ${formatRs(stats.totalAmount)}`;
+      }
+      return `${stats.newCount.toLocaleString('en-US')} Sites × Rs. ${NEW_RATE_PER_SITE.toFixed(2)} = Rs. ${formatRs(stats.totalAmount)}`;
+    }
+
     async function updateCalculatorsAndHassanZone(showPopupForHassan = false) {
       if (!currentUser) return;
       const myName = currentUser.email.split('@')[0];
@@ -1682,33 +1741,14 @@
       document.getElementById('calc-date-label').innerText = bounds.displayDate;
       document.getElementById('calc-month-label').innerText = bounds.displayMonth;
 
-      const { count: todayCnt, error: todayErr } = await sb
-        .from('sites')
-        .select('*', { count: 'exact', head: true })
-        .ilike('added_by', myName)
-        .gte('created_at', bounds.todayStartIso)
-        .lte('created_at', bounds.todayEndIso);
+      const todayStats = await calculateMemberRangeEarnings(myName, bounds.todayStartIso, bounds.todayEndIso);
+      document.getElementById('calc-today-count').innerText = todayStats.totalSites.toLocaleString('en-US');
+      document.getElementById('calc-today-formula').innerText = formatEarningSummary(todayStats);
 
-      const totalToday = (!todayErr && typeof todayCnt === 'number') ? todayCnt : 0;
-      const todayEarning = totalToday * RATE_PER_SITE;
-
-      document.getElementById('calc-today-count').innerText = totalToday.toLocaleString('en-US');
-      document.getElementById('calc-today-formula').innerText =
-        `${totalToday.toLocaleString('en-US')} Sites × Rs. ${RATE_PER_SITE} = Rs. ${todayEarning.toLocaleString('en-PK')}`;
-
-      const { count: monthCnt, error: monthErr } = await sb
-        .from('sites')
-        .select('*', { count: 'exact', head: true })
-        .ilike('added_by', myName)
-        .gte('created_at', bounds.monthStartIso)
-        .lte('created_at', bounds.monthEndIso);
-
-      const totalMonth = (!monthErr && typeof monthCnt === 'number') ? monthCnt : 0;
-      const monthEarning = totalMonth * RATE_PER_SITE;
-
+      const monthStats = await calculateMemberRangeEarnings(myName, bounds.monthStartIso, bounds.monthEndIso);
+      const totalMonth = monthStats.totalSites;
       document.getElementById('calc-month-count').innerText = totalMonth.toLocaleString('en-US');
-      document.getElementById('calc-month-formula').innerText =
-        `${totalMonth.toLocaleString('en-US')} Sites × Rs. ${RATE_PER_SITE} = Rs. ${monthEarning.toLocaleString('en-PK')}`;
+      document.getElementById('calc-month-formula').innerText = formatEarningSummary(monthStats);
 
       if (isAdmin) {
         const { count: allCnt, error: allErr } = await sb
@@ -1787,11 +1827,13 @@
       const fetchHint = document.getElementById('fetch-status-hint');
       const adminTotalTile = document.getElementById('admin-total-tile');
 
+      // Auto-Fetch Details tamam employees + admin sab ke liye enable hai
+      autoFetchBtn.classList.remove('hidden');
+      fetchHint.classList.remove('hidden');
+
       if (isAdmin) {
         document.getElementById('admin-badge').classList.remove('hidden');
         bulkTabBtn.classList.remove('hidden');
-        autoFetchBtn.classList.remove('hidden');
-        fetchHint.classList.remove('hidden');
         adminTotalTile.classList.remove('hidden');
         document.getElementById('admin-controls').classList.remove('hidden');
         document.getElementById('section-title').innerText = "Search & Team History";
@@ -1802,8 +1844,6 @@
       } else {
         document.getElementById('admin-badge').classList.add('hidden');
         bulkTabBtn.classList.add('hidden');
-        autoFetchBtn.classList.add('hidden');
-        fetchHint.classList.add('hidden');
         adminTotalTile.classList.add('hidden');
         document.getElementById('admin-controls').classList.add('hidden');
         document.getElementById('section-title').innerText = "Today's Entries";
@@ -1815,9 +1855,9 @@
       loadSites();
     }
 
-    // Deep Server Auto-Fetch + Deduplicated Merge With Any Existing/Extension Emails
+    // Deep Server Auto-Fetch + Deduplicated Merge (Admin + Tamam Employees ke liye)
     async function autoFetchDomainContacts() {
-      if (!isAdmin) return showMsg("Unauthorized: Auto-Fetch Is Restricted To Admin.");
+      if (!currentUser) return showMsg("Please Sign In First.");
 
       smartCleanAddInputs();
       const domainInput = document.getElementById('site-domain');
@@ -2189,8 +2229,8 @@
       }
 
       clearForm();
-      showToast(`Saved: ${parsed.domain}`);
-      showMsg("Site Verified And Saved Successfully.", false);
+      showToast(`Saved: ${parsed.domain} (+Rs. 0.75)`);
+      showMsg("Site Verified And Saved Successfully (Rs. 0.75 Added).", false);
       await updateCalculatorsAndHassanZone(false);
       if (isAdmin) await populateMembers();
       loadSites();
@@ -2440,6 +2480,7 @@
       const membersSet = new Set();
       let emailTotal = 0;
       let phoneTotal = 0;
+      let estValue = 0;
 
       for (const r of rows) {
         if (r.added_by) membersSet.add(String(r.added_by).trim().toLowerCase());
@@ -2449,13 +2490,13 @@
         if (r.phones) {
           phoneTotal += String(r.phones).split(',').map(s => s.trim()).filter(Boolean).length;
         }
+        estValue += getSiteRate(r.created_at);
       }
 
-      const estValue = rows.length * RATE_PER_SITE;
       document.getElementById('pulse-members-count').innerText = membersSet.size.toLocaleString('en-US');
       document.getElementById('pulse-emails-count').innerText = emailTotal.toLocaleString('en-US');
       document.getElementById('pulse-phones-count').innerText = phoneTotal.toLocaleString('en-US');
-      document.getElementById('pulse-value-rs').innerText = `Rs. ${estValue.toLocaleString('en-PK')}`;
+      document.getElementById('pulse-value-rs').innerText = `Rs. ${formatRs(estValue)}`;
     }
 
     function applyInstantFilter() {
@@ -2590,7 +2631,8 @@
         "Added By": toTitleCase(row.added_by),
         "Domain Name": row.domain,
         "Emails": row.emails,
-        "Contact Numbers": row.phones || ''
+        "Contact Numbers": row.phones || '',
+        "Rate (Rs.)": getSiteRate(row.created_at)
       }));
 
       const ws = XLSX.utils.json_to_sheet(formatted);
