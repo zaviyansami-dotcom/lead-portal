@@ -71,7 +71,7 @@
       --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
@@ -878,6 +878,8 @@
               type="text"
               id="site-domain"
               placeholder="Paste URL or domain (e.g. https://www.example.com/contact)"
+              oninput="handleDomainInput()"
+              onkeydown="handleDomainKeyDown(event)"
               onblur="smartCleanAddInputs()"
             />
           </div>
@@ -1113,6 +1115,7 @@
     let filteredData = [];
     let currentPage = 1;
     let heartbeatTimer = null;
+    let lastFetchedDomain = '';
 
     // Keyboard Shortcut Ctrl + /
     document.addEventListener('keydown', (e) => {
@@ -1274,6 +1277,45 @@
       if (dEl && dEl.value.trim()) dEl.value = smartCleanDomain(dEl.value);
       if (eEl && eEl.value.trim()) eEl.value = smartCleanEmails(eEl.value);
       if (pEl && pEl.value.trim()) pEl.value = smartCleanPhones(pEl.value);
+    }
+
+    // Domain change par purani email, contact aur error auto-clear
+    function handleDomainInput() {
+      const domEl = document.getElementById('site-domain');
+      const emailsEl = document.getElementById('site-emails');
+      const phonesEl = document.getElementById('site-phones');
+      const msgEl = document.getElementById('status-msg');
+      const hintEl = document.getElementById('fetch-status-hint');
+
+      const cleanedNow = smartCleanDomain(domEl ? domEl.value : '');
+
+      if (emailsEl) emailsEl.value = '';
+      if (phonesEl) phonesEl.value = '';
+      if (hintEl && cleanedNow !== lastFetchedDomain) hintEl.innerText = '';
+
+      if (msgEl) {
+        msgEl.style.display = 'none';
+        msgEl.innerText = '';
+      }
+    }
+
+    // Domain likh kar Tab dabate hi Auto-Fetch chalana
+    function handleDomainKeyDown(e) {
+      if (e.key === 'Tab') {
+        const domEl = document.getElementById('site-domain');
+        const emailsEl = document.getElementById('site-emails');
+        const cleanDomain = smartCleanDomain(domEl ? domEl.value : '');
+
+        if (cleanDomain && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
+          if (domEl) domEl.value = cleanDomain;
+          if (isAdmin && typeof autoFetchDomainContacts === 'function') {
+            if (!emailsEl || !emailsEl.value.trim() || cleanDomain !== lastFetchedDomain) {
+              lastFetchedDomain = cleanDomain;
+              autoFetchDomainContacts();
+            }
+          }
+        }
+      }
     }
 
     // Merge Emails Copied From Email Hunter Extension / Clipboard
@@ -1790,6 +1832,7 @@
       }
 
       domainInput.value = cleanDomain;
+      lastFetchedDomain = cleanDomain;
       fetchBtn.disabled = true;
       fetchBtn.innerText = "Scanning Pages...";
       hintEl.innerText = `Deep Scanning ${cleanDomain} (/contact, /about, mailto, obfuscated)...`;
@@ -2031,6 +2074,7 @@
       document.getElementById('site-domain').value = '';
       document.getElementById('site-emails').value = '';
       document.getElementById('site-phones').value = '';
+      lastFetchedDomain = '';
       const hintEl = document.getElementById('fetch-status-hint');
       if (hintEl) hintEl.innerText = '';
       const box = document.getElementById('status-msg');
