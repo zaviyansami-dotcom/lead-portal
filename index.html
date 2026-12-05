@@ -417,6 +417,27 @@
       background: linear-gradient(135deg, #dc2626, #ef4444) !important;
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
     }
+    .btn-row-del {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-row-del:hover:not(:disabled) {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    .btn-row-del:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .preset-btn {
       background: var(--surface-2);
       color: var(--ink);
@@ -1099,6 +1120,7 @@
                 <th>Domain (Click To Copy)</th>
                 <th>Emails (Click To Copy)</th>
                 <th>Contacts (Click To Copy)</th>
+                <th id="action-col-head" class="hidden" style="width: 95px; text-align: center;">Action</th>
               </tr>
             </thead>
             <tbody id="sites-table"></tbody>
@@ -1899,6 +1921,7 @@
       const fetchHint = document.getElementById('fetch-status-hint');
       const adminTotalTile = document.getElementById('admin-total-tile');
       const adminEmailsTile = document.getElementById('admin-emails-tile');
+      const actionColHead = document.getElementById('action-col-head');
 
       if (fetchHint) fetchHint.classList.remove('hidden');
 
@@ -1910,6 +1933,7 @@
         document.getElementById('admin-controls').classList.remove('hidden');
         document.getElementById('section-title').innerText = "Search & Team History";
         document.getElementById('member-col-head').classList.remove('hidden');
+        if (actionColHead) actionColHead.classList.remove('hidden');
         const bulkMemberInput = document.getElementById('bulk-member');
         if (bulkMemberInput && !bulkMemberInput.value) bulkMemberInput.value = defaultMember;
         await populateMembers();
@@ -1921,11 +1945,46 @@
         document.getElementById('admin-controls').classList.add('hidden');
         document.getElementById('section-title').innerText = "Today's Entries";
         document.getElementById('member-col-head').classList.add('hidden');
+        if (actionColHead) actionColHead.classList.add('hidden');
       }
 
       switchOptionTab('add');
       await updateCalculatorsAndHassanZone(showPopupForHassan);
       loadSites();
+    }
+
+    // Delete Site Function (Admin Only)
+    async function deleteSiteAdmin(siteId, domainName, btnEl) {
+      if (!isAdmin) return alert("Unauthorized: Only Admin Can Delete Sites.");
+      if (!siteId) return;
+
+      const confirmed = confirm(`Are you sure you want to permanently delete "${domainName}"?`);
+      if (!confirmed) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerText = "Deleting...";
+      }
+
+      const { error } = await sb
+        .from('sites')
+        .delete()
+        .eq('id', siteId);
+
+      if (error) {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerText = "Delete";
+        }
+        return alert("Delete Error: " + toTitleCase(error.message));
+      }
+
+      currentData = currentData.filter(r => String(r.id) !== String(siteId));
+      filteredData = filteredData.filter(r => String(r.id) !== String(siteId));
+
+      showToast(`Deleted Site: ${domainName}`);
+      renderCurrentPage();
+      await updateCalculatorsAndHassanZone(false);
     }
 
     // Deep Server Auto-Fetch + Deduplicated Merge (Admin + Tamam Employees ke liye, Tab par chalega)
@@ -2626,7 +2685,7 @@
 
       const tbody = document.getElementById('sites-table');
       if (pageRows.length === 0) {
-        const colSpan = isAdmin ? 6 : 5;
+        const colSpan = isAdmin ? 7 : 5;
         tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center; color: var(--muted); padding: 22px;">No Matching Records Found.</td></tr>`;
       } else {
         tbody.innerHTML = pageRows.map((row, idx) => {
@@ -2639,6 +2698,7 @@
             : '';
 
           const safeDomain = escapeHtml(row.domain);
+          const safeId = escapeHtml(String(row.id || ''));
           const domainChip = `<span class="copy-chip" title="Click To Copy Domain" onclick="copyValue('${safeDomain}', 'Domain')">
             <strong>${safeDomain}</strong>
             <span class="copy-icon">📋</span>
@@ -2647,6 +2707,10 @@
           const emailChips = renderCopyChips(row.emails, 'email-chip', 'Email');
           const phoneChips = renderCopyChips(row.phones, 'phone-chip', 'Contact');
 
+          const deleteCell = isAdmin
+            ? `<td style="text-align: center;"><button type="button" class="btn-row-del" onclick="deleteSiteAdmin('${safeId}', '${safeDomain}', this)">Delete</button></td>`
+            : '';
+
           return `<tr>
             <td><strong>${startIdx + idx + 1}</strong></td>
             <td style="white-space: nowrap; color: var(--muted); font-size: 12px;">${dt}</td>
@@ -2654,6 +2718,7 @@
             <td>${domainChip}</td>
             <td>${emailChips}</td>
             <td>${phoneChips}</td>
+            ${deleteCell}
           </tr>`;
         }).join('');
       }
