@@ -231,11 +231,20 @@
       text-transform: capitalize;
     }
     .stat-value {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--ink);
       margin-top: 6px;
       letter-spacing: -0.02em;
+    }
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+      margin-top: 4px;
+    }
+    .stat-tile.blue-card .stat-sub {
+      color: var(--primary);
     }
     .stat-badge {
       background: #10b981;
@@ -399,14 +408,6 @@
     .btn-danger {
       background: linear-gradient(135deg, #dc2626, #ef4444) !important;
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
-    }
-    .btn-fetch {
-      background: linear-gradient(135deg, #0d9488, #06b6d4) !important;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25) !important;
-    }
-    .btn-merge {
-      background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
-      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important;
     }
     .preset-btn {
       background: var(--surface-2);
@@ -832,16 +833,18 @@
       <div class="earnings-strip">
         <div class="stat-tile emerald-card">
           <div>
-            <div class="stat-label">Today's Earnings (<span id="calc-date-label"></span>)</div>
+            <div class="stat-label">Today's Earnings &amp; Time (<span id="calc-date-label"></span>)</div>
             <div class="stat-value" id="calc-today-formula">0 Sites = Rs. 0</div>
+            <div class="stat-sub" id="calc-today-time">Est. Time (30s/Site): 0s</div>
           </div>
           <div class="stat-badge" id="calc-today-count">0</div>
         </div>
 
         <div class="stat-tile blue-card">
           <div>
-            <div class="stat-label">Monthly Earnings (<span id="calc-month-label"></span>)</div>
+            <div class="stat-label">Monthly Earnings &amp; Time (<span id="calc-month-label"></span>)</div>
             <div class="stat-value" id="calc-month-formula">0 Sites = Rs. 0</div>
+            <div class="stat-sub" id="calc-month-time">Est. Time (30s/Site): 0s</div>
           </div>
           <div class="stat-badge blue" id="calc-month-count">0</div>
         </div>
@@ -868,8 +871,8 @@
       <!-- Add New Site Panel -->
       <div id="section-add" class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Add New Site (Rs. 0.75 / Site)</h2>
-          <span class="smart-pill">Auto-Fetch + 3-Way Smart Email Merger</span>
+          <h2 class="panel-title">Add New Site (Rs. 0.75 / Site • 30s Est. Time)</h2>
+          <span class="smart-pill">Tab Auto-Fetch + 30s/Site Time Tracker</span>
         </div>
         <div class="row">
           <div class="col">
@@ -905,9 +908,6 @@
         </div>
         <div class="action-row">
           <button type="button" id="save-btn" class="action-btn" onclick="saveSite()">Verify &amp; Save Site</button>
-          <button type="button" id="auto-fetch-btn" class="action-btn btn-fetch" onclick="autoFetchDomainContacts()">Auto-Fetch Details</button>
-          <button type="button" class="action-btn btn-merge" onclick="mergeClipboardEmails()" title="Merge Emails Copied From Email Hunter Extension Without Removing Existing Ones">Merge Extension / Clipboard</button>
-          <button type="button" class="action-btn btn-secondary" onclick="clearForm()">Clear</button>
           <span id="fetch-status-hint" class="hint" style="margin: 0;"></span>
         </div>
       </div>
@@ -1040,6 +1040,10 @@
               <span class="pulse-v" id="pulse-members-count">0</span>
             </div>
             <div class="pulse-box">
+              <span class="pulse-k">Est. Work Time (30s / Site)</span>
+              <span class="pulse-v" id="pulse-time-total">0s</span>
+            </div>
+            <div class="pulse-box">
               <span class="pulse-k">Extracted Emails In View</span>
               <span class="pulse-v" id="pulse-emails-count">0</span>
             </div>
@@ -1055,7 +1059,7 @@
         </div>
 
         <div class="summary-bar">
-          <span id="total-search-summary">Total Searched Sites: 0</span>
+          <span id="total-search-summary">Total Searched Sites: 0 | Est. Time (30s/Site): 0s</span>
           <span id="page-indicator">Page 1 Of 1 (250 Per Page)</span>
         </div>
 
@@ -1109,6 +1113,9 @@
     const NEW_RATE_PER_SITE = 0.75;
     const RATE_CUTOFF_ISO = "2026-12-05T02:31:00+05:00";
 
+    // Estimated time per site = 30 seconds (max limit per site)
+    const SECONDS_PER_SITE = 30;
+
     const HASSAN_TARGET = 10000;
     const SESSION_STALE_MS = 12 * 60 * 60 * 1000;
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1134,6 +1141,22 @@
       return Number.isInteger(rounded)
         ? rounded.toLocaleString('en-PK')
         : rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatSiteDuration(siteCount) {
+      const totalSec = Math.max(0, Number(siteCount || 0) * SECONDS_PER_SITE);
+      if (totalSec === 0) return "0s";
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      if (hrs > 0) {
+        return `${hrs}h ${mins}m ${secs}s`;
+      }
+      if (mins > 0) {
+        return `${mins}m ${secs}s`;
+      }
+      return `${secs}s`;
     }
 
     // Keyboard Shortcut Ctrl + /
@@ -1744,11 +1767,15 @@
       const todayStats = await calculateMemberRangeEarnings(myName, bounds.todayStartIso, bounds.todayEndIso);
       document.getElementById('calc-today-count').innerText = todayStats.totalSites.toLocaleString('en-US');
       document.getElementById('calc-today-formula').innerText = formatEarningSummary(todayStats);
+      document.getElementById('calc-today-time').innerText =
+        `Est. Time (30s/Site): ${formatSiteDuration(todayStats.totalSites)}`;
 
       const monthStats = await calculateMemberRangeEarnings(myName, bounds.monthStartIso, bounds.monthEndIso);
       const totalMonth = monthStats.totalSites;
       document.getElementById('calc-month-count').innerText = totalMonth.toLocaleString('en-US');
       document.getElementById('calc-month-formula').innerText = formatEarningSummary(monthStats);
+      document.getElementById('calc-month-time').innerText =
+        `Est. Time (30s/Site): ${formatSiteDuration(totalMonth)}`;
 
       if (isAdmin) {
         const { count: allCnt, error: allErr } = await sb
@@ -1823,13 +1850,10 @@
       document.getElementById('user-display').innerText = defaultMember;
 
       const bulkTabBtn = document.getElementById('tab-btn-bulk');
-      const autoFetchBtn = document.getElementById('auto-fetch-btn');
       const fetchHint = document.getElementById('fetch-status-hint');
       const adminTotalTile = document.getElementById('admin-total-tile');
 
-      // Auto-Fetch Details tamam employees + admin sab ke liye enable hai
-      autoFetchBtn.classList.remove('hidden');
-      fetchHint.classList.remove('hidden');
+      if (fetchHint) fetchHint.classList.remove('hidden');
 
       if (isAdmin) {
         document.getElementById('admin-badge').classList.remove('hidden');
@@ -1855,7 +1879,7 @@
       loadSites();
     }
 
-    // Deep Server Auto-Fetch + Deduplicated Merge (Admin + Tamam Employees ke liye)
+    // Deep Server Auto-Fetch + Deduplicated Merge (Admin + Tamam Employees ke liye, Tab par chalega)
     async function autoFetchDomainContacts() {
       if (!currentUser) return showMsg("Please Sign In First.");
 
@@ -1863,7 +1887,6 @@
       const domainInput = document.getElementById('site-domain');
       const emailsInput = document.getElementById('site-emails');
       const phonesInput = document.getElementById('site-phones');
-      const fetchBtn = document.getElementById('auto-fetch-btn');
       const hintEl = document.getElementById('fetch-status-hint');
 
       const cleanDomain = smartCleanDomain(domainInput.value);
@@ -1873,16 +1896,11 @@
 
       domainInput.value = cleanDomain;
       lastFetchedDomain = cleanDomain;
-      fetchBtn.disabled = true;
-      fetchBtn.innerText = "Scanning Pages...";
-      hintEl.innerText = `Deep Scanning ${cleanDomain} (/contact, /about, mailto, obfuscated)...`;
+      hintEl.innerText = `Auto-Fetching ${cleanDomain} (/contact, /about, mailto, obfuscated)...`;
 
       try {
         const res = await fetch(`/api/scrape-site?domain=${encodeURIComponent(cleanDomain)}`);
         const json = await res.json();
-
-        fetchBtn.disabled = false;
-        fetchBtn.innerText = "Auto-Fetch Details";
 
         if (!json || !json.ok) {
           hintEl.innerText = "";
@@ -1908,19 +1926,17 @@
           hintEl.innerText = `Total Unique: ${mergedEmails.length} Email(s) (+${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped) & ${foundPhones.length} Contact(s)`;
           showToast(`+${newEmailsAdded} New Email(s) Merged (${skippedDuplicates} Duplicate Skipped)`);
           showMsg(
-            `Deep Scan Complete For ${cleanDomain}:\n• Total Unique Emails: ${mergedEmails.length} (${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped)\n• Contacts Found: ${foundPhones.length}`,
+            `Auto-Fetch Complete For ${cleanDomain}:\n• Total Unique Emails: ${mergedEmails.length} (${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped)\n• Contacts Found: ${foundPhones.length}`,
             false
           );
         } else if (json.alive) {
-          hintEl.innerText = `Site Active, No Extra Public Email Found. You Can Use Merge Extension / Clipboard.`;
-          showMsg(`${cleanDomain} Is Active, But Blocked Server Scan Or Uses Dynamic Forms. Use Email Hunter Extension + 'Merge Extension / Clipboard'.`, true);
+          hintEl.innerText = `Site Active, No Extra Public Email Found.`;
+          showMsg(`${cleanDomain} Is Active, But Blocked Server Scan Or Uses Dynamic Forms.`, true);
         } else {
           hintEl.innerText = `Site Did Not Respond Or Is Unreachable.`;
           showMsg(`${cleanDomain} Appears Offline Or Blocked Automated Requests.`, true);
         }
       } catch (err) {
-        fetchBtn.disabled = false;
-        fetchBtn.innerText = "Auto-Fetch Details";
         hintEl.innerText = "";
         showMsg("Auto-Fetch Error: " + (err && err.message ? err.message : "Network Error"));
       }
@@ -2229,8 +2245,8 @@
       }
 
       clearForm();
-      showToast(`Saved: ${parsed.domain} (+Rs. 0.75)`);
-      showMsg("Site Verified And Saved Successfully (Rs. 0.75 Added).", false);
+      showToast(`Saved: ${parsed.domain} (+Rs. 0.75 | +30s Est.)`);
+      showMsg("Site Verified And Saved Successfully (+Rs. 0.75 | +30s Est. Time).", false);
       await updateCalculatorsAndHassanZone(false);
       if (isAdmin) await populateMembers();
       loadSites();
@@ -2375,7 +2391,7 @@
         fileInput.value = '';
 
         showMsg(
-          `Bulk Upload Complete (${selectedDateVal})\n• Saved: ${savedCount}\n• Duplicates Skipped: ${duplicateCount}\n• Offline Skipped: ${offlineCount}\n• Invalid Skipped: ${invalidCount}` +
+          `Bulk Upload Complete (${selectedDateVal})\n• Saved: ${savedCount} (Est. Time: ${formatSiteDuration(savedCount)})\n• Duplicates Skipped: ${duplicateCount}\n• Offline Skipped: ${offlineCount}\n• Invalid Skipped: ${invalidCount}` +
           (dbErrorCount ? `\n• Database Errors: ${dbErrorCount}` : ''),
           savedCount === 0
         );
@@ -2494,6 +2510,7 @@
       }
 
       document.getElementById('pulse-members-count').innerText = membersSet.size.toLocaleString('en-US');
+      document.getElementById('pulse-time-total').innerText = formatSiteDuration(rows.length);
       document.getElementById('pulse-emails-count').innerText = emailTotal.toLocaleString('en-US');
       document.getElementById('pulse-phones-count').innerText = phoneTotal.toLocaleString('en-US');
       document.getElementById('pulse-value-rs').innerText = `Rs. ${formatRs(estValue)}`;
@@ -2556,7 +2573,7 @@
       const pageRows = filteredData.slice(startIdx, endIdx);
 
       document.getElementById('total-search-summary').innerText =
-        `Total Searched Sites: ${totalCount.toLocaleString('en-US')}`;
+        `Total Searched Sites: ${totalCount.toLocaleString('en-US')} | Est. Time (30s/Site): ${formatSiteDuration(totalCount)}`;
       document.getElementById('page-indicator').innerText =
         `Page ${currentPage} Of ${totalPages} (250 Per Page)`;
 
@@ -2632,7 +2649,8 @@
         "Domain Name": row.domain,
         "Emails": row.emails,
         "Contact Numbers": row.phones || '',
-        "Rate (Rs.)": getSiteRate(row.created_at)
+        "Rate (Rs.)": getSiteRate(row.created_at),
+        "Est. Time (Sec)": SECONDS_PER_SITE
       }));
 
       const ws = XLSX.utils.json_to_sheet(formatted);
