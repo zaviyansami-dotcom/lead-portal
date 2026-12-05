@@ -193,7 +193,7 @@
     /* Colourful KPI Strip */
     .earnings-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
       margin: 22px 0;
     }
@@ -222,6 +222,10 @@
     .stat-tile.violet-card {
       background: linear-gradient(135deg, var(--violet-bg) 0%, var(--surface-2) 100%);
       border-color: var(--violet-line);
+    }
+    .stat-tile.amber-card {
+      background: linear-gradient(135deg, var(--amber-bg) 0%, var(--surface-2) 100%);
+      border-color: var(--amber-line);
     }
     .stat-label {
       font-size: 12px;
@@ -262,6 +266,10 @@
     .stat-badge.violet {
       background: linear-gradient(135deg, #7c3aed, #9333ea);
       box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28);
+    }
+    .stat-badge.amber {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.28);
     }
 
     /* Segmented Navigation */
@@ -856,6 +864,14 @@
           </div>
           <div class="stat-badge violet" id="calc-agency-badge">Live</div>
         </div>
+
+        <div class="stat-tile amber-card hidden" id="admin-emails-tile">
+          <div>
+            <div class="stat-label">Total Emails (Admin Only)</div>
+            <div class="stat-value" id="calc-agency-emails">0 Collected Emails</div>
+          </div>
+          <div class="stat-badge amber" id="calc-agency-emails-badge">0</div>
+        </div>
       </div>
 
       <!-- Navigation Tabs -->
@@ -1256,6 +1272,14 @@
       return String(str || '')
         .trim()
         .replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
+    }
+
+    function countEmailsInString(raw) {
+      if (!raw) return 0;
+      return String(raw)
+        .split(/[,;\n\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean).length;
     }
 
     // Smart Auto-Clean & Deduplication Functions
@@ -1778,12 +1802,34 @@
         `Est. Time (30s/Site): ${formatSiteDuration(totalMonth)}`;
 
       if (isAdmin) {
-        const { count: allCnt, error: allErr } = await sb
-          .from('sites')
-          .select('*', { count: 'exact', head: true });
-        if (!allErr && typeof allCnt === 'number') {
-          document.getElementById('calc-agency-total').innerText = `${allCnt.toLocaleString('en-US')} Verified Sites`;
+        let totalSitesCount = 0;
+        let totalEmailsCount = 0;
+        const pageSize = 1000;
+        let fromIdx = 0;
+
+        while (true) {
+          const { data: rowsChunk, error: chunkErr } = await sb
+            .from('sites')
+            .select('emails')
+            .range(fromIdx, fromIdx + pageSize - 1);
+
+          if (chunkErr || !rowsChunk || rowsChunk.length === 0) break;
+
+          totalSitesCount += rowsChunk.length;
+          for (const r of rowsChunk) {
+            totalEmailsCount += countEmailsInString(r.emails);
+          }
+
+          if (rowsChunk.length < pageSize) break;
+          fromIdx += pageSize;
         }
+
+        document.getElementById('calc-agency-total').innerText =
+          `${totalSitesCount.toLocaleString('en-US')} Verified Sites`;
+        document.getElementById('calc-agency-emails').innerText =
+          `${totalEmailsCount.toLocaleString('en-US')} Collected Emails`;
+        document.getElementById('calc-agency-emails-badge').innerText =
+          totalEmailsCount.toLocaleString('en-US');
       }
 
       const zoneTabBtn = document.getElementById('tab-btn-zone');
@@ -1852,6 +1898,7 @@
       const bulkTabBtn = document.getElementById('tab-btn-bulk');
       const fetchHint = document.getElementById('fetch-status-hint');
       const adminTotalTile = document.getElementById('admin-total-tile');
+      const adminEmailsTile = document.getElementById('admin-emails-tile');
 
       if (fetchHint) fetchHint.classList.remove('hidden');
 
@@ -1859,6 +1906,7 @@
         document.getElementById('admin-badge').classList.remove('hidden');
         bulkTabBtn.classList.remove('hidden');
         adminTotalTile.classList.remove('hidden');
+        adminEmailsTile.classList.remove('hidden');
         document.getElementById('admin-controls').classList.remove('hidden');
         document.getElementById('section-title').innerText = "Search & Team History";
         document.getElementById('member-col-head').classList.remove('hidden');
@@ -1869,6 +1917,7 @@
         document.getElementById('admin-badge').classList.add('hidden');
         bulkTabBtn.classList.add('hidden');
         adminTotalTile.classList.add('hidden');
+        adminEmailsTile.classList.add('hidden');
         document.getElementById('admin-controls').classList.add('hidden');
         document.getElementById('section-title').innerText = "Today's Entries";
         document.getElementById('member-col-head').classList.add('hidden');
@@ -2500,9 +2549,7 @@
 
       for (const r of rows) {
         if (r.added_by) membersSet.add(String(r.added_by).trim().toLowerCase());
-        if (r.emails) {
-          emailTotal += String(r.emails).split(',').map(s => s.trim()).filter(Boolean).length;
-        }
+        emailTotal += countEmailsInString(r.emails);
         if (r.phones) {
           phoneTotal += String(r.phones).split(',').map(s => s.trim()).filter(Boolean).length;
         }
