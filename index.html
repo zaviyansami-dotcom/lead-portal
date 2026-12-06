@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <div class="mbox">
     <h3 style="margin:0 0 10px">Admin: Login As Any Member</h3>
     <label>Select Member</label><select id="sw-sel" onchange="$('sw-in').value=this.value"></select>
-    <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="e.g. hassan"/>
+    <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="E.g. Hassan"/>
     <div class="act" style="margin-top:12px">
       <button onclick="switchMember()">Switch Now</button>
       <button class="w" onclick="switchMember('')">Back To Admin</button>
@@ -107,7 +107,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-bulk" class="panel h">
       <div class="row">
-        <div class="col"><label>File (.csv/.xlsx)</label><input type="file" id="bf" accept=".csv,.xlsx,.xls"/></div>
+        <div class="col"><label>File (.Csv/.Xlsx)</label><input type="file" id="bf" accept=".csv,.xlsx,.xls"/></div>
         <div class="col"><label>Default Member</label><input id="bm"/></div>
         <div class="col"><label>Date</label><input type="date" id="bd"/></div>
       </div>
@@ -135,7 +135,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div id="s-hist" class="panel h">
       <div id="a-flt" class="h">
         <div class="row">
-          <div class="col"><label>Check Domain(s)</label><input id="qd" placeholder="a.com, b.com" onkeydown="if(event.key==='Enter')chkDom()"/></div>
+          <div class="col"><label>Check Domain(S)</label><input id="qd" placeholder="A.Com, B.Com" onkeydown="if(event.key==='Enter')chkDom()"/></div>
           <div class="col act" style="align-items:flex-end"><button onclick="chkDom()">Check</button><button class="sec" onclick="load()">Reset</button></div>
         </div>
         <div id="d-res" class="msg"></div>
@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
         </div>
       </div>
       <div class="row">
-        <div class="col"><input id="qi" placeholder="Instant filter loaded rows..." oninput="inst()"/></div>
+        <div class="col"><input id="qi" placeholder="Instant Filter Loaded Rows..." oninput="inst()"/></div>
         <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0s</strong></div>
       </div>
       <div class="tw">
@@ -178,7 +178,8 @@ const SEC=30, TGT=20000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
-const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const capWords=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
   .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
@@ -187,13 +188,13 @@ const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(
 const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
-const disp=()=>title(hnd());
+const disp=()=>capWords(hnd());
 
-function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("zu_th",n)}
 document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
-function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
+function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
@@ -229,7 +230,7 @@ async function lock(usr,isNew){
   const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
   const{data,error}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
   if(error)return true;
-  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert("This Account Is Already Logged In On Another System.");return false}
+  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert(capWords("This Account Is Already Logged In On Another System."));return false}
   if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(k,t)}
   await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
   if(hb)clearInterval(hb);
@@ -246,7 +247,7 @@ sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.sess
 async function login(){
   $("a-msg").style.display="none";
   const{data,error}=await sb.auth.signInWithPassword({email:$("l-em").value.trim(),password:$("l-pw").value});
-  if(error){$("a-msg").innerText=error.message;$("a-msg").style.display="block";return}
+  if(error){$("a-msg").innerText=fmtMsg(error.message);$("a-msg").style.display="block";return}
   if(await lock(data.user,true))init(data.user,true);
 }
 
@@ -257,7 +258,7 @@ async function logout(){
 }
 
 function openSw(){
-  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${title(m)}</option>`).join("");
+  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
   $("sw-in").value=imp||"";$("m-sw").classList.remove("h");
 }
 
@@ -265,7 +266,7 @@ async function switchMember(val){
   const raw=(val!==undefined?val:$("sw-in").value).split("@")[0].trim().toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
   if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched to ${title(imp)}`:"Back to Admin");await init(u,false);
+  $("m-sw").classList.add("h");toast(imp?`Switched To ${capWords(imp)}`:"Back To Admin");await init(u,false);
 }
 
 function tab(t){
@@ -292,14 +293,14 @@ async function init(usr,showPop){
 async function loadMems(){
   const a=await allRows(()=>sb.from("sites").select("added_by"));
   mems=[...new Set(a.map(r=>(r.added_by||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${title(m)}</option>`).join("");
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
 }
 
 async function stats(showPop){
   const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
   const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
-  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${n.toLocaleDateString("en-GB",{month:"short",year:"numeric"})})`;
+  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
 
   const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",hnd()).gte("created_at",ms).lte("created_at",me));
   const sum=l=>`${l.length} Sites = Rs. ${l.reduce((a,r)=>a+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"")}`;
@@ -323,26 +324,26 @@ async function stats(showPop){
       const earn=er.reduce((acc,r)=>acc+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"");
       return `<tr>
         <td>${i+1}</td>
-        <td><strong>${title(emp)}</strong></td>
+        <td><strong>${capWords(emp)}</strong></td>
         <td>${tgtCount.toLocaleString()} / ${TGT.toLocaleString()}</td>
         <td>~${ws.exp.toLocaleString()}</td>
         <td>${rem.toLocaleString()}</td>
-        <td>~${pace.toLocaleString()} / day</td>
+        <td>~${pace.toLocaleString()} / Day</td>
         <td><strong>Rs. ${earn}</strong></td>
       </tr>`;
-    }).join("")||`<tr><td colspan="7">No employees found.</td></tr>`;
+    }).join("")||`<tr><td colspan="7">No Employees Found.</td></tr>`;
   }else{
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
     const pct=(doneCnt/TGT)*100;
     const rem=Math.max(0,TGT-doneCnt);
     const pace=Math.ceil(rem/ws.daysLeft);
-    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. 1/site`;
+    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. 1/Site`;
     $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
     $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
-    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} sites | Required: ~${pace.toLocaleString()} sites/working day (Rs. ${doneCnt.toLocaleString()} earned in target).`;
+    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${doneCnt.toLocaleString()} Earned In Target).`;
     if(showPop){
-      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. 1 per site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} sites/day`;
+      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. 1 Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
       $("m-tg").classList.remove("h");
     }
   }
@@ -361,20 +362,20 @@ async function fetchDom(){
 
 async function saveSite(){
   cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
-  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid domain and at least one email required.");
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And At Least One Email Required.");
   const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
-  if(ex)return msg("Domain already exists.");
+  if(ex)return msg("Domain Already Exists.");
   const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
-  if(!alive)return msg("Domain is offline.");
+  if(!alive)return msg("Domain Is Offline.");
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved under ${disp()} (Rs. 1).`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved Under ${disp()} (Rs. 1).`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
-  if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select file first.");
-  const dm=title($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
+  const dm=capWords($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
@@ -384,17 +385,17 @@ async function bulk(){
     if(!dom||!em||seen.has(dom))continue;
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
     if(!alive)continue;
-    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:title(r.added_by||r.member||dm),created_at:dt}]);
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:capWords(r.added_by||r.member||dm),created_at:dt}]);
     if(!error){ok++;seen.add(dom)}
   }
-  msg(`Bulk saved: ${ok}`,false);await stats(false);await loadMems();load();
+  msg(`Bulk Saved: ${ok}`,false);await stats(false);await loadMems();load();
 }
 
 async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
   if(!list.length)return load();
   let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
-  rows=vRows=[...f];page=1;$("d-res").innerText=`Checked ${list.length} domain(s) — ${f.length} found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+  rows=vRows=[...f];page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${f.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
 }
 
 async function load(){
@@ -426,20 +427,20 @@ function render(){
   const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
   $("tb").innerHTML=slice.map((r,i)=>`<tr>
     <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
-    ${admin?`<td>${title(r.added_by)}</td>`:""}
+    ${admin?`<td>${capWords(r.added_by)}</td>`:""}
     <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
     <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
     ${admin?`<td><button class="d" onclick="del('${r.id}')">Del</button></td>`:""}
-  </tr>`).join("")||`<tr><td colspan="7">No records.</td></tr>`;
+  </tr>`).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
-  $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} of ${vRows.length} (50 per page)`:"Showing 0 records";
+  $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (50 Per Page)`:"Showing 0 Records";
   $("pg-prev").disabled=page<=1;
   $("pg-next").disabled=page>=totalPages;
 }
 
 function xl(){
   if(!admin||!vRows.length)return;
-  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:title(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:capWords(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 </script>
