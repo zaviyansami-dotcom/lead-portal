@@ -7,7 +7,6 @@ export default async function handler(req, res) {
   const emails = new Set(), phones = new Set();
   const paths = ['', '/contact', '/contact-us', '/kontakt', '/om-os', '/about', '/about-us', '/team', '/karriere', '/careers', '/cases', '/support', '/legal'];
 
-  const matchDom = e => e.endsWith(`@${domain}`) || e.endsWith(`.${domain}`);
   const decEntities = s => String(s || '')
     .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d))
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
@@ -22,10 +21,12 @@ export default async function handler(req, res) {
     } catch { return ''; }
   };
 
+  const isJunkEmail = e => !e || /\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e) || /^(noreply|no-reply|donotreply|example)@/i.test(e);
+
   const addEmail = raw => {
     const e = decodeURIComponent(String(raw || '')).trim().toLowerCase()
       .replace(/^mailto:/i, '').split('?')[0].replace(/^[^a-z0-9._%+-]+|[^a-z0-9.]+$/g, '');
-    if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) && matchDom(e)) emails.add(e);
+    if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) && !isJunkEmail(e)) emails.add(e);
   };
 
   const parseHtml = raw => {
@@ -36,7 +37,10 @@ export default async function handler(req, res) {
     const txt = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
       .replace(/\s*(\[at\]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
       .replace(/\s*(\[dot\]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
-    for (const e of [...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []), ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])]) addEmail(e);
+    for (const e of [
+      ...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []),
+      ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])
+    ]) addEmail(e);
     for (const m of h.matchAll(/tel:([+0-9()\-\s]{7,22})/gi)) {
       const p = m[1].replace(/\s+/g, '').trim();
       if (/^\+?[0-9()-]{7,20}$/.test(p)) phones.add(p);
@@ -64,7 +68,7 @@ export default async function handler(req, res) {
     if (!raw || /^(mailto:|tel:|javascript:)/i.test(raw)) continue;
     try {
       const u = new URL(raw, base);
-      if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 20) subUrls.add(`${u.origin}${u.pathname}`);
+      if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 25) subUrls.add(`${u.origin}${u.pathname}`);
     } catch {}
   }
 
