@@ -30,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 .bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
 .pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
-.mbox{background:var(--card);max-width:420px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
+.mbox{background:var(--card);max-width:430px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
 .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
 .h{display:none!important}
 </style>
@@ -49,11 +49,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   </div>
 </div>
 
-<div id="m-hs" class="mod h">
+<div id="m-tg" class="mod h">
   <div class="mbox">
-    <h3 style="margin:0 0 8px">Monthly Target (10,000 Sites — Sundays Off)</h3>
-    <p id="m-hs-txt" style="font-size:13px;font-weight:700"></p>
-    <button style="width:100%" onclick="$('m-hs').classList.add('h')">Continue</button>
+    <h3 style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
+    <p id="m-tg-txt" style="font-size:13px;font-weight:700;white-space:pre-line"></p>
+    <button style="width:100%" onclick="$('m-tg').classList.add('h')">Continue</button>
   </div>
 </div>
 
@@ -89,7 +89,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div class="nav">
       <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
       <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
-      <button class="h" id="t-zone" onclick="tab('zone')">10,000 Target</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone (20,000)</button>
+      <button class="h" id="t-team" onclick="tab('team')">Team Targets</button>
       <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
     </div>
 
@@ -114,11 +115,21 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     </div>
 
     <div id="s-zone" class="panel h">
-      <strong id="z-tt">Monthly Target: 10,000 Sites (Sundays Off)</strong>
+      <strong id="z-tt">Target Zone: 20,000 Sites @ Rs. 1/Site (Sundays Off)</strong>
       <div id="z-st" style="font-weight:700;margin-top:6px"></div>
       <div class="bar"><div id="z-b" class="fill"></div></div>
       <div id="z-wd" style="font-size:12px;font-weight:700"></div>
       <small id="z-ad"></small>
+    </div>
+
+    <div id="s-team" class="panel h">
+      <strong>All Employees — Monthly Target Zone (20,000 Sites @ Rs. 1/Site)</strong>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Employee</th><th>Target Sites</th><th>Expected Today</th><th>Remaining</th><th>Required / Day</th><th>Earned (Rs.)</th></tr></thead>
+          <tbody id="tm-tb"></tbody>
+        </table>
+      </div>
     </div>
 
     <div id="s-hist" class="panel h">
@@ -159,8 +170,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5, PER_PAGE=50;
-let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
+const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, CUR=1;
+const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
+const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
+const TGT_START=new Date("2026-12-06T20:22:00+05:00");
+const SEC=30, TGT=20000, STALE=432e5, PER_PAGE=50;
+let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
 const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
@@ -173,7 +188,7 @@ const cEm=(s,dom="")=>{
     .filter(e=>!d||matchDom(e,d)))].join(", ");
 };
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
-const rate=dt=>new Date(dt).getTime()<CUT?OLD:NEW;
+const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
 const disp=()=>title(hnd());
@@ -196,9 +211,15 @@ function goPage(p){
 
 function workStats(now){
   const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
+  const startDay=(y===TGT_START.getFullYear()&&mo===TGT_START.getMonth())?TGT_START.getDate():1;
   let tot=0,done=0,rem=0;
-  for(let d=1;d<=days;d++){const sun=new Date(y,mo,d).getDay()===0;if(!sun){tot++;if(d<=cur)done++;else rem++}}
-  return {cur,tot,done,rem,exp:Math.round((TGT/Math.max(1,tot))*Math.max(1,done))};
+  for(let d=startDay;d<=days;d++){
+    const sun=new Date(y,mo,d).getDay()===0;
+    if(!sun){tot++;if(d<=cur)done++;else rem++}
+  }
+  const daysLeft=Math.max(1,rem+(now.getDay()!==0?1:0));
+  const exp=done>0?Math.round((TGT/Math.max(1,tot))*done):0;
+  return {tot,done,rem,daysLeft,exp};
 }
 
 async function allRows(fn){
@@ -252,21 +273,22 @@ async function switchMember(val){
 }
 
 function tab(t){
-  if(t==="bulk"&&!admin)t="add";if(t==="zone"&&!hassan)t="add";
-  ["add","bulk","zone","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
+  if((t==="bulk"||t==="team")&&!admin)t="add";
+  if(t==="zone"&&admin)t="add";
+  ["add","bulk","zone","team","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
 }
 
 async function init(usr,showPop){
   u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
   if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
   admin=realAdmin&&!imp;
-  hassan=hnd()==="hassan"||((u.email||"").trim().toLowerCase()===HASSAN&&!imp);
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
-  ["t-bulk","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
-  $("t-zone").classList.toggle("h",!hassan);$("bm").value=disp();
+  ["t-bulk","t-team","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
+  $("t-zone").classList.toggle("h",admin);
+  $("bm").value=disp();
   if(admin)await loadMems();
   tab("add");await stats(showPop);load();
 }
@@ -282,24 +304,51 @@ async function stats(showPop){
   const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
   $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${n.toLocaleDateString("en-GB",{month:"short",year:"numeric"})})`;
+
   const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",hnd()).gte("created_at",ms).lte("created_at",me));
   const sum=l=>`${l.length} Sites = Rs. ${l.reduce((a,r)=>a+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"")}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
   $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
   $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
+
+  const ws=workStats(n);
   if(admin){
-    const a=await allRows(()=>sb.from("sites").select("emails"));
+    const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
     $("k-s").innerText=a.length.toLocaleString();
     $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
-  }
-  if(hassan){
-    const ws=workStats(n),pct=(mine.length/Math.max(1,ws.exp))*100,rem=Math.max(0,TGT-mine.length);
-    const daysLeft=Math.max(1,ws.rem+(n.getDay()!==0?1:0)),pace=Math.ceil(rem/daysLeft);
-    $("z-st").innerText=`${mine.length} / ${TGT} (${pct.toFixed(1)}% of expected pace)`;
-    $("z-b").style.width=Math.min(100,Math.max(2,pct))+"%";
-    $("z-wd").innerText=`Working Days: ${ws.done}/${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp}`;
-    $("z-ad").innerText=`Remaining: ${rem} sites | Required: ~${pace}/working day.`;
-    if(showPop){$("m-hs-txt").innerText=`Completed: ${mine.length}/${TGT} (${pct.toFixed(1)}%)\nExpected By Today: ~${ws.exp}\nRequired: ~${pace}/working day`;$("m-hs").classList.remove("h")}
+
+    const moAll=a.filter(r=>r.created_at>=ms&&r.created_at<=me);
+    const empNames=[...new Set([...mems,...moAll.map(r=>(r.added_by||"").trim())])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
+    $("tm-tb").innerHTML=empNames.map((emp,i)=>{
+      const er=moAll.filter(r=>(r.added_by||"").trim().toLowerCase()===emp.toLowerCase());
+      const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
+      const rem=Math.max(0,TGT-tgtCount);
+      const pace=Math.ceil(rem/ws.daysLeft);
+      const earn=er.reduce((acc,r)=>acc+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"");
+      return `<tr>
+        <td>${i+1}</td>
+        <td><strong>${title(emp)}</strong></td>
+        <td>${tgtCount.toLocaleString()} / ${TGT.toLocaleString()}</td>
+        <td>~${ws.exp.toLocaleString()}</td>
+        <td>${rem.toLocaleString()}</td>
+        <td>~${pace.toLocaleString()} / day</td>
+        <td><strong>Rs. ${earn}</strong></td>
+      </tr>`;
+    }).join("")||`<tr><td colspan="7">No employees found.</td></tr>`;
+  }else{
+    const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
+    const doneCnt=tgtRows.length;
+    const pct=(doneCnt/TGT)*100;
+    const rem=Math.max(0,TGT-doneCnt);
+    const pace=Math.ceil(rem/ws.daysLeft);
+    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. 1/site`;
+    $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
+    $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
+    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} sites | Required: ~${pace.toLocaleString()} sites/working day (Rs. ${doneCnt.toLocaleString()} earned in target).`;
+    if(showPop){
+      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. 1 per site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} sites/day`;
+      $("m-tg").classList.remove("h");
+    }
   }
 }
 
@@ -325,7 +374,7 @@ async function saveSite(){
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved under ${disp()}.`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved under ${disp()} (Rs. 1).`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
