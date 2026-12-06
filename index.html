@@ -160,7 +160,7 @@ const cEm=(s,dom="")=>{
   const d=cDom(dom);
   return [...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
     .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
-    .filter(e=>!d||matchDom(e,d)))] .join(", ");
+    .filter(e=>!d||matchDom(e,d)))].join(", ");
 };
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const rate=dt=>new Date(dt).getTime()<CUT?OLD:NEW;
