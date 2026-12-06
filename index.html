@@ -9,7 +9,7 @@
 :root{--bg:#eef2ff;--card:#fff;--s:#f8fafc;--ink:#0f172a;--m:#64748b;--l:#e2e8f0;--p:#4f46e5;--ok:#059669;--w:#d97706;--d:#dc2626}
 [data-theme="dark"]{--bg:#0b1120;--card:#0f172a;--s:#1e293b;--ink:#f1f5f9;--m:#94a3b8;--l:#334155;--p:#6366f1;--ok:#34d399;--w:#fbbf24;--d:#ef4444}
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
-.box{max-width:1120px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px}
+.box{max-width:1160px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px}
 .top,.row,.act,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .top{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--l)}
 .col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
@@ -17,7 +17,7 @@ input,select{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius
 button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
 .sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
 .pill{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s);color:var(--p);border:1px solid var(--l)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
 .kpi,.panel{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:14px}
 .nav{background:var(--s);padding:6px;border-radius:11px;border:1px solid var(--l);margin-bottom:14px}
 .nav button{background:none;color:var(--m)}.nav button.on{background:var(--p);color:#fff}
@@ -26,9 +26,9 @@ button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointe
 .tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left}
 .chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
-.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
+.bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
-.mbox{background:var(--card);max-width:400px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
+.mbox{background:var(--card);max-width:420px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
 .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
 .h{display:none!important}
 </style>
@@ -47,6 +47,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   </div>
 </div>
 
+<div id="m-hs" class="mod h">
+  <div class="mbox">
+    <h3 style="margin:0 0 8px">Monthly Target (10,000 Sites — Sundays Off)</h3>
+    <p id="m-hs-txt" style="font-size:13px;font-weight:700"></p>
+    <button style="width:100%" onclick="$('m-hs').classList.add('h')">Continue</button>
+  </div>
+</div>
+
 <div class="box">
   <div id="auth">
     <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
@@ -55,7 +63,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <div class="col"><label>Email</label><input type="email" id="l-em"/></div>
       <div class="col"><label>Password</label><input type="password" id="l-pw" onkeydown="if(event.key==='Enter')login()"/></div>
     </div>
-    <button id="l-btn" onclick="login()">Sign In</button>
+    <button onclick="login()">Sign In</button>
   </div>
 
   <div id="app" class="h">
@@ -87,8 +95,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-add" class="panel">
       <div class="row">
-        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="if(event.key==='Tab')fetchDom()"/></div>
-        <div class="col"><label>Emails</label><input id="em" onblur="cleanAdd()"/></div>
+        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="if(event.key==='Tab')fetchDom()" onblur="cleanAdd()"/></div>
+        <div class="col"><label>Emails</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
       <div class="act"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
@@ -104,9 +112,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     </div>
 
     <div id="s-zone" class="panel h">
-      <strong>Monthly Target: 10,000 Sites</strong>
+      <strong id="z-tt">Monthly Target: 10,000 Sites (Sundays Off)</strong>
       <div id="z-st" style="font-weight:700;margin-top:6px"></div>
       <div class="bar"><div id="z-b" class="fill"></div></div>
+      <div id="z-wd" style="font-size:12px;font-weight:700"></div>
       <small id="z-ad"></small>
     </div>
 
@@ -140,14 +149,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000;
-let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[];
+const ADMIN="sami@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5;
+let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[], hb=null, lastDom="";
 
 const $=id=>document.getElementById(id);
 const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
-const cDom=s=>String(s||"").trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?/,"").split(/[\/?#\s]/)[0];
-const cEm=s=>[...new Set((String(s||"").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.toLowerCase()))].join(", ");
-const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim()).filter(Boolean))].join(", ");
+const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
+const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.trim().toLowerCase().replace(/\.+$/,"")))].join(", ");
+const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const rate=dt=>new Date(dt).getTime()<CUT?OLD:NEW;
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
@@ -158,8 +167,15 @@ function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied 
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("zu_th",n)}
 document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
-function clrAdd(){$("em").value=$("ph").value=$("f-hint").innerText="";$("msg").style.display="none"}
+function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
+
+function workStats(now){
+  const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
+  let tot=0,done=0,rem=0;
+  for(let d=1;d<=days;d++){const sun=new Date(y,mo,d).getDay()===0;if(!sun){tot++;if(d<=cur)done++;else rem++}}
+  return {cur,tot,done,rem,exp:Math.round((TGT/Math.max(1,tot))*Math.max(1,done))};
+}
 
 async function allRows(fn){
   let out=[],f=0;
@@ -167,17 +183,35 @@ async function allRows(fn){
   return out;
 }
 
-sb.auth.getSession().then(({data})=>{if(data?.session)init(data.session.user)});
+async function lock(usr,isNew){
+  if((usr.email||"").trim().toLowerCase()===ADMIN)return true;
+  const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
+  const{data,error}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
+  if(error)return true;
+  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert("This Account Is Already Logged In On Another System.");return false}
+  if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(k,t)}
+  await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
+  if(hb)clearInterval(hb);
+  hb=setInterval(async()=>{
+    const{data:s}=await sb.from("active_sessions").select("session_token").eq("user_id",usr.id).maybeSingle();
+    if(s?.session_token&&s.session_token!==t){clearInterval(hb);await sb.auth.signOut();location.reload();return}
+    await sb.from("active_sessions").update({last_seen:new Date().toISOString()}).eq("user_id",usr.id).eq("session_token",t);
+  },30000);
+  return true;
+}
+
+sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false))init(data.session.user,false)});
 
 async function login(){
   $("a-msg").style.display="none";
   const{data,error}=await sb.auth.signInWithPassword({email:$("l-em").value.trim(),password:$("l-pw").value});
   if(error){$("a-msg").innerText=error.message;$("a-msg").style.display="block";return}
-  init(data.user);
+  if(await lock(data.user,true))init(data.user,true);
 }
 
 async function logout(){
-  if(u)localStorage.removeItem(`zu_i_${u.id}`);
+  if(hb)clearInterval(hb);
+  if(u){localStorage.removeItem(`zu_i_${u.id}`);const k=`zu_t_${u.id}`,t=localStorage.getItem(k);if(t)await sb.from("active_sessions").delete().eq("user_id",u.id).eq("session_token",t);localStorage.removeItem(k)}
   await sb.auth.signOut();location.reload();
 }
 
@@ -190,7 +224,7 @@ async function switchMember(val){
   const raw=(val!==undefined?val:$("sw-in").value).split("@")[0].trim().toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
   if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched to ${title(imp)}`:"Back to Admin");await init(u);
+  $("m-sw").classList.add("h");toast(imp?`Switched to ${title(imp)}`:"Back to Admin");await init(u,false);
 }
 
 function tab(t){
@@ -198,10 +232,11 @@ function tab(t){
   ["add","bulk","zone","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
 }
 
-async function init(usr){
-  u=usr;realAdmin=(u.email||"").toLowerCase()===ADMIN;
+async function init(usr,showPop){
+  u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
   if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
-  admin=realAdmin&&!imp;hassan=hnd()==="hassan";
+  admin=realAdmin&&!imp;
+  hassan=hnd()==="hassan"||((u.email||"").trim().toLowerCase()===HASSAN&&!imp);
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
@@ -209,7 +244,7 @@ async function init(usr){
   ["t-bulk","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
   $("t-zone").classList.toggle("h",!hassan);$("bm").value=disp();
   if(admin)await loadMems();
-  tab("add");await stats();load();
+  tab("add");await stats(showPop);load();
 }
 
 async function loadMems(){
@@ -218,7 +253,7 @@ async function loadMems(){
   $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${title(m)}</option>`).join("");
 }
 
-async function stats(){
+async function stats(showPop){
   const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
   const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
@@ -234,15 +269,19 @@ async function stats(){
     $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
   }
   if(hassan){
-    const p=Math.min(100,(mine.length/TGT)*100);
-    $("z-st").innerText=`${mine.length} / ${TGT} (${p.toFixed(1)}%)`;$("z-b").style.width=p+"%";
-    $("z-ad").innerText=`Remaining: ${Math.max(0,TGT-mine.length)} sites.`;
+    const ws=workStats(n),pct=(mine.length/Math.max(1,ws.exp))*100,rem=Math.max(0,TGT-mine.length);
+    const daysLeft=Math.max(1,ws.rem+(n.getDay()!==0?1:0)),pace=Math.ceil(rem/daysLeft);
+    $("z-st").innerText=`${mine.length} / ${TGT} (${pct.toFixed(1)}% of expected pace)`;
+    $("z-b").style.width=Math.min(100,Math.max(2,pct))+"%";
+    $("z-wd").innerText=`Working Days: ${ws.done}/${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp}`;
+    $("z-ad").innerText=`Remaining: ${rem} sites | Required: ~${pace}/working day.`;
+    if(showPop){$("m-hs-txt").innerText=`Completed: ${mine.length}/${TGT} (${pct.toFixed(1)}%)\nExpected By Today: ~${ws.exp}\nRequired: ~${pace}/working day`;$("m-hs").classList.remove("h")}
   }
 }
 
 async function fetchDom(){
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
-  $("f-hint").innerText="Fetching...";
+  lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
   if(r?.ok){
@@ -260,7 +299,8 @@ async function saveSite(){
   if(!alive)return msg("Domain is offline.");
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
-  $("dom").value=$("em").value=$("ph").value="";msg(`Saved under ${disp()}.`,false);await stats();load();
+  $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
+  msg(`Saved under ${disp()}.`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
@@ -278,7 +318,7 @@ async function bulk(){
     const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:title(r.added_by||r.member||dm),created_at:dt}]);
     if(!error){ok++;seen.add(dom)}
   }
-  msg(`Bulk saved: ${ok}`,false);await stats();await loadMems();load();
+  msg(`Bulk saved: ${ok}`,false);await stats(false);await loadMems();load();
 }
 
 async function chkDom(){
@@ -305,7 +345,7 @@ function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:ro
 
 async function del(id){
   if(!admin||!confirm("Delete?"))return;
-  await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats();
+  await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats(false);
 }
 
 function render(){
