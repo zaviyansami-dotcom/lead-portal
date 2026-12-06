@@ -15,6 +15,7 @@
 .col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
 input,select{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:var(--s);color:var(--ink)}
 button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
+button:disabled{opacity:.45;cursor:not-allowed}
 .sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
 .pill{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s);color:var(--p);border:1px solid var(--l)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
@@ -27,6 +28,7 @@ button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointe
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left}
 .chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
 .bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
+.pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
 .mbox{background:var(--card);max-width:420px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
 .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
@@ -143,14 +145,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
           <tbody id="tb"></tbody>
         </table>
       </div>
+      <div class="pg">
+        <small id="pg-info" style="font-weight:700;color:var(--m)"></small>
+        <div class="act">
+          <button type="button" class="sec" id="pg-prev" onclick="goPage(page-1)">Prev</button>
+          <span class="pill" id="pg-num">Page 1 / 1</span>
+          <button type="button" class="sec" id="pg-next" onclick="goPage(page+1)">Next</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5;
-let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[], hb=null, lastDom="";
+const ADMIN="sami@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5, PER_PAGE=50;
+let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
 const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
@@ -176,6 +186,13 @@ function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value,$("dom").value);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+
+function goPage(p){
+  const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
+  page=Math.min(Math.max(1,p),totalPages);
+  render();
+  $("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
 
 function workStats(now){
   const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
@@ -333,7 +350,7 @@ async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
   if(!list.length)return load();
   let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
-  rows=vRows=[...f];$("d-res").innerText=`Checked ${list.length} domain(s) — ${f.length} found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+  rows=vRows=[...f];page=1;$("d-res").innerText=`Checked ${list.length} domain(s) — ${f.length} found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
 }
 
 async function load(){
@@ -346,10 +363,10 @@ async function load(){
     }else q=q.ilike("added_by",hnd()).gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
     return q;
   });
-  vRows=[...rows];render();
+  vRows=[...rows];page=1;render();
 }
 
-function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${r.added_by}`.toLowerCase().includes(q));render()}
+function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${r.added_by}`.toLowerCase().includes(q));page=1;render()}
 
 async function del(id){
   if(!admin||!confirm("Delete?"))return;
@@ -358,14 +375,22 @@ async function del(id){
 
 function render(){
   $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
+  const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
+  if(page>totalPages)page=totalPages;
+  const start=(page-1)*PER_PAGE;
+  const slice=vRows.slice(start,start+PER_PAGE);
   const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
-  $("tb").innerHTML=vRows.slice(0,250).map((r,i)=>`<tr>
-    <td>${i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
+  $("tb").innerHTML=slice.map((r,i)=>`<tr>
+    <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
     ${admin?`<td>${title(r.added_by)}</td>`:""}
     <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
     <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
     ${admin?`<td><button class="d" onclick="del('${r.id}')">Del</button></td>`:""}
   </tr>`).join("")||`<tr><td colspan="7">No records.</td></tr>`;
+  $("pg-num").innerText=`Page ${page} / ${totalPages}`;
+  $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} of ${vRows.length} (50 per page)`:"Showing 0 records";
+  $("pg-prev").disabled=page<=1;
+  $("pg-next").disabled=page>=totalPages;
 }
 
 function xl(){
