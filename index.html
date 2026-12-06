@@ -1,2777 +1,370 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Z&amp;U Link Building Agency</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --bg: #eef2ff;
-      --bg-accent: radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.13), transparent 42%),
-                   radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.11), transparent 40%),
-                   radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.10), transparent 45%);
-      --card: rgba(255, 255, 255, 0.97);
-      --surface: #f8fafc;
-      --surface-2: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #4f46e5;
-      --primary-2: #2563eb;
-      --primary-hover: #4338ca;
-      --emerald: #059669;
-      --emerald-bg: #ecfdf5;
-      --emerald-line: #a7f3d0;
-      --blue-bg: #eff6ff;
-      --blue-line: #bfdbfe;
-      --violet: #7c3aed;
-      --violet-bg: #f5f3ff;
-      --violet-line: #ddd6fe;
-      --amber: #d97706;
-      --amber-bg: #fffbeb;
-      --amber-line: #fde68a;
-      --teal: #0d9488;
-      --danger: #dc2626;
-      --shadow-lg: 0 22px 48px -15px rgba(15, 23, 42, 0.13);
-      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-accent: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
-                   radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12), transparent 40%);
-      --card: rgba(15, 23, 42, 0.95);
-      --surface: #1e293b;
-      --surface-2: #0f172a;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --line: #334155;
-      --primary: #6366f1;
-      --primary-2: #3b82f6;
-      --primary-hover: #4f46e5;
-      --emerald: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --emerald-line: rgba(52, 211, 153, 0.3);
-      --blue-bg: rgba(59, 130, 246, 0.14);
-      --blue-line: rgba(96, 165, 250, 0.3);
-      --violet: #a78bfa;
-      --violet-bg: rgba(139, 92, 246, 0.14);
-      --violet-line: rgba(167, 139, 250, 0.3);
-      --amber: #fbbf24;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --amber-line: rgba(251, 191, 36, 0.3);
-      --teal: #14b8a6;
-      --danger: #ef4444;
-      --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image: var(--bg-accent);
-      background-attachment: fixed;
-      color: var(--ink);
-      margin: 0;
-      padding: 24px 16px 52px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .shell {
-      max-width: 1180px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: var(--shadow-lg);
-      backdrop-filter: blur(12px);
-    }
-
-    /* Brand Header */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .brand-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.03em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.34);
-      flex-shrink: 0;
-    }
-    .brand-title {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-    }
-    .brand-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .pill-user {
-      background: var(--blue-bg);
-      color: var(--primary);
-      border: 1px solid var(--blue-line);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      text-transform: capitalize;
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-    }
-    .pill-admin {
-      background: linear-gradient(135deg, #0f172a, #334155);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 13px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-      text-transform: capitalize;
-    }
-    .theme-btn {
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .theme-btn:hover {
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-
-    /* Colourful KPI Strip */
-    .earnings-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin: 22px 0;
-    }
-    .stat-tile {
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-tile:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14);
-    }
-    .stat-tile.emerald-card {
-      background: linear-gradient(135deg, var(--emerald-bg) 0%, var(--surface-2) 100%);
-      border-color: var(--emerald-line);
-    }
-    .stat-tile.blue-card {
-      background: linear-gradient(135deg, var(--blue-bg) 0%, var(--surface-2) 100%);
-      border-color: var(--blue-line);
-    }
-    .stat-tile.violet-card {
-      background: linear-gradient(135deg, var(--violet-bg) 0%, var(--surface-2) 100%);
-      border-color: var(--violet-line);
-    }
-    .stat-tile.amber-card {
-      background: linear-gradient(135deg, var(--amber-bg) 0%, var(--surface-2) 100%);
-      border-color: var(--amber-line);
-    }
-    .stat-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-      text-transform: capitalize;
-    }
-    .stat-value {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-top: 6px;
-      letter-spacing: -0.02em;
-    }
-    .stat-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--emerald);
-      margin-top: 4px;
-    }
-    .stat-tile.blue-card .stat-sub {
-      color: var(--primary);
-    }
-    .stat-badge {
-      background: #10b981;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      padding: 8px 14px;
-      border-radius: 12px;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
-    }
-    .stat-badge.blue {
-      background: linear-gradient(135deg, #4f46e5, #2563eb);
-      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
-    }
-    .stat-badge.violet {
-      background: linear-gradient(135deg, #7c3aed, #9333ea);
-      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28);
-    }
-    .stat-badge.amber {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.28);
-    }
-
-    /* Segmented Navigation */
-    .option-nav {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      margin-bottom: 22px;
-    }
-    .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-transform: capitalize;
-    }
-    .nav-btn:hover {
-      color: var(--ink);
-      background: var(--surface-2);
-    }
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
-    }
-
-    /* Panels & Inputs */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 22px;
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .panel-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      text-transform: capitalize;
-    }
-    .smart-pill {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-line);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      text-transform: capitalize;
-    }
-    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .col { flex: 1; min-width: 210px; }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      text-transform: capitalize;
-    }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="date"],
-    input[type="file"] {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: var(--surface-2);
-      color: var(--ink);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
-    }
-    .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 72px; }
-    .toggle-pass {
-      position: absolute;
-      right: 8px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: capitalize;
-    }
-
-    /* Buttons */
-    button.action-btn {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #ffffff;
-      border: none;
-      padding: 10px 17px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      text-transform: capitalize;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-    }
-    button.action-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3);
-    }
-    button.action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary {
-      background: #64748b !important;
-      box-shadow: none !important;
-    }
-    .btn-secondary:hover:not(:disabled) { background: #475569 !important; }
-    .btn-success {
-      background: linear-gradient(135deg, #059669, #10b981) !important;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #dc2626, #ef4444) !important;
-      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important;
-    }
-    .btn-row-del {
-      background: #fef2f2;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-row-del:hover:not(:disabled) {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #dc2626;
-    }
-    .btn-row-del:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .preset-btn {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--blue-bg);
-    }
-    .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-    /* Alerts & Hints */
-    .msg {
-      padding: 13px 16px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      display: none;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: pre-line;
-    }
-    .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .success { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-transform: capitalize; }
-
-    /* Domain Check Card */
-    .domain-lookup-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .domain-check-result {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.55;
-      text-transform: capitalize;
-    }
-    .domain-check-result.found { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
-    .domain-check-result.not-found { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
-
-    /* Filter Box */
-    .filter-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .preset-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line);
-    }
-    .preset-group {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    /* Team Pulse Strip */
-    .pulse-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .pulse-box {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 10px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .pulse-k {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: capitalize;
-    }
-    .pulse-v {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    /* Hassan Zone Box */
-    .zone-box {
-      border-radius: 14px;
-      padding: 20px;
-      border: 2px solid #f97316;
-      background: #fff7ed;
-    }
-    .zone-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .zone-heading { font-size: 16px; font-weight: 800; text-transform: capitalize; }
-    .zone-chip { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: capitalize; }
-    .zone-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 700; margin-bottom: 10px; text-transform: capitalize; }
-    .zone-subgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
-    .zone-mini { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #0f172a; text-transform: capitalize; }
-    .track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease; }
-    .zone-desc { font-size: 13px; font-weight: 600; margin-top: 12px; line-height: 1.55; text-transform: capitalize; }
-
-    /* Summary & Instant Filter Bar */
-    .summary-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--blue-bg);
-      border: 1px solid var(--blue-line);
-      color: var(--primary);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      margin-top: 12px;
-      text-transform: capitalize;
-    }
-    .quick-search-wrap {
-      margin-top: 12px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-    .quick-search-wrap input {
-      max-width: 400px;
-      padding: 9px 13px;
-      font-size: 13px;
-    }
-
-    /* Modern Data Table & Copy Chips */
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 14px;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      border-bottom: 1px solid var(--line);
-      padding: 11px 12px;
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      background: var(--surface);
-      font-weight: 800;
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: 0.02em;
-      text-transform: capitalize;
-    }
-    tbody tr:hover { background: rgba(79, 70, 229, 0.04); }
-    tbody tr:last-child td { border-bottom: none; }
-
-    .member-badge-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      text-transform: capitalize;
-    }
-    .avatar-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .copy-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      margin: 2px 4px 2px 0;
-      transition: all 0.15s ease;
-    }
-    .copy-chip:hover {
-      border-color: var(--primary);
-      background: var(--blue-bg);
-      color: var(--primary);
-    }
-    .copy-chip.email-chip {
-      background: var(--blue-bg);
-      border-color: var(--blue-line);
-      color: var(--primary);
-    }
-    .copy-chip.phone-chip {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-line);
-      color: var(--emerald);
-    }
-    .copy-icon { font-size: 11px; opacity: 0.75; }
-
-    /* Pagination & Member Checklist */
-    .pagination-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      padding: 12px 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      text-transform: capitalize;
-    }
-    .page-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .page-btns button {
-      border: none;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: capitalize;
-    }
-    .member-box {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
-      max-height: 118px;
-      overflow-y: auto;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .member-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      margin: 0;
-      cursor: pointer;
-      text-transform: capitalize;
-    }
-    .member-item input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-    .member-actions { display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px; text-transform: capitalize; }
-    .member-actions a { color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 700; }
-    .member-actions a:hover { text-decoration: underline; }
-
-    /* Toast Notification */
-    .toast-container {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 10000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast-item {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-      border-left: 4px solid #10b981;
-      animation: slideIn 0.22s ease;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-      backdrop-filter: blur(4px);
-    }
-    .modal-card {
-      background: var(--surface-2);
-      color: var(--ink);
-      max-width: 450px;
-      width: 100%;
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
-      border-top: 5px solid #ea580c;
-    }
-    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: #ea580c; text-transform: capitalize; }
-    .modal-card p { margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; text-transform: capitalize; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Z&amp;U Link Building Agency</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef2ff;--card:#fff;--s:#f8fafc;--ink:#0f172a;--m:#64748b;--l:#e2e8f0;--p:#4f46e5;--ok:#059669;--w:#d97706;--d:#dc2626}
+[data-theme="dark"]{--bg:#0b1120;--card:#0f172a;--s:#1e293b;--ink:#f1f5f9;--m:#94a3b8;--l:#334155;--p:#6366f1;--ok:#34d399;--w:#fbbf24;--d:#ef4444}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
+.box{max-width:1160px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px}
+.top,.row,.act,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--l)}
+.col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:var(--s);color:var(--ink)}
+button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
+.sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
+.pill{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s);color:var(--p);border:1px solid var(--l)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.kpi,.panel{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:14px}
+.nav{background:var(--s);padding:6px;border-radius:11px;border:1px solid var(--l);margin-bottom:14px}
+.nav button{background:none;color:var(--m)}.nav button.on{background:var(--p);color:#fff}
+.msg{padding:10px 12px;border-radius:9px;margin-bottom:12px;display:none;font-size:13px;font-weight:700;white-space:pre-line}
+.err{background:#fef2f2;color:#b91c1c}.okm{background:#ecfdf5;color:#065f46}
+.tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left}
+.chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
+.bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
+.mbox{background:var(--card);max-width:420px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
+.toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
+.h{display:none!important}
+</style>
 </head>
 <body>
-
-  <div id="toast-container" class="toast-container"></div>
-
-  <div id="device-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Active Session Detected</h3>
-      <p id="device-modal-text">This Account Is Already Logged In On Another System. Please Log Out From The Other Device First.</p>
-      <button type="button" class="action-btn" onclick="closeDeviceModal()">OK</button>
+<div id="m-sw" class="mod h">
+  <div class="mbox">
+    <h3 style="margin:0 0 10px">Admin: Login As Any Member</h3>
+    <label>Select Member</label><select id="sw-sel" onchange="$('sw-in').value=this.value"></select>
+    <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="e.g. hassan"/>
+    <div class="act" style="margin-top:12px">
+      <button onclick="switchMember()">Switch Now</button>
+      <button class="w" onclick="switchMember('')">Back To Admin</button>
+      <button class="sec" onclick="$('m-sw').classList.add('h')">Close</button>
     </div>
   </div>
+</div>
 
-  <div id="hassan-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Monthly Working Target Update (10,000 Sites — Sundays Off)</h3>
-      <p style="font-weight: 700;">
-        Monthly Target Is 10,000 Sites Across Working Days (Sundays Excluded). Progress Percentage Is Calculated Against Expected Working Days Completed So Far.
-      </p>
-      <p id="hassan-modal-status" style="background: #fff7ed; padding: 10px 12px; border-radius: 10px; font-weight: 700; color: #7c2d12;">
-        Loading Working-Day Progress...
-      </p>
-      <button type="button" class="action-btn" style="width: 100%;" onclick="closeHassanModal()">Acknowledge &amp; Continue</button>
+<div id="m-hs" class="mod h">
+  <div class="mbox">
+    <h3 style="margin:0 0 8px">Monthly Target (10,000 Sites — Sundays Off)</h3>
+    <p id="m-hs-txt" style="font-size:13px;font-weight:700"></p>
+    <button style="width:100%" onclick="$('m-hs').classList.add('h')">Continue</button>
+  </div>
+</div>
+
+<div class="box">
+  <div id="auth">
+    <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
+    <div id="a-msg" class="msg err" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="col"><label>Email</label><input type="email" id="l-em"/></div>
+      <div class="col"><label>Password</label><input type="password" id="l-pw" onkeydown="if(event.key==='Enter')login()"/></div>
     </div>
+    <button onclick="login()">Sign In</button>
   </div>
 
-  <div class="shell">
-    <!-- Auth Box -->
-    <div id="auth-box">
-      <div class="topbar">
-        <div class="brand-left">
-          <div class="brand-logo">Z&amp;U</div>
-          <div>
-            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <span class="pill-user"><span class="live-dot"></span> Portal Sign In</span>
-          <button type="button" class="theme-btn" id="theme-toggle-auth" onclick="toggleTheme()">Dark Mode</button>
-        </div>
+  <div id="app" class="h">
+    <div class="top">
+      <div><strong>Z&amp;U Link Building Agency</strong> <span class="pill" id="u-pill"></span> <span class="pill h" id="v-pill"></span></div>
+      <div class="act">
+        <button class="w h" id="b-sw" onclick="openSw()">Login As Member</button>
+        <button class="sec h" id="b-back" onclick="switchMember('')">Back To Admin</button>
+        <button class="sec" onclick="theme()">Theme</button>
+        <button class="d" onclick="logout()">Logout</button>
       </div>
-
-      <div id="auth-msg" class="msg error" style="margin-top: 18px;"></div>
-      <div class="row" style="margin-top: 20px;">
-        <div class="col">
-          <label>Email Address</label>
-          <input type="email" id="login-email" placeholder="name@zaviyanteam.com" />
-        </div>
-        <div class="col">
-          <label>Password</label>
-          <div class="pass-wrap">
-            <input type="password" id="login-pass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') login();" />
-            <button
-              type="button"
-              id="toggle-pass-btn"
-              class="toggle-pass"
-              onclick="var i=document.getElementById('login-pass'); var show=i.type==='password'; i.type=show?'text':'password'; this.textContent=show?'Hide':'Show';"
-            >Show</button>
-          </div>
-        </div>
-      </div>
-      <button type="button" id="login-btn" class="action-btn" onclick="login()">Sign In To Portal</button>
     </div>
 
-    <!-- Main App Box -->
-    <div id="app-box" class="hidden">
-      <div class="topbar">
-        <div class="brand-left">
-          <div class="brand-logo">Z&amp;U</div>
-          <div>
-            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <span class="pill-user"><span class="live-dot"></span> <span id="user-display"></span></span>
-          <span id="admin-badge" class="pill-admin hidden">Admin</span>
-          <button type="button" class="theme-btn" id="theme-toggle-app" onclick="toggleTheme()">Dark Mode</button>
-          <button type="button" class="action-btn btn-danger" onclick="logout()">Logout</button>
-        </div>
+    <div class="kpis">
+      <div class="kpi"><small id="l-td"></small><div id="k-td" style="font-weight:800"></div><small id="k-td-t"></small></div>
+      <div class="kpi"><small id="l-mo"></small><div id="k-mo" style="font-weight:800"></div><small id="k-mo-t"></small></div>
+      <div class="kpi h" id="k-as"><small>Total Agency Sites</small><div id="k-s" style="font-weight:800"></div></div>
+      <div class="kpi h" id="k-ae"><small>Total Emails</small><div id="k-e" style="font-weight:800"></div></div>
+    </div>
+
+    <div class="nav">
+      <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
+      <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">10,000 Target</button>
+      <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div id="s-add" class="panel">
+      <div class="row">
+        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="if(event.key==='Tab')fetchDom()" onblur="cleanAdd()"/></div>
+        <div class="col"><label>Emails</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
+        <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
+      <div class="act"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
+    </div>
 
-      <!-- KPI Strip -->
-      <div class="earnings-strip">
-        <div class="stat-tile emerald-card">
-          <div>
-            <div class="stat-label">Today's Earnings &amp; Time (<span id="calc-date-label"></span>)</div>
-            <div class="stat-value" id="calc-today-formula">0 Sites = Rs. 0</div>
-            <div class="stat-sub" id="calc-today-time">Est. Time (30s/Site): 0s</div>
-          </div>
-          <div class="stat-badge" id="calc-today-count">0</div>
-        </div>
-
-        <div class="stat-tile blue-card">
-          <div>
-            <div class="stat-label">Monthly Earnings &amp; Time (<span id="calc-month-label"></span>)</div>
-            <div class="stat-value" id="calc-month-formula">0 Sites = Rs. 0</div>
-            <div class="stat-sub" id="calc-month-time">Est. Time (30s/Site): 0s</div>
-          </div>
-          <div class="stat-badge blue" id="calc-month-count">0</div>
-        </div>
-
-        <div class="stat-tile violet-card hidden" id="admin-total-tile">
-          <div>
-            <div class="stat-label">Total Agency Database</div>
-            <div class="stat-value" id="calc-agency-total">0 Verified Sites</div>
-          </div>
-          <div class="stat-badge violet" id="calc-agency-badge">Live</div>
-        </div>
-
-        <div class="stat-tile amber-card hidden" id="admin-emails-tile">
-          <div>
-            <div class="stat-label">Total Emails (Admin Only)</div>
-            <div class="stat-value" id="calc-agency-emails">0 Collected Emails</div>
-          </div>
-          <div class="stat-badge amber" id="calc-agency-emails-badge">0</div>
-        </div>
+    <div id="s-bulk" class="panel h">
+      <div class="row">
+        <div class="col"><label>File (.csv/.xlsx)</label><input type="file" id="bf" accept=".csv,.xlsx,.xls"/></div>
+        <div class="col"><label>Default Member</label><input id="bm"/></div>
+        <div class="col"><label>Date</label><input type="date" id="bd"/></div>
       </div>
+      <div class="act"><button class="ok" id="bk-btn" onclick="bulk()">Verify &amp; Bulk Save</button><small id="bp"></small></div>
+    </div>
 
-      <!-- Navigation Tabs -->
-      <div class="option-nav">
-        <button type="button" class="nav-btn active" id="tab-btn-add" onclick="switchOptionTab('add')">Add Site</button>
-        <button type="button" class="nav-btn hidden" id="tab-btn-bulk" onclick="switchOptionTab('bulk')">Bulk Upload</button>
-        <button type="button" class="nav-btn hidden" id="tab-btn-zone" onclick="switchOptionTab('zone')">10,000 Target &amp; Zone</button>
-        <button type="button" class="nav-btn" id="tab-btn-history" onclick="switchOptionTab('history')">Search &amp; History</button>
-      </div>
+    <div id="s-zone" class="panel h">
+      <strong id="z-tt">Monthly Target: 10,000 Sites (Sundays Off)</strong>
+      <div id="z-st" style="font-weight:700;margin-top:6px"></div>
+      <div class="bar"><div id="z-b" class="fill"></div></div>
+      <div id="z-wd" style="font-size:12px;font-weight:700"></div>
+      <small id="z-ad"></small>
+    </div>
 
-      <div id="status-msg" class="msg"></div>
-
-      <!-- Add New Site Panel -->
-      <div id="section-add" class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Add New Site (Rs. 0.75 / Site • 30s Est. Time)</h2>
-          <span class="smart-pill">Tab Auto-Fetch + 30s/Site Time Tracker</span>
-        </div>
+    <div id="s-hist" class="panel h">
+      <div id="a-flt" class="h">
         <div class="row">
-          <div class="col">
-            <label>Domain (Press Tab To Auto-Fetch)</label>
-            <input
-              type="text"
-              id="site-domain"
-              placeholder="Paste URL or domain (e.g. https://www.example.com/contact)"
-              oninput="handleDomainInput()"
-              onkeydown="handleDomainKeyDown(event)"
-              onblur="smartCleanAddInputs()"
-            />
-          </div>
-          <div class="col">
-            <label>Emails (Auto-Merges &amp; Skips Duplicates)</label>
-            <input
-              type="text"
-              id="site-emails"
-              placeholder="info@site.com, contact@site.com"
-              onblur="smartCleanAddInputs()"
-              onpaste="setTimeout(smartCleanAddInputs, 20)"
-            />
-          </div>
-          <div class="col">
-            <label>Contact Numbers (Optional)</label>
-            <input
-              type="text"
-              id="site-phones"
-              placeholder="Optional"
-              onblur="smartCleanAddInputs()"
-            />
-          </div>
+          <div class="col"><label>Check Domain(s)</label><input id="qd" placeholder="a.com, b.com" onkeydown="if(event.key==='Enter')chkDom()"/></div>
+          <div class="col act" style="align-items:flex-end"><button onclick="chkDom()">Check</button><button class="sec" onclick="load()">Reset</button></div>
         </div>
-        <div class="action-row">
-          <button type="button" id="save-btn" class="action-btn" onclick="saveSite()">Verify &amp; Save Site</button>
-          <span id="fetch-status-hint" class="hint" style="margin: 0;"></span>
-        </div>
-      </div>
-
-      <!-- Bulk Upload Panel -->
-      <div id="section-bulk" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title">Bulk Upload (CSV / Excel — Admin Only)</h2>
-          <span class="smart-pill">Auto-Clean &amp; Duplicate Shield</span>
-        </div>
+        <div id="d-res" class="msg"></div>
         <div class="row">
-          <div class="col">
-            <label>Upload File (.csv, .xlsx, .xls)</label>
-            <input type="file" id="bulk-file" accept=".csv,.xlsx,.xls" />
-          </div>
-          <div class="col">
-            <label>Default Member Name</label>
-            <input type="text" id="bulk-member" placeholder="e.g. Hassan" />
-          </div>
-          <div class="col">
-            <label>Entry Date</label>
-            <input type="date" id="bulk-date" value="2026-12-05" />
-          </div>
-        </div>
-        <div class="action-row">
-          <button type="button" id="bulk-btn" class="action-btn btn-success" onclick="bulkUploadSites()">Verify Active &amp; Bulk Save</button>
-          <span id="bulk-progress" class="hint" style="margin: 0;"></span>
-        </div>
-        <div class="hint">URLs, Spaces, Duplicates, And Offline Domains Are Automatically Cleaned Or Skipped.</div>
-      </div>
-
-      <!-- Hassan Zone Panel -->
-      <div id="section-zone" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title">Monthly Target &amp; Zone Status (Sundays Excluded)</h2>
-        </div>
-        <div id="hassan-tracker-box" class="zone-box">
-          <div class="zone-top">
-            <div class="zone-heading" id="hassan-tracker-title">Monthly Target: 10,000 Sites</div>
-            <span class="zone-chip" id="hassan-zone-badge">Checking</span>
-          </div>
-          <div class="zone-metrics">
-            <span id="hassan-progress-numbers">Completed: 0 / 10,000 Sites</span>
-            <span id="hassan-remaining-text">Remaining: 10,000 Sites</span>
-          </div>
-          <div class="track">
-            <div class="fill" id="hassan-progress-bar"></div>
-          </div>
-
-          <div class="zone-subgrid">
-            <div class="zone-mini" id="hassan-expected-to-date">Expected By Today: 0 Sites</div>
-            <div class="zone-mini" id="hassan-working-days-info">Working Days Passed: 0 / 0</div>
-            <div class="zone-mini" id="hassan-daily-pace-info">Required Pace: 0 Sites / Working Day</div>
-          </div>
-
-          <div class="zone-desc" id="hassan-zone-advice"></div>
+          <div class="col"><label>Member</label><select id="qm"><option value="">All Members</option></select></div>
+          <div class="col"><label>From</label><input type="date" id="qf"/></div>
+          <div class="col"><label>To</label><input type="date" id="qt"/></div>
+          <div class="col act" style="align-items:flex-end"><button onclick="load()">Filter</button><button class="ok" onclick="xl()">Export</button></div>
         </div>
       </div>
-
-      <!-- History & Search Panel -->
-      <div id="section-history" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title" id="section-title">Today's Entries</h2>
-          <span class="smart-pill">Click Any Chip To Copy • Shortcut: Ctrl + /</span>
-        </div>
-
-        <div id="admin-controls" class="hidden">
-          <div class="domain-lookup-card">
-            <div class="row" style="margin-bottom: 0; align-items: flex-end;">
-              <div class="col" style="min-width: 260px;">
-                <label>Check Single Or Multiple Domains In Software</label>
-                <input
-                  type="text"
-                  id="admin-domain-search"
-                  placeholder="Enter domain or paste multiple (e.g. site1.com, site2.com)"
-                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDomainAdmin(); }"
-                />
-              </div>
-              <div class="action-row">
-                <button type="button" id="domain-search-btn" class="action-btn" onclick="searchDomainAdmin()">Check Site</button>
-                <button type="button" class="action-btn btn-secondary" onclick="clearDomainSearchAdmin()">Reset Search</button>
-              </div>
-            </div>
-            <div id="domain-check-result" class="domain-check-result hidden"></div>
-          </div>
-
-          <div class="filter-card">
-            <div class="row" style="margin-bottom: 0; align-items: flex-start;">
-              <div class="col" style="min-width: 220px;">
-                <label>Members (Select One Or More)</label>
-                <div id="member-checklist" class="member-box"></div>
-                <div class="member-actions">
-                  <span id="selected-members-label" class="hint" style="margin: 0;">All Members</span>
-                  <a onclick="clearSelectedMembers()">Clear Selection</a>
-                </div>
-              </div>
-              <div class="col">
-                <label>From Date</label>
-                <input type="date" id="from-date" />
-              </div>
-              <div class="col">
-                <label>To Date</label>
-                <input type="date" id="to-date" />
-              </div>
-              <div class="col" style="display: flex; flex-direction: column; gap: 8px; min-width: 220px;">
-                <label>Actions</label>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" id="filter-btn" class="action-btn" onclick="loadSites()">Filter History</button>
-                  <button type="button" class="action-btn btn-secondary" onclick="filterMyTodayAdmin()">My Today</button>
-                </div>
-                <button type="button" class="action-btn btn-success" style="width: 100%;" onclick="exportExcel()">Export Excel (.xlsx)</button>
-              </div>
-            </div>
-
-            <div class="preset-bar">
-              <div class="preset-group">
-                <span class="hint" style="margin: 0; font-weight: 700;">Quick Ranges:</span>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('today')">Today</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('7days')">Last 7 Days</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('month')">This Month</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('all')">All Dates</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Team Pulse Strip -->
-          <div class="pulse-grid" id="admin-pulse-grid">
-            <div class="pulse-box">
-              <span class="pulse-k">Active Members In View</span>
-              <span class="pulse-v" id="pulse-members-count">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Est. Work Time (30s / Site)</span>
-              <span class="pulse-v" id="pulse-time-total">0s</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Extracted Emails In View</span>
-              <span class="pulse-v" id="pulse-emails-count">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Extracted Contacts In View</span>
-              <span class="pulse-v" id="pulse-phones-count">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Est. Value (Old Rs.2 / New Rs.0.75)</span>
-              <span class="pulse-v" id="pulse-value-rs">Rs. 0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="summary-bar">
-          <span id="total-search-summary">Total Searched Sites: 0 | Est. Time (30s/Site): 0s</span>
-          <span id="page-indicator">Page 1 Of 1 (250 Per Page)</span>
-        </div>
-
-        <div class="quick-search-wrap">
-          <input
-            type="text"
-            id="instant-table-filter"
-            placeholder="Instant Filter Loaded Rows (Domain, Email, Phone, Or Member)..."
-            oninput="applyInstantFilter()"
-          />
-          <span id="history-hint" class="hint" style="margin: 0;"></span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 65px;">S.No</th>
-                <th>Date &amp; Time</th>
-                <th id="member-col-head">Member</th>
-                <th>Domain (Click To Copy)</th>
-                <th>Emails (Click To Copy)</th>
-                <th>Contacts (Click To Copy)</th>
-                <th id="action-col-head" class="hidden" style="width: 95px; text-align: center;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="sites-table"></tbody>
-          </table>
-        </div>
-
-        <div id="pagination-bar" class="pagination-bar hidden">
-          <span id="pagination-range-text" style="font-size: 13px; font-weight: 700;">Showing 1 – 250</span>
-          <div class="page-btns">
-            <button type="button" class="btn-secondary" id="prev-page-btn" onclick="changePage(-1)">Previous</button>
-            <span id="page-numbers-wrap" style="display: flex; gap: 5px; flex-wrap: wrap;"></span>
-            <button type="button" class="btn-secondary" id="next-page-btn" onclick="changePage(1)">Next</button>
-          </div>
-        </div>
+      <div class="row">
+        <div class="col"><input id="qi" placeholder="Instant filter loaded rows..." oninput="inst()"/></div>
+        <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0s</strong></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th id="hm">Member</th><th>Domain</th><th>Emails</th><th>Contacts</th><th id="ha" class="h">Action</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
       </div>
     </div>
   </div>
-
-  <script>
-    const SUPABASE_URL = "https://fziiiorjyrekfvlwwntr.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P";
-    const ADMIN_EMAIL = "sami@zaviyanteam.com";
-    const HASSAN_EMAIL = "hassan@zaviyanteam.com";
-    const PAGE_SIZE_UI = 250;
-
-    // Rate Transition: Purani sites Rs. 2 par mehfooz, is waqt ke baad Rs. 0.75 (75 Paisa)
-    const OLD_RATE_PER_SITE = 2;
-    const NEW_RATE_PER_SITE = 0.75;
-    const RATE_CUTOFF_ISO = "2026-12-05T02:31:00+05:00";
-
-    // Estimated time per site = 30 seconds (max limit per site)
-    const SECONDS_PER_SITE = 30;
-
-    const HASSAN_TARGET = 10000;
-    const SESSION_STALE_MS = 12 * 60 * 60 * 1000;
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let currentUser = null;
-    let isAdmin = false;
-    let isHassanUser = false;
-    let currentData = [];
-    let filteredData = [];
-    let currentPage = 1;
-    let heartbeatTimer = null;
-    let lastFetchedDomain = '';
-
-    function getSiteRate(createdAt) {
-      if (!createdAt) return NEW_RATE_PER_SITE;
-      return new Date(createdAt).getTime() < new Date(RATE_CUTOFF_ISO).getTime()
-        ? OLD_RATE_PER_SITE
-        : NEW_RATE_PER_SITE;
-    }
-
-    function formatRs(amount) {
-      const rounded = Math.round(amount * 100) / 100;
-      return Number.isInteger(rounded)
-        ? rounded.toLocaleString('en-PK')
-        : rounded.toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatSiteDuration(siteCount) {
-      const totalSec = Math.max(0, Number(siteCount || 0) * SECONDS_PER_SITE);
-      if (totalSec === 0) return "0s";
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-
-      if (hrs > 0) {
-        return `${hrs}h ${mins}m ${secs}s`;
-      }
-      if (mins > 0) {
-        return `${mins}m ${secs}s`;
-      }
-      return `${secs}s`;
-    }
-
-    // Keyboard Shortcut Ctrl + /
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
-        e.preventDefault();
-        if (!currentUser) return;
-        const histVisible = !document.getElementById('section-history').classList.contains('hidden');
-        if (histVisible && isAdmin) {
-          const domInp = document.getElementById('admin-domain-search');
-          if (domInp) domInp.focus();
-        } else if (histVisible) {
-          const instInp = document.getElementById('instant-table-filter');
-          if (instInp) instInp.focus();
-        } else {
-          const addDom = document.getElementById('site-domain');
-          if (addDom) addDom.focus();
-        }
-      }
-    });
-
-    // Theme Switcher
-    function applySavedTheme() {
-      const saved = localStorage.getItem('zu_theme') || 'light';
-      document.documentElement.setAttribute('data-theme', saved);
-      const label = saved === 'dark' ? 'Light Mode' : 'Dark Mode';
-      const b1 = document.getElementById('theme-toggle-auth');
-      const b2 = document.getElementById('theme-toggle-app');
-      if (b1) b1.innerText = label;
-      if (b2) b2.innerText = label;
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('zu_theme', next);
-      applySavedTheme();
-    }
-    applySavedTheme();
-
-    // Toast Notification
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = 'toast-item';
-      el.innerText = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2400);
-    }
-
-    // One-Click Copy Helper
-    function copyValue(text, label = 'Value') {
-      const clean = String(text || '').trim();
-      if (!clean || clean === '-') return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(clean).then(() => {
-          showToast(`Copied ${label}: ${clean}`);
-        }).catch(() => fallbackCopy(clean, label));
-      } else {
-        fallbackCopy(clean, label);
-      }
-    }
-
-    function fallbackCopy(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(`Copied ${label}: ${text}`);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function getAvatarColor(name) {
-      const palette = ['#4f46e5', '#059669', '#0284c7', '#7c3aed', '#db2777', '#d97706', '#0d9488'];
-      const s = String(name || 'U').toLowerCase();
-      let hash = 0;
-      for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
-      return palette[Math.abs(hash) % palette.length];
-    }
-
-    function toTitleCase(str) {
-      return String(str || '')
-        .trim()
-        .replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
-    }
-
-    function countEmailsInString(raw) {
-      if (!raw) return 0;
-      return String(raw)
-        .split(/[,;\n\s]+/)
-        .map(s => s.trim())
-        .filter(Boolean).length;
-    }
-
-    // Smart Auto-Clean & Deduplication Functions
-    function smartCleanDomain(raw) {
-      let d = String(raw || '').trim().toLowerCase();
-      d = d.replace(/^mailto:/i, '');
-      d = d.replace(/^(https?:\/\/)+/i, '');
-      d = d.replace(/^www\./i, '');
-      d = d.split(/[\/?#\s]/)[0];
-      d = d.replace(/\.+$/, '');
-      return d.trim();
-    }
-
-    function extractAllEmailsFromText(raw) {
-      const normalized = String(raw || '')
-        .replace(/mailto:/gi, ' ')
-        .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi, '@')
-        .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi, '.');
-      const matches = normalized.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-      return [...new Set(matches.map(e => e.trim().toLowerCase().replace(/\.+$/, '')))];
-    }
-
-    function smartCleanEmails(raw) {
-      const extracted = extractAllEmailsFromText(raw);
-      if (extracted.length > 0) {
-        return extracted.join(', ');
-      }
-      const parts = String(raw || '')
-        .split(/[,;\n\s]+/)
-        .map(e => e.trim().toLowerCase().replace(/^mailto:/i, '').replace(/[,;]+$/, ''))
-        .filter(Boolean);
-      return [...new Set(parts)].join(', ');
-    }
-
-    function mergeUniqueEmails(...sources) {
-      const combined = new Set();
-      for (const src of sources) {
-        if (Array.isArray(src)) {
-          src.forEach(item => {
-            extractAllEmailsFromText(item).forEach(e => combined.add(e));
-          });
-        } else if (src) {
-          extractAllEmailsFromText(src).forEach(e => combined.add(e));
-        }
-      }
-      return [...combined];
-    }
-
-    function smartCleanPhones(raw) {
-      const parts = String(raw || '')
-        .split(/[,;\n]+/)
-        .map(p => p.trim().replace(/^tel:/i, '').replace(/\s+/g, ''))
-        .filter(Boolean);
-      return [...new Set(parts)].join(', ');
-    }
-
-    function smartCleanAddInputs() {
-      const dEl = document.getElementById('site-domain');
-      const eEl = document.getElementById('site-emails');
-      const pEl = document.getElementById('site-phones');
-      if (dEl && dEl.value.trim()) dEl.value = smartCleanDomain(dEl.value);
-      if (eEl && eEl.value.trim()) eEl.value = smartCleanEmails(eEl.value);
-      if (pEl && pEl.value.trim()) pEl.value = smartCleanPhones(pEl.value);
-    }
-
-    // Domain change par purani email, contact aur error auto-clear
-    function handleDomainInput() {
-      const domEl = document.getElementById('site-domain');
-      const emailsEl = document.getElementById('site-emails');
-      const phonesEl = document.getElementById('site-phones');
-      const msgEl = document.getElementById('status-msg');
-      const hintEl = document.getElementById('fetch-status-hint');
-
-      const cleanedNow = smartCleanDomain(domEl ? domEl.value : '');
-
-      if (emailsEl) emailsEl.value = '';
-      if (phonesEl) phonesEl.value = '';
-      if (hintEl && cleanedNow !== lastFetchedDomain) hintEl.innerText = '';
-
-      if (msgEl) {
-        msgEl.style.display = 'none';
-        msgEl.innerText = '';
-      }
-    }
-
-    // Domain likh kar Tab dabate hi Auto-Fetch chalana (Tamam members + Admin ke liye)
-    function handleDomainKeyDown(e) {
-      if (e.key === 'Tab') {
-        const domEl = document.getElementById('site-domain');
-        const emailsEl = document.getElementById('site-emails');
-        const cleanDomain = smartCleanDomain(domEl ? domEl.value : '');
-
-        if (cleanDomain && /^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
-          if (domEl) domEl.value = cleanDomain;
-          if (typeof autoFetchDomainContacts === 'function') {
-            if (!emailsEl || !emailsEl.value.trim() || cleanDomain !== lastFetchedDomain) {
-              lastFetchedDomain = cleanDomain;
-              autoFetchDomainContacts();
-            }
-          }
-        }
-      }
-    }
-
-    // Merge Emails Copied From Email Hunter Extension / Clipboard
-    async function mergeClipboardEmails() {
-      const emailsInput = document.getElementById('site-emails');
-      try {
-        if (!navigator.clipboard || !navigator.clipboard.readText) {
-          return showMsg("Clipboard Access Not Supported. Paste Directly Into The Emails Box — Duplicates Will Auto-Skip.");
-        }
-        const clipText = await navigator.clipboard.readText();
-        const incoming = extractAllEmailsFromText(clipText);
-        if (incoming.length === 0) {
-          return showMsg("No Valid Email Addresses Found In Clipboard. Copy From Email Hunter Extension First.");
-        }
-
-        const beforeList = extractAllEmailsFromText(emailsInput.value);
-        const mergedList = mergeUniqueEmails(beforeList, incoming);
-        const newlyAddedCount = mergedList.length - beforeList.length;
-        const skippedCount = incoming.length - newlyAddedCount;
-
-        emailsInput.value = mergedList.join(', ');
-        showToast(`Merged: +${newlyAddedCount} New, ${skippedCount} Duplicate(s) Skipped`);
-        showMsg(
-          `Merged Extension/Clipboard Emails: ${newlyAddedCount} New Added, ${skippedCount} Duplicate(s) Skipped. Total: ${mergedList.length}.`,
-          false
-        );
-      } catch (err) {
-        showMsg("Browser Blocked Clipboard Read. Simply Paste Into The Emails Box — Duplicates Will Auto-Skip.");
-      }
-    }
-
-    function switchOptionTab(tabName) {
-      if (tabName === 'bulk' && !isAdmin) tabName = 'add';
-      if (tabName === 'zone' && !isHassanUser) tabName = 'add';
-
-      const panels = {
-        add: document.getElementById('section-add'),
-        bulk: document.getElementById('section-bulk'),
-        zone: document.getElementById('section-zone'),
-        history: document.getElementById('section-history')
-      };
-      const buttons = {
-        add: document.getElementById('tab-btn-add'),
-        bulk: document.getElementById('tab-btn-bulk'),
-        zone: document.getElementById('tab-btn-zone'),
-        history: document.getElementById('tab-btn-history')
-      };
-
-      Object.keys(panels).forEach((key) => {
-        if (!panels[key] || !buttons[key]) return;
-        const active = key === tabName;
-        panels[key].classList.toggle('hidden', !active);
-        buttons[key].classList.toggle('active', active);
-      });
-    }
-
-    function checkIsHassan(user) {
-      if (!user || !user.email) return false;
-      const emailLower = user.email.trim().toLowerCase();
-      return emailLower === HASSAN_EMAIL || emailLower.split('@')[0] === 'hassan';
-    }
-
-    function showDeviceModal(msg) {
-      if (msg) document.getElementById('device-modal-text').innerText = toTitleCase(msg);
-      document.getElementById('device-modal').classList.remove('hidden');
-    }
-
-    function closeDeviceModal() {
-      document.getElementById('device-modal').classList.add('hidden');
-    }
-
-    function showHassanModal(summaryText) {
-      const statusEl = document.getElementById('hassan-modal-status');
-      if (statusEl) statusEl.innerText = toTitleCase(summaryText);
-      document.getElementById('hassan-modal').classList.remove('hidden');
-    }
-
-    function closeHassanModal() {
-      document.getElementById('hassan-modal').classList.add('hidden');
-    }
-
-    function getMonthWorkingStats(now) {
-      const y = now.getFullYear();
-      const monthIdx = now.getMonth();
-      const daysInMonth = new Date(y, monthIdx + 1, 0).getDate();
-      const currentDay = now.getDate();
-
-      let totalWorkingDays = 0;
-      let elapsedWorkingDays = 0;
-      let remainingWorkingDays = 0;
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const d = new Date(y, monthIdx, day);
-        const isSunday = d.getDay() === 0;
-        if (!isSunday) {
-          totalWorkingDays++;
-          if (day <= currentDay) elapsedWorkingDays++;
-          else remainingWorkingDays++;
-        }
-      }
-
-      const effectiveElapsedDays = Math.max(1, elapsedWorkingDays);
-      const dailyQuota = HASSAN_TARGET / Math.max(1, totalWorkingDays);
-      const expectedToDate = Math.round(dailyQuota * effectiveElapsedDays);
-
-      return {
-        daysInMonth,
-        currentDay,
-        totalWorkingDays,
-        elapsedWorkingDays,
-        effectiveElapsedDays,
-        remainingWorkingDays,
-        dailyQuota,
-        expectedToDate
-      };
-    }
-
-    function getDateBoundsISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const dateStr = `${y}-${m}-${d}`;
-
-      const startToday = new Date(`${dateStr}T00:00:00`);
-      const endToday = new Date(`${dateStr}T23:59:59.999`);
-      const startMonth = new Date(y, now.getMonth(), 1, 0, 0, 0, 0);
-      const endMonth = new Date(y, now.getMonth() + 1, 0, 23, 59, 59, 999);
-      const workStats = getMonthWorkingStats(now);
-
-      return {
-        dateStr,
-        displayDate: toTitleCase(now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })),
-        displayMonth: toTitleCase(now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })),
-        todayStartIso: startToday.toISOString(),
-        todayEndIso: endToday.toISOString(),
-        monthStartIso: startMonth.toISOString(),
-        monthEndIso: endMonth.toISOString(),
-        workStats
-      };
-    }
-
-    function formatLocalYMD(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function applyDatePreset(preset) {
-      const now = new Date();
-      const fromEl = document.getElementById('from-date');
-      const toEl = document.getElementById('to-date');
-      if (!fromEl || !toEl) return;
-
-      if (preset === 'today') {
-        const s = formatLocalYMD(now);
-        fromEl.value = s;
-        toEl.value = s;
-      } else if (preset === '7days') {
-        const past = new Date(now);
-        past.setDate(now.getDate() - 6);
-        fromEl.value = formatLocalYMD(past);
-        toEl.value = formatLocalYMD(now);
-      } else if (preset === 'month') {
-        const first = new Date(now.getFullYear(), now.getMonth(), 1);
-        fromEl.value = formatLocalYMD(first);
-        toEl.value = formatLocalYMD(now);
-      } else if (preset === 'all') {
-        fromEl.value = '';
-        toEl.value = '';
-      }
-      loadSites();
-    }
-
-    function generateToken() {
-      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-      return 'tok_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    }
-
-    async function claimSingleDeviceLock(user, isNewLogin = false) {
-      if ((user.email || '').trim().toLowerCase() === ADMIN_EMAIL) {
-        return true;
-      }
-
-      const storageKey = `zu_session_token_${user.id}`;
-      let localToken = localStorage.getItem(storageKey);
-
-      const { data: existing, error: fetchErr } = await sb
-        .from('active_sessions')
-        .select('session_token, last_seen')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (fetchErr) return true;
-
-      const nowMs = Date.now();
-      const isActiveElsewhere = existing &&
-        existing.session_token &&
-        existing.session_token !== localToken &&
-        (nowMs - new Date(existing.last_seen).getTime()) < SESSION_STALE_MS;
-
-      if (isActiveElsewhere) {
-        await sb.auth.signOut();
-        localStorage.removeItem(storageKey);
-        showDeviceModal("This ID Is Already Logged In On Another Laptop Or System. Login Is Blocked Until The Other Session Logs Out.");
-        return false;
-      }
-
-      if (isNewLogin || !localToken) {
-        localToken = generateToken();
-        localStorage.setItem(storageKey, localToken);
-      }
-
-      await sb.from('active_sessions').upsert({
-        user_id: user.id,
-        email: user.email,
-        session_token: localToken,
-        last_seen: new Date().toISOString()
-      }, { onConflict: 'user_id' });
-
-      startSessionHeartbeat(user, localToken);
-      return true;
-    }
-
-    function startSessionHeartbeat(user, token) {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(async () => {
-        const { data } = await sb
-          .from('active_sessions')
-          .select('session_token')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
-        if (data && data.session_token && data.session_token !== token) {
-          clearInterval(heartbeatTimer);
-          await sb.auth.signOut();
-          alert("This Account Was Signed In On Another System. Your Session Has Been Closed.");
-          location.reload();
-          return;
-        }
-
-        await sb
-          .from('active_sessions')
-          .update({ last_seen: new Date().toISOString() })
-          .eq('user_id', user.id)
-          .eq('session_token', token);
-      }, 30000);
-    }
-
-    sb.auth.getSession().then(async ({ data }) => {
-      if (data && data.session) {
-        const allowed = await claimSingleDeviceLock(data.session.user, false);
-        if (allowed) initApp(data.session.user, false);
-      }
-    });
-
-    async function login() {
-      const btn = document.getElementById('login-btn');
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-pass').value;
-      const authBox = document.getElementById('auth-msg');
-      authBox.style.display = 'none';
-
-      if (!email || !password) {
-        authBox.innerText = "Please Enter Both Email And Password.";
-        authBox.style.display = 'block';
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerText = "Signing In...";
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        btn.disabled = false;
-        btn.innerText = "Sign In To Portal";
-        authBox.innerText = toTitleCase(error.message);
-        authBox.style.display = 'block';
-        return;
-      }
-
-      const allowed = await claimSingleDeviceLock(data.user, true);
-      btn.disabled = false;
-      btn.innerText = "Sign In To Portal";
-
-      if (allowed) initApp(data.user, true);
-    }
-
-    async function logout() {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      if (currentUser) {
-        const storageKey = `zu_session_token_${currentUser.id}`;
-        const localToken = localStorage.getItem(storageKey);
-        if (localToken) {
-          await sb
-            .from('active_sessions')
-            .delete()
-            .eq('user_id', currentUser.id)
-            .eq('session_token', localToken);
-          localStorage.removeItem(storageKey);
-        }
-      }
-      await sb.auth.signOut();
-      location.reload();
-    }
-
-    function evaluateHassanZone(monthCount, bounds) {
-      const ws = bounds.workStats;
-      const pacePct = (monthCount / Math.max(1, ws.expectedToDate)) * 100;
-      const overallPct = (monthCount / HASSAN_TARGET) * 100;
-      const remainingTotal = Math.max(0, HASSAN_TARGET - monthCount);
-      const paceDiff = monthCount - ws.expectedToDate;
-      const daysLeftForPace = Math.max(1, ws.remainingWorkingDays + (new Date().getDay() !== 0 ? 1 : 0));
-      const requiredPerWorkingDay = Math.ceil(remainingTotal / daysLeftForPace);
-
-      const paceNote = paceDiff >= 0
-        ? `${paceDiff.toLocaleString('en-US')} Sites Ahead Of Expected Pace`
-        : `${Math.abs(paceDiff).toLocaleString('en-US')} Sites Behind Expected Pace`;
-
-      if (monthCount >= HASSAN_TARGET || pacePct >= 100) {
-        return {
-          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
-          label: "Target On Track / Safe (100%+)",
-          bg: "#f0fdf4", border: "#16a34a", pillBg: "#16a34a", pillColor: "#ffffff", barColor: "#16a34a", textColor: "#14532d",
-          advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Keep Up This Steady Pace.`
-        };
-      } else if (pacePct >= 80) {
-        return {
-          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
-          label: "Safe Zone (80% – 99%)",
-          bg: "#f0fdf4", border: "#22c55e", pillBg: "#15803d", pillColor: "#ffffff", barColor: "#22c55e", textColor: "#14532d",
-          advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Aim For ~${requiredPerWorkingDay} Sites/Working Day To Stay Safe.`
-        };
-      } else if (pacePct >= 50) {
-        return {
-          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
-          label: "Moderate Zone (50% – 79%)",
-          bg: "#fefce8", border: "#eab308", pillBg: "#ca8a04", pillColor: "#ffffff", barColor: "#eab308", textColor: "#713f12",
-          advice: `You Are In The Moderate Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Complete ~${requiredPerWorkingDay} Sites/Working Day To Move Into The Safe Zone.`
-        };
-      } else if (pacePct >= 25) {
-        return {
-          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
-          label: "High Risk Zone (25% – 49%)",
-          bg: "#fff7ed", border: "#f97316", pillBg: "#ea580c", pillColor: "#ffffff", barColor: "#f97316", textColor: "#7c2d12",
-          advice: `You Are Currently In The High Risk Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
-        };
-      } else {
-        return {
-          pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote,
-          label: "Critical Danger Zone (0% – 24%)",
-          bg: "#fef2f2", border: "#dc2626", pillBg: "#dc2626", pillColor: "#ffffff", barColor: "#dc2626", textColor: "#7f1d1d",
-          advice: `You Are In The Critical Danger Zone (${pacePct.toFixed(1)}% Of Working-Day Target; ${overallPct.toFixed(2)}% Of 10,000). ${paceNote}. Target ~${requiredPerWorkingDay} Sites/Working Day (Sundays Off) To Reach 10,000.`
-        };
-      }
-    }
-
-    async function calculateMemberRangeEarnings(myName, startIso, endIso) {
-      let oldCount = 0;
-      let newCount = 0;
-      const pageSize = 1000;
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await sb
-          .from('sites')
-          .select('created_at')
-          .ilike('added_by', myName)
-          .gte('created_at', startIso)
-          .lte('created_at', endIso)
-          .range(fromIdx, fromIdx + pageSize - 1);
-
-        if (error || !data || data.length === 0) break;
-
-        for (const r of data) {
-          if (getSiteRate(r.created_at) === OLD_RATE_PER_SITE) oldCount++;
-          else newCount++;
-        }
-
-        if (data.length < pageSize) break;
-        fromIdx += pageSize;
-      }
-
-      const totalSites = oldCount + newCount;
-      const totalAmount = (oldCount * OLD_RATE_PER_SITE) + (newCount * NEW_RATE_PER_SITE);
-      return { oldCount, newCount, totalSites, totalAmount };
-    }
-
-    function formatEarningSummary(stats) {
-      if (stats.oldCount > 0 && stats.newCount > 0) {
-        return `${stats.totalSites.toLocaleString('en-US')} Sites = Rs. ${formatRs(stats.totalAmount)} (${stats.oldCount}×2 + ${stats.newCount}×0.75)`;
-      } else if (stats.oldCount > 0) {
-        return `${stats.oldCount.toLocaleString('en-US')} Sites × Rs. ${OLD_RATE_PER_SITE} = Rs. ${formatRs(stats.totalAmount)}`;
-      }
-      return `${stats.newCount.toLocaleString('en-US')} Sites × Rs. ${NEW_RATE_PER_SITE.toFixed(2)} = Rs. ${formatRs(stats.totalAmount)}`;
-    }
-
-    async function updateCalculatorsAndHassanZone(showPopupForHassan = false) {
-      if (!currentUser) return;
-      const myName = currentUser.email.split('@')[0];
-      const bounds = getDateBoundsISO();
-
-      document.getElementById('calc-date-label').innerText = bounds.displayDate;
-      document.getElementById('calc-month-label').innerText = bounds.displayMonth;
-
-      const todayStats = await calculateMemberRangeEarnings(myName, bounds.todayStartIso, bounds.todayEndIso);
-      document.getElementById('calc-today-count').innerText = todayStats.totalSites.toLocaleString('en-US');
-      document.getElementById('calc-today-formula').innerText = formatEarningSummary(todayStats);
-      document.getElementById('calc-today-time').innerText =
-        `Est. Time (30s/Site): ${formatSiteDuration(todayStats.totalSites)}`;
-
-      const monthStats = await calculateMemberRangeEarnings(myName, bounds.monthStartIso, bounds.monthEndIso);
-      const totalMonth = monthStats.totalSites;
-      document.getElementById('calc-month-count').innerText = totalMonth.toLocaleString('en-US');
-      document.getElementById('calc-month-formula').innerText = formatEarningSummary(monthStats);
-      document.getElementById('calc-month-time').innerText =
-        `Est. Time (30s/Site): ${formatSiteDuration(totalMonth)}`;
-
-      if (isAdmin) {
-        let totalSitesCount = 0;
-        let totalEmailsCount = 0;
-        const pageSize = 1000;
-        let fromIdx = 0;
-
-        while (true) {
-          const { data: rowsChunk, error: chunkErr } = await sb
-            .from('sites')
-            .select('emails')
-            .range(fromIdx, fromIdx + pageSize - 1);
-
-          if (chunkErr || !rowsChunk || rowsChunk.length === 0) break;
-
-          totalSitesCount += rowsChunk.length;
-          for (const r of rowsChunk) {
-            totalEmailsCount += countEmailsInString(r.emails);
-          }
-
-          if (rowsChunk.length < pageSize) break;
-          fromIdx += pageSize;
-        }
-
-        document.getElementById('calc-agency-total').innerText =
-          `${totalSitesCount.toLocaleString('en-US')} Verified Sites`;
-        document.getElementById('calc-agency-emails').innerText =
-          `${totalEmailsCount.toLocaleString('en-US')} Collected Emails`;
-        document.getElementById('calc-agency-emails-badge').innerText =
-          totalEmailsCount.toLocaleString('en-US');
-      }
-
-      const zoneTabBtn = document.getElementById('tab-btn-zone');
-      if (isHassanUser) {
-        zoneTabBtn.classList.remove('hidden');
-        const ws = bounds.workStats;
-        const zone = evaluateHassanZone(totalMonth, bounds);
-        const clampedBar = Math.min(100, Math.max(2, zone.pacePct));
-
-        const trackerBox = document.getElementById('hassan-tracker-box');
-        trackerBox.style.background = zone.bg;
-        trackerBox.style.borderColor = zone.border;
-
-        const badge = document.getElementById('hassan-zone-badge');
-        badge.innerText = zone.label;
-        badge.style.background = zone.pillBg;
-        badge.style.color = zone.pillColor;
-
-        document.getElementById('hassan-tracker-title').innerText =
-          `Monthly Target (${bounds.displayMonth}): 10,000 Sites (Sundays Off)`;
-        document.getElementById('hassan-tracker-title').style.color = zone.textColor;
-
-        document.getElementById('hassan-progress-numbers').innerText =
-          `Completed: ${totalMonth.toLocaleString('en-US')} Sites (${zone.pacePct.toFixed(1)}% Of Working-Day Target | ${zone.overallPct.toFixed(2)}% Of 10,000)`;
-        document.getElementById('hassan-progress-numbers').style.color = zone.textColor;
-
-        document.getElementById('hassan-remaining-text').innerText =
-          `Remaining For Month: ${zone.remainingTotal.toLocaleString('en-US')} Sites`;
-        document.getElementById('hassan-remaining-text').style.color = zone.textColor;
-
-        document.getElementById('hassan-expected-to-date').innerText =
-          `Expected By Day ${ws.currentDay} (${ws.elapsedWorkingDays} Working Days): ~${ws.expectedToDate.toLocaleString('en-US')} Sites`;
-        document.getElementById('hassan-working-days-info').innerText =
-          `Working Days: ${ws.elapsedWorkingDays} Done / ${ws.totalWorkingDays} Total (Sundays Excluded)`;
-        document.getElementById('hassan-daily-pace-info').innerText =
-          `Required Pace: ~${zone.requiredPerWorkingDay.toLocaleString('en-US')} Sites / Working Day`;
-
-        const bar = document.getElementById('hassan-progress-bar');
-        bar.style.width = `${clampedBar}%`;
-        bar.style.background = zone.barColor;
-
-        const adviceEl = document.getElementById('hassan-zone-advice');
-        adviceEl.innerText = zone.advice;
-        adviceEl.style.color = zone.textColor;
-
-        if (showPopupForHassan) {
-          showHassanModal(
-            `Current Zone: ${zone.label}\nCompleted: ${totalMonth.toLocaleString('en-US')} Sites (${zone.pacePct.toFixed(1)}% Of Working-Day Pace)\nExpected By Today: ~${ws.expectedToDate.toLocaleString('en-US')} Sites (${zone.paceNote})`
-          );
-        }
-      } else {
-        zoneTabBtn.classList.add('hidden');
-      }
-    }
-
-    async function initApp(user, showPopupForHassan = false) {
-      currentUser = user;
-      isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
-      isHassanUser = checkIsHassan(user);
-
-      document.getElementById('auth-box').classList.add('hidden');
-      document.getElementById('app-box').classList.remove('hidden');
-      const defaultMember = toTitleCase(user.email.split('@')[0]);
-      document.getElementById('user-display').innerText = defaultMember;
-
-      const bulkTabBtn = document.getElementById('tab-btn-bulk');
-      const fetchHint = document.getElementById('fetch-status-hint');
-      const adminTotalTile = document.getElementById('admin-total-tile');
-      const adminEmailsTile = document.getElementById('admin-emails-tile');
-      const actionColHead = document.getElementById('action-col-head');
-
-      if (fetchHint) fetchHint.classList.remove('hidden');
-
-      if (isAdmin) {
-        document.getElementById('admin-badge').classList.remove('hidden');
-        bulkTabBtn.classList.remove('hidden');
-        adminTotalTile.classList.remove('hidden');
-        adminEmailsTile.classList.remove('hidden');
-        document.getElementById('admin-controls').classList.remove('hidden');
-        document.getElementById('section-title').innerText = "Search & Team History";
-        document.getElementById('member-col-head').classList.remove('hidden');
-        if (actionColHead) actionColHead.classList.remove('hidden');
-        const bulkMemberInput = document.getElementById('bulk-member');
-        if (bulkMemberInput && !bulkMemberInput.value) bulkMemberInput.value = defaultMember;
-        await populateMembers();
-      } else {
-        document.getElementById('admin-badge').classList.add('hidden');
-        bulkTabBtn.classList.add('hidden');
-        adminTotalTile.classList.add('hidden');
-        adminEmailsTile.classList.add('hidden');
-        document.getElementById('admin-controls').classList.add('hidden');
-        document.getElementById('section-title').innerText = "Today's Entries";
-        document.getElementById('member-col-head').classList.add('hidden');
-        if (actionColHead) actionColHead.classList.add('hidden');
-      }
-
-      switchOptionTab('add');
-      await updateCalculatorsAndHassanZone(showPopupForHassan);
-      loadSites();
-    }
-
-    // Delete Site Function (Admin Only)
-    async function deleteSiteAdmin(siteId, domainName, btnEl) {
-      if (!isAdmin) return alert("Unauthorized: Only Admin Can Delete Sites.");
-      if (!siteId) return;
-
-      const confirmed = confirm(`Are you sure you want to permanently delete "${domainName}"?`);
-      if (!confirmed) return;
-
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.innerText = "Deleting...";
-      }
-
-      const { error } = await sb
-        .from('sites')
-        .delete()
-        .eq('id', siteId);
-
-      if (error) {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.innerText = "Delete";
-        }
-        return alert("Delete Error: " + toTitleCase(error.message));
-      }
-
-      currentData = currentData.filter(r => String(r.id) !== String(siteId));
-      filteredData = filteredData.filter(r => String(r.id) !== String(siteId));
-
-      showToast(`Deleted Site: ${domainName}`);
-      renderCurrentPage();
-      await updateCalculatorsAndHassanZone(false);
-    }
-
-    // Deep Server Auto-Fetch + Deduplicated Merge (Admin + Tamam Employees ke liye, Tab par chalega)
-    async function autoFetchDomainContacts() {
-      if (!currentUser) return showMsg("Please Sign In First.");
-
-      smartCleanAddInputs();
-      const domainInput = document.getElementById('site-domain');
-      const emailsInput = document.getElementById('site-emails');
-      const phonesInput = document.getElementById('site-phones');
-      const hintEl = document.getElementById('fetch-status-hint');
-
-      const cleanDomain = smartCleanDomain(domainInput.value);
-      if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
-        return showMsg("Please Enter A Valid Domain First (e.g. example.com).");
-      }
-
-      domainInput.value = cleanDomain;
-      lastFetchedDomain = cleanDomain;
-      hintEl.innerText = `Auto-Fetching ${cleanDomain} (/contact, /about, mailto, obfuscated)...`;
-
-      try {
-        const res = await fetch(`/api/scrape-site?domain=${encodeURIComponent(cleanDomain)}`);
-        const json = await res.json();
-
-        if (!json || !json.ok) {
-          hintEl.innerText = "";
-          return showMsg("Could Not Fetch Details For " + cleanDomain + ".");
-        }
-
-        const existingEmails = extractAllEmailsFromText(emailsInput.value);
-        const foundEmails = Array.isArray(json.emails) ? json.emails : [];
-        const foundPhones = Array.isArray(json.phones) ? json.phones : [];
-
-        const mergedEmails = mergeUniqueEmails(existingEmails, foundEmails);
-        const newEmailsAdded = mergedEmails.length - existingEmails.length;
-        const skippedDuplicates = foundEmails.length - newEmailsAdded;
-
-        if (mergedEmails.length > 0) {
-          emailsInput.value = mergedEmails.join(', ');
-        }
-        if (foundPhones.length > 0) {
-          phonesInput.value = smartCleanPhones([phonesInput.value, ...foundPhones].filter(Boolean).join(', '));
-        }
-
-        if (foundEmails.length > 0 || foundPhones.length > 0) {
-          hintEl.innerText = `Total Unique: ${mergedEmails.length} Email(s) (+${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped) & ${foundPhones.length} Contact(s)`;
-          showToast(`+${newEmailsAdded} New Email(s) Merged (${skippedDuplicates} Duplicate Skipped)`);
-          showMsg(
-            `Auto-Fetch Complete For ${cleanDomain}:\n• Total Unique Emails: ${mergedEmails.length} (${newEmailsAdded} New, ${skippedDuplicates} Duplicate Skipped)\n• Contacts Found: ${foundPhones.length}`,
-            false
-          );
-        } else if (json.alive) {
-          hintEl.innerText = `Site Active, No Extra Public Email Found.`;
-          showMsg(`${cleanDomain} Is Active, But Blocked Server Scan Or Uses Dynamic Forms.`, true);
-        } else {
-          hintEl.innerText = `Site Did Not Respond Or Is Unreachable.`;
-          showMsg(`${cleanDomain} Appears Offline Or Blocked Automated Requests.`, true);
-        }
-      } catch (err) {
-        hintEl.innerText = "";
-        showMsg("Auto-Fetch Error: " + (err && err.message ? err.message : "Network Error"));
-      }
-    }
-
-    // Supports Single OR Multiple Domain Check
-    async function searchDomainAdmin() {
-      if (!isAdmin) return;
-      const inputEl = document.getElementById('admin-domain-search');
-      const resBox = document.getElementById('domain-check-result');
-      const btn = document.getElementById('domain-search-btn');
-
-      const rawParts = String(inputEl.value || '')
-        .split(/[,;\n]+/)
-        .map(smartCleanDomain)
-        .filter(Boolean);
-      const uniqueDomains = [...new Set(rawParts)];
-
-      if (uniqueDomains.length === 0) {
-        resBox.classList.add('hidden');
-        return loadSites();
-      }
-
-      inputEl.value = uniqueDomains.join(', ');
-      btn.disabled = true;
-      btn.innerText = "Checking...";
-      document.getElementById('history-hint').innerText = `Checking ${uniqueDomains.length} Domain(s) In Database...`;
-
-      const collected = [];
-      const existingMap = new Map();
-      const missingDomains = [];
-
-      for (const dom of uniqueDomains) {
-        const { data, error } = await sb
-          .from('sites')
-          .select('*')
-          .ilike('domain', `%${dom}%`)
-          .order('created_at', { ascending: false })
-          .limit(200);
-
-        if (!error && data && data.length > 0) {
-          const exact = data.find(r => String(r.domain || '').trim().toLowerCase() === dom);
-          if (exact) {
-            existingMap.set(dom, exact);
-          }
-          data.forEach(r => {
-            if (!collected.some(x => x.id === r.id)) collected.push(r);
-          });
-        } else {
-          missingDomains.push(dom);
-        }
-      }
-
-      btn.disabled = false;
-      btn.innerText = "Check Site";
-
-      resBox.classList.remove('hidden', 'found', 'not-found');
-      if (uniqueDomains.length === 1) {
-        const qDom = uniqueDomains[0];
-        const exactMatch = existingMap.get(qDom);
-        if (exactMatch) {
-          const addedDate = new Date(exactMatch.created_at).toLocaleString('en-GB');
-          resBox.classList.add('found');
-          resBox.innerText = `Status: Already Exists In Software — ${exactMatch.domain} | Added By: ${toTitleCase(exactMatch.added_by)} | Date: ${addedDate}`;
-        } else if (collected.length > 0) {
-          resBox.classList.add('found');
-          resBox.innerText = `Exact Domain "${qDom}" Not Found, But ${collected.length} Similar Domain(s) Exist In Software.`;
-        } else {
-          resBox.classList.add('not-found');
-          resBox.innerText = `Status: Not Found In Software — "${qDom}" Is Not Added Yet.`;
-        }
-      } else {
-        const foundCount = existingMap.size;
-        const notFoundCount = missingDomains.length;
-        resBox.classList.add(foundCount > 0 ? 'found' : 'not-found');
-        resBox.innerText =
-          `Multi-Domain Check (${uniqueDomains.length} Checked): ${foundCount} Already Exist | ${notFoundCount} Not In Software` +
-          (notFoundCount > 0 ? `\nFresh / Missing: ${missingDomains.join(', ')}` : '');
-      }
-
-      currentData = collected;
-      document.getElementById('instant-table-filter').value = '';
-      filteredData = [...currentData];
-      currentPage = 1;
-      document.getElementById('history-hint').innerText = `Showing Matches For ${uniqueDomains.join(', ')}`;
-      renderCurrentPage();
-    }
-
-    function clearDomainSearchAdmin() {
-      const inputEl = document.getElementById('admin-domain-search');
-      const resBox = document.getElementById('domain-check-result');
-      if (inputEl) inputEl.value = '';
-      if (resBox) {
-        resBox.innerText = '';
-        resBox.classList.add('hidden');
-      }
-      loadSites();
-    }
-
-    function getSelectedMembers() {
-      return [...document.querySelectorAll('#member-checklist input[type="checkbox"]:checked')]
-        .map(cb => cb.value);
-    }
-
-    function updateSelectedMembersLabel() {
-      const selected = getSelectedMembers();
-      const lbl = document.getElementById('selected-members-label');
-      if (lbl) {
-        lbl.innerText = selected.length > 0
-          ? `Selected (${selected.length}): ${selected.map(toTitleCase).join(', ')}`
-          : 'All Members';
-      }
-    }
-
-    function clearSelectedMembers() {
-      document.querySelectorAll('#member-checklist input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
-      });
-      updateSelectedMembersLabel();
-    }
-
-    function filterMyTodayAdmin() {
-      if (!isAdmin) return;
-      const inputEl = document.getElementById('admin-domain-search');
-      const resBox = document.getElementById('domain-check-result');
-      if (inputEl) inputEl.value = '';
-      if (resBox) resBox.classList.add('hidden');
-
-      const myName = currentUser.email.split('@')[0].toLowerCase();
-      const bounds = getDateBoundsISO();
-      document.getElementById('from-date').value = bounds.dateStr;
-      document.getElementById('to-date').value = bounds.dateStr;
-
-      document.querySelectorAll('#member-checklist input[type="checkbox"]').forEach(cb => {
-        cb.checked = cb.value.toLowerCase() === myName;
-      });
-      updateSelectedMembersLabel();
-      loadSites();
-    }
-
-    async function populateMembers() {
-      const container = document.getElementById('member-checklist');
-      const prevSelected = new Set(getSelectedMembers().map(n => n.toLowerCase()));
-      const nameMap = new Map();
-      const pageSize = 1000;
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await sb
-          .from('sites')
-          .select('added_by')
-          .range(fromIdx, fromIdx + pageSize - 1);
-
-        if (error || !data || data.length === 0) break;
-
-        for (const r of data) {
-          const clean = (r.added_by || '').trim();
-          if (clean) {
-            const key = clean.toLowerCase();
-            if (!nameMap.has(key)) nameMap.set(key, clean);
-          }
-        }
-
-        if (data.length < pageSize) break;
-        fromIdx += pageSize;
-      }
-
-      const entries = [...nameMap.entries()].sort((a, b) =>
-        a[1].localeCompare(b[1], undefined, { sensitivity: 'base' })
-      );
-
-      container.innerHTML = entries.map(([key, rawName]) => {
-        const checked = prevSelected.has(key) ? 'checked' : '';
-        return `<label class="member-item">
-          <input type="checkbox" value="${escapeHtml(rawName)}" ${checked} onchange="updateSelectedMembersLabel()" />
-          <span>${escapeHtml(toTitleCase(rawName))}</span>
-        </label>`;
-      }).join('');
-
-      updateSelectedMembersLabel();
-    }
-
-    function showMsg(text, isError = true) {
-      const box = document.getElementById('status-msg');
-      box.innerText = toTitleCase(text);
-      box.className = 'msg ' + (isError ? 'error' : 'success');
-      box.style.display = 'block';
-    }
-
-    function clearForm() {
-      document.getElementById('site-domain').value = '';
-      document.getElementById('site-emails').value = '';
-      document.getElementById('site-phones').value = '';
-      lastFetchedDomain = '';
-      const hintEl = document.getElementById('fetch-status-hint');
-      if (hintEl) hintEl.innerText = '';
-      const box = document.getElementById('status-msg');
-      box.innerText = '';
-      box.style.display = 'none';
-    }
-
-    function toIsoTimestamp(dateVal, fallbackIso) {
-      if (!dateVal) return fallbackIso;
-      if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
-        return dateVal.toISOString();
-      }
-      const str = String(dateVal).trim();
-      if (!str) return fallbackIso;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        return `${str}T12:00:00.000Z`;
-      }
-      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-      if (dmy) {
-        const dd = dmy[1].padStart(2, '0');
-        const mm = dmy[2].padStart(2, '0');
-        const yy = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
-        return `${yy}-${mm}-${dd}T12:00:00.000Z`;
-      }
-      const parsed = new Date(str);
-      return isNaN(parsed.getTime()) ? fallbackIso : parsed.toISOString();
-    }
-
-    function validateRowFields(rawDomain, rawEmails, rawPhones) {
-      const cleanDomain = smartCleanDomain(rawDomain);
-      if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) {
-        return { ok: false, reason: "Invalid Domain Format" };
-      }
-
-      const cleanedEmailsStr = smartCleanEmails(rawEmails);
-      const emailList = cleanedEmailsStr ? cleanedEmailsStr.split(', ').filter(Boolean) : [];
-      if (emailList.length === 0 || !emailList.every(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))) {
-        return { ok: false, reason: "Valid Email Required" };
-      }
-
-      const cleanedPhonesStr = smartCleanPhones(rawPhones);
-      const phoneList = cleanedPhonesStr ? cleanedPhonesStr.split(', ').filter(Boolean) : [];
-      if (phoneList.length > 0 && !phoneList.every(p => /^\+?[0-9()-]{7,20}$/.test(p))) {
-        return { ok: false, reason: "Invalid Phone Format" };
-      }
-
-      return {
-        ok: true,
-        domain: cleanDomain,
-        emails: emailList.join(', '),
-        phones: phoneList.join(', ')
-      };
-    }
-
-    async function isDomainAlive(domain) {
-      try {
-        const res = await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`);
-        const json = await res.json();
-        return Boolean(json && json.alive);
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function saveSite() {
-      smartCleanAddInputs();
-      const btn = document.getElementById('save-btn');
-      const rawDomain = document.getElementById('site-domain').value;
-      const rawEmails = document.getElementById('site-emails').value;
-      const rawPhones = document.getElementById('site-phones').value;
-
-      const parsed = validateRowFields(rawDomain, rawEmails, rawPhones);
-      if (!parsed.ok) {
-        return showMsg("Validation Error: " + parsed.reason + ".");
-      }
-
-      btn.disabled = true;
-      btn.innerText = "Verifying...";
-
-      const { data: exists, error: dupErr } = await sb.rpc('check_domain_exists', { check_domain: parsed.domain });
-      if (dupErr) {
-        btn.disabled = false;
-        btn.innerText = "Verify & Save Site";
-        return showMsg("Duplicate Check Error: " + dupErr.message);
-      }
-      if (exists) {
-        btn.disabled = false;
-        btn.innerText = "Verify & Save Site";
-        return showMsg("Duplicate Error: " + parsed.domain + " Already Exists In The Database.");
-      }
-
-      const alive = await isDomainAlive(parsed.domain);
-      if (!alive) {
-        btn.disabled = false;
-        btn.innerText = "Verify & Save Site";
-        return showMsg("Offline Error: " + parsed.domain + " Is Unreachable Or Inactive.");
-      }
-
-      const { error } = await sb.from('sites').insert([{
-        domain: parsed.domain,
-        emails: parsed.emails,
-        phones: parsed.phones,
-        added_by: toTitleCase(currentUser.email.split('@')[0])
-      }]);
-
-      btn.disabled = false;
-      btn.innerText = "Verify & Save Site";
-
-      if (error) {
-        if (error.code === '23505') return showMsg("Duplicate Error: Site Is Already Saved.");
-        return showMsg("Database Error: " + error.message);
-      }
-
-      clearForm();
-      showToast(`Saved: ${parsed.domain} (+Rs. 0.75 | +30s Est.)`);
-      showMsg("Site Verified And Saved Successfully (+Rs. 0.75 | +30s Est. Time).", false);
-      await updateCalculatorsAndHassanZone(false);
-      if (isAdmin) await populateMembers();
-      loadSites();
-    }
-
-    async function fetchExistingDomainsSet() {
-      const existing = new Set();
-      const pageSize = 1000;
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await sb
-          .from('sites')
-          .select('domain')
-          .range(fromIdx, fromIdx + pageSize - 1);
-
-        if (error || !data || data.length === 0) break;
-        for (const r of data) {
-          if (r.domain) existing.add(String(r.domain).trim().toLowerCase());
-        }
-        if (data.length < pageSize) break;
-        fromIdx += pageSize;
-      }
-      return existing;
-    }
-
-    async function bulkUploadSites() {
-      if (!isAdmin) return showMsg("Unauthorized: Bulk Upload Is Restricted To Admin.");
-
-      const fileInput = document.getElementById('bulk-file');
-      const bulkBtn = document.getElementById('bulk-btn');
-      const prog = document.getElementById('bulk-progress');
-      const fallbackMember = toTitleCase((document.getElementById('bulk-member').value || currentUser.email.split('@')[0]).trim());
-      const selectedDateVal = document.getElementById('bulk-date').value || formatLocalYMD(new Date());
-      const defaultIso = toIsoTimestamp(selectedDateVal, `${selectedDateVal}T12:00:00.000Z`);
-
-      if (!fileInput.files || fileInput.files.length === 0) {
-        return showMsg("Please Select A CSV Or Excel File First.");
-      }
-
-      bulkBtn.disabled = true;
-      prog.innerText = "Reading File...";
-
-      try {
-        const buf = await fileInput.files[0].arrayBuffer();
-        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-        const firstSheet = wb.SheetNames[0];
-        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: '' });
-
-        if (!rawRows.length) {
-          bulkBtn.disabled = false;
-          prog.innerText = "";
-          return showMsg("The Selected File Has No Rows.");
-        }
-
-        prog.innerText = "Auto-Cleaning & Checking Duplicates...";
-        const existingDomains = await fetchExistingDomainsSet();
-        const seenInFile = new Set();
-
-        let invalidCount = 0;
-        let duplicateCount = 0;
-        const candidates = [];
-
-        for (const r of rawRows) {
-          const norm = {};
-          for (const k of Object.keys(r)) {
-            norm[String(k).trim().toLowerCase()] = r[k];
-          }
-
-          const rawDomain = norm.domain || norm.website || '';
-          const rawEmails = norm.emails || norm.email || '';
-          const rawPhones = norm.phones || norm.phone || norm.contacts || '';
-          const rawMem = String(norm.added_by || norm.member || fallbackMember || '').trim() || currentUser.email.split('@')[0];
-          const memberName = toTitleCase(rawMem);
-          const rowIso = toIsoTimestamp(norm.date || norm.created_at, defaultIso);
-
-          const check = validateRowFields(rawDomain, rawEmails, rawPhones);
-          if (!check.ok) {
-            invalidCount++;
-            continue;
-          }
-
-          if (seenInFile.has(check.domain) || existingDomains.has(check.domain)) {
-            duplicateCount++;
-            continue;
-          }
-
-          seenInFile.add(check.domain);
-          candidates.push({
-            domain: check.domain,
-            emails: check.emails,
-            phones: check.phones,
-            added_by: memberName,
-            created_at: rowIso
-          });
-        }
-
-        let offlineCount = 0;
-        let savedCount = 0;
-        let dbErrorCount = 0;
-        const batchSize = 10;
-
-        for (let i = 0; i < candidates.length; i += batchSize) {
-          const batch = candidates.slice(i, i + batchSize);
-          prog.innerText = `Verifying Active Sites: ${Math.min(i + batch.length, candidates.length)} / ${candidates.length}`;
-
-          const aliveFlags = await Promise.all(batch.map(item => isDomainAlive(item.domain)));
-          const activeBatch = [];
-
-          batch.forEach((item, idx) => {
-            if (aliveFlags[idx]) activeBatch.push(item);
-            else offlineCount++;
-          });
-
-          if (activeBatch.length > 0) {
-            const { data: inserted, error: insErr } = await sb
-              .from('sites')
-              .insert(activeBatch)
-              .select('domain');
-
-            if (insErr) {
-              for (const rowItem of activeBatch) {
-                const { error: singleErr } = await sb.from('sites').insert([rowItem]);
-                if (singleErr) {
-                  if (singleErr.code === '23505') duplicateCount++;
-                  else dbErrorCount++;
-                } else {
-                  savedCount++;
-                  existingDomains.add(rowItem.domain);
-                }
-              }
-            } else {
-              const countInserted = inserted ? inserted.length : activeBatch.length;
-              savedCount += countInserted;
-              for (const rowItem of activeBatch) existingDomains.add(rowItem.domain);
-            }
-          }
-        }
-
-        bulkBtn.disabled = false;
-        prog.innerText = "";
-        fileInput.value = '';
-
-        showMsg(
-          `Bulk Upload Complete (${selectedDateVal})\n• Saved: ${savedCount} (Est. Time: ${formatSiteDuration(savedCount)})\n• Duplicates Skipped: ${duplicateCount}\n• Offline Skipped: ${offlineCount}\n• Invalid Skipped: ${invalidCount}` +
-          (dbErrorCount ? `\n• Database Errors: ${dbErrorCount}` : ''),
-          savedCount === 0
-        );
-
-        await updateCalculatorsAndHassanZone(false);
-        await populateMembers();
-        loadSites();
-      } catch (err) {
-        bulkBtn.disabled = false;
-        prog.innerText = "";
-        showMsg("Bulk Upload Error: " + (err && err.message ? err.message : "Unable To Read File."));
-      }
-    }
-
-    function buildBaseQuery(selectedMembers = []) {
-      let query = sb.from('sites').select('*').order('created_at', { ascending: false });
-
-      if (isAdmin) {
-        const from = document.getElementById('from-date').value;
-        const to = document.getElementById('to-date').value;
-        const domainFilter = smartCleanDomain((document.getElementById('admin-domain-search') || {}).value || '');
-
-        if (domainFilter) {
-          query = query.ilike('domain', `%${domainFilter}%`);
-        }
-
-        if (selectedMembers.length === 1) {
-          query = query.ilike('added_by', selectedMembers[0]);
-        } else if (selectedMembers.length > 1) {
-          const expandedVariants = [];
-          selectedMembers.forEach((m) => {
-            expandedVariants.push(m, m.toLowerCase(), toTitleCase(m));
-          });
-          query = query.in('added_by', [...new Set(expandedVariants)]);
-        }
-
-        if (from) query = query.gte('created_at', new Date(from + 'T00:00:00').toISOString());
-        if (to) query = query.lte('created_at', new Date(to + 'T23:59:59.999').toISOString());
-      } else {
-        const myName = currentUser.email.split('@')[0];
-        const bounds = getDateBoundsISO();
-        query = query
-          .ilike('added_by', myName)
-          .gte('created_at', bounds.todayStartIso)
-          .lte('created_at', bounds.todayEndIso);
-      }
-
-      return query;
-    }
-
-    async function loadSites() {
-      const filterBtn = document.getElementById('filter-btn');
-      if (filterBtn) filterBtn.disabled = true;
-      document.getElementById('history-hint').innerText = "Loading Records...";
-
-      const selectedMembers = isAdmin ? getSelectedMembers() : [];
-      const allRows = [];
-      const pageSize = 1000;
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await buildBaseQuery(selectedMembers).range(fromIdx, fromIdx + pageSize - 1);
-        if (error) {
-          if (filterBtn) filterBtn.disabled = false;
-          document.getElementById('history-hint').innerText = "";
-          return alert(toTitleCase(error.message));
-        }
-        if (!data || data.length === 0) break;
-
-        allRows.push(...data);
-        document.getElementById('history-hint').innerText = `Loading Records... (${allRows.length} Fetched)`;
-
-        if (data.length < pageSize) break;
-        fromIdx += pageSize;
-      }
-
-      if (filterBtn) filterBtn.disabled = false;
-      currentData = allRows;
-      document.getElementById('instant-table-filter').value = '';
-      filteredData = [...currentData];
-      currentPage = 1;
-
-      if (isAdmin) {
-        const from = document.getElementById('from-date').value;
-        const to = document.getElementById('to-date').value;
-        const domainFilter = smartCleanDomain((document.getElementById('admin-domain-search') || {}).value || '');
-        const hasFilter = Boolean(selectedMembers.length > 0 || from || to || domainFilter);
-        const memberText = selectedMembers.length > 0 ? selectedMembers.map(toTitleCase).join(', ') : 'All Members';
-
-        document.getElementById('history-hint').innerText = hasFilter
-          ? `Filtered By ${memberText}${domainFilter ? ` & Domain "${domainFilter}"` : ''}`
-          : `Showing All Team History`;
-      } else {
-        document.getElementById('history-hint').innerText = `Showing Your Entries For Today`;
-      }
-
-      renderCurrentPage();
-    }
-
-    function updateAdminPulse(rows) {
-      if (!isAdmin) return;
-      const membersSet = new Set();
-      let emailTotal = 0;
-      let phoneTotal = 0;
-      let estValue = 0;
-
-      for (const r of rows) {
-        if (r.added_by) membersSet.add(String(r.added_by).trim().toLowerCase());
-        emailTotal += countEmailsInString(r.emails);
-        if (r.phones) {
-          phoneTotal += String(r.phones).split(',').map(s => s.trim()).filter(Boolean).length;
-        }
-        estValue += getSiteRate(r.created_at);
-      }
-
-      document.getElementById('pulse-members-count').innerText = membersSet.size.toLocaleString('en-US');
-      document.getElementById('pulse-time-total').innerText = formatSiteDuration(rows.length);
-      document.getElementById('pulse-emails-count').innerText = emailTotal.toLocaleString('en-US');
-      document.getElementById('pulse-phones-count').innerText = phoneTotal.toLocaleString('en-US');
-      document.getElementById('pulse-value-rs').innerText = `Rs. ${formatRs(estValue)}`;
-    }
-
-    function applyInstantFilter() {
-      const q = (document.getElementById('instant-table-filter').value || '').trim().toLowerCase();
-      if (!q) {
-        filteredData = [...currentData];
-      } else {
-        filteredData = currentData.filter(r =>
-          String(r.domain || '').toLowerCase().includes(q) ||
-          String(r.emails || '').toLowerCase().includes(q) ||
-          String(r.phones || '').toLowerCase().includes(q) ||
-          String(r.added_by || '').toLowerCase().includes(q)
-        );
-      }
-      currentPage = 1;
-      renderCurrentPage();
-    }
-
-    function changePage(delta) {
-      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
-      const next = currentPage + delta;
-      if (next >= 1 && next <= totalPages) {
-        currentPage = next;
-        renderCurrentPage();
-      }
-    }
-
-    function goToPage(pageNum) {
-      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
-      if (pageNum >= 1 && pageNum <= totalPages) {
-        currentPage = pageNum;
-        renderCurrentPage();
-      }
-    }
-
-    function renderCopyChips(csvStr, typeClass, labelName) {
-      const items = String(csvStr || '').split(',').map(s => s.trim()).filter(Boolean);
-      if (items.length === 0) return '<span style="color: var(--muted);">-</span>';
-      return items.map(item => {
-        const safe = escapeHtml(item);
-        return `<span class="copy-chip ${typeClass}" title="Click To Copy ${labelName}" onclick="copyValue('${safe}', '${labelName}')">
-          <span>${safe}</span>
-          <span class="copy-icon">📋</span>
-        </span>`;
-      }).join('');
-    }
-
-    function renderCurrentPage() {
-      updateAdminPulse(filteredData);
-
-      const totalCount = filteredData.length;
-      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE_UI));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const startIdx = (currentPage - 1) * PAGE_SIZE_UI;
-      const endIdx = Math.min(startIdx + PAGE_SIZE_UI, totalCount);
-      const pageRows = filteredData.slice(startIdx, endIdx);
-
-      document.getElementById('total-search-summary').innerText =
-        `Total Searched Sites: ${totalCount.toLocaleString('en-US')} | Est. Time (30s/Site): ${formatSiteDuration(totalCount)}`;
-      document.getElementById('page-indicator').innerText =
-        `Page ${currentPage} Of ${totalPages} (250 Per Page)`;
-
-      const tbody = document.getElementById('sites-table');
-      if (pageRows.length === 0) {
-        const colSpan = isAdmin ? 7 : 5;
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align: center; color: var(--muted); padding: 22px;">No Matching Records Found.</td></tr>`;
-      } else {
-        tbody.innerHTML = pageRows.map((row, idx) => {
-          const dt = new Date(row.created_at).toLocaleString('en-GB');
-          const memName = toTitleCase(row.added_by);
-          const initial = (memName[0] || 'U').toUpperCase();
-          const avatarBg = getAvatarColor(memName);
-          const memberCell = isAdmin
-            ? `<td><span class="member-badge-wrap"><span class="avatar-dot" style="background:${avatarBg};">${escapeHtml(initial)}</span>${escapeHtml(memName)}</span></td>`
-            : '';
-
-          const safeDomain = escapeHtml(row.domain);
-          const safeId = escapeHtml(String(row.id || ''));
-          const domainChip = `<span class="copy-chip" title="Click To Copy Domain" onclick="copyValue('${safeDomain}', 'Domain')">
-            <strong>${safeDomain}</strong>
-            <span class="copy-icon">📋</span>
-          </span>`;
-
-          const emailChips = renderCopyChips(row.emails, 'email-chip', 'Email');
-          const phoneChips = renderCopyChips(row.phones, 'phone-chip', 'Contact');
-
-          const deleteCell = isAdmin
-            ? `<td style="text-align: center;"><button type="button" class="btn-row-del" onclick="deleteSiteAdmin('${safeId}', '${safeDomain}', this)">Delete</button></td>`
-            : '';
-
-          return `<tr>
-            <td><strong>${startIdx + idx + 1}</strong></td>
-            <td style="white-space: nowrap; color: var(--muted); font-size: 12px;">${dt}</td>
-            ${memberCell}
-            <td>${domainChip}</td>
-            <td>${emailChips}</td>
-            <td>${phoneChips}</td>
-            ${deleteCell}
-          </tr>`;
-        }).join('');
-      }
-
-      const pagBar = document.getElementById('pagination-bar');
-      if (totalCount > PAGE_SIZE_UI) {
-        pagBar.classList.remove('hidden');
-        document.getElementById('pagination-range-text').innerText =
-          `Showing ${startIdx + 1} – ${endIdx} Of ${totalCount.toLocaleString('en-US')} Sites`;
-
-        document.getElementById('prev-page-btn').disabled = currentPage <= 1;
-        document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
-
-        const wrap = document.getElementById('page-numbers-wrap');
-        let btnsHtml = '';
-        for (let p = 1; p <= totalPages; p++) {
-          if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
-            const activeStyle = p === currentPage
-              ? 'background: #4f46e5; color: #ffffff;'
-              : 'background: var(--surface); color: var(--ink); border: 1px solid var(--line);';
-            btnsHtml += `<button type="button" style="${activeStyle}" onclick="goToPage(${p})">${p}</button>`;
-          } else if (Math.abs(p - currentPage) === 3) {
-            btnsHtml += `<span style="padding: 0 4px; color: var(--muted);">...</span>`;
-          }
-        }
-        wrap.innerHTML = btnsHtml;
-      } else {
-        pagBar.classList.add('hidden');
-      }
-    }
-
-    function exportExcel() {
-      if (!isAdmin) return alert("Unauthorized!");
-      if (filteredData.length === 0) return alert("No Data Available To Export.");
-      const selectedMembers = getSelectedMembers();
-      const formatted = filteredData.map((row, index) => ({
-        "S.No": index + 1,
-        "Date & Time": new Date(row.created_at).toLocaleString('en-GB'),
-        "Added By": toTitleCase(row.added_by),
-        "Domain Name": row.domain,
-        "Emails": row.emails,
-        "Contact Numbers": row.phones || '',
-        "Rate (Rs.)": getSiteRate(row.created_at),
-        "Est. Time (Sec)": SECONDS_PER_SITE
-      }));
-
-      const ws = XLSX.utils.json_to_sheet(formatted);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sites Report");
-      const suffix = selectedMembers.length > 0 ? `_${selectedMembers.map(toTitleCase).join('_')}` : '';
-      XLSX.writeFile(wb, `ZU_Sites_Report${suffix}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    }
-  </script>
+</div>
+
+<script>
+const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
+const ADMIN="sami@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5;
+let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[], hb=null, lastDom="";
+
+const $=id=>document.getElementById(id);
+const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
+const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.trim().toLowerCase().replace(/\.+$/,"")))].join(", ");
+const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
+const rate=dt=>new Date(dt).getTime()<CUT?OLD:NEW;
+const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
+const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
+const disp=()=>title(hnd());
+
+function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
+function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("zu_th",n)}
+document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
+function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
+function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
+function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
+
+function workStats(now){
+  const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
+  let tot=0,done=0,rem=0;
+  for(let d=1;d<=days;d++){const sun=new Date(y,mo,d).getDay()===0;if(!sun){tot++;if(d<=cur)done++;else rem++}}
+  return {cur,tot,done,rem,exp:Math.round((TGT/Math.max(1,tot))*Math.max(1,done))};
+}
+
+async function allRows(fn){
+  let out=[],f=0;
+  while(true){const{data,error}=await fn().range(f,f+999);if(error||!data?.length)break;out.push(...data);if(data.length<1000)break;f+=1000}
+  return out;
+}
+
+async function lock(usr,isNew){
+  if((usr.email||"").trim().toLowerCase()===ADMIN)return true;
+  const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
+  const{data,error}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
+  if(error)return true;
+  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert("This Account Is Already Logged In On Another System.");return false}
+  if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(k,t)}
+  await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
+  if(hb)clearInterval(hb);
+  hb=setInterval(async()=>{
+    const{data:s}=await sb.from("active_sessions").select("session_token").eq("user_id",usr.id).maybeSingle();
+    if(s?.session_token&&s.session_token!==t){clearInterval(hb);await sb.auth.signOut();location.reload();return}
+    await sb.from("active_sessions").update({last_seen:new Date().toISOString()}).eq("user_id",usr.id).eq("session_token",t);
+  },30000);
+  return true;
+}
+
+sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false))init(data.session.user,false)});
+
+async function login(){
+  $("a-msg").style.display="none";
+  const{data,error}=await sb.auth.signInWithPassword({email:$("l-em").value.trim(),password:$("l-pw").value});
+  if(error){$("a-msg").innerText=error.message;$("a-msg").style.display="block";return}
+  if(await lock(data.user,true))init(data.user,true);
+}
+
+async function logout(){
+  if(hb)clearInterval(hb);
+  if(u){localStorage.removeItem(`zu_i_${u.id}`);const k=`zu_t_${u.id}`,t=localStorage.getItem(k);if(t)await sb.from("active_sessions").delete().eq("user_id",u.id).eq("session_token",t);localStorage.removeItem(k)}
+  await sb.auth.signOut();location.reload();
+}
+
+function openSw(){
+  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${title(m)}</option>`).join("");
+  $("sw-in").value=imp||"";$("m-sw").classList.remove("h");
+}
+
+async function switchMember(val){
+  const raw=(val!==undefined?val:$("sw-in").value).split("@")[0].trim().toLowerCase();
+  imp=(raw&&raw!=="sami")?raw:"";
+  if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
+  $("m-sw").classList.add("h");toast(imp?`Switched to ${title(imp)}`:"Back to Admin");await init(u,false);
+}
+
+function tab(t){
+  if(t==="bulk"&&!admin)t="add";if(t==="zone"&&!hassan)t="add";
+  ["add","bulk","zone","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
+}
+
+async function init(usr,showPop){
+  u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
+  if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
+  admin=realAdmin&&!imp;
+  hassan=hnd()==="hassan"||((u.email||"").trim().toLowerCase()===HASSAN&&!imp);
+  $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
+  $("b-sw").classList.toggle("h",!realAdmin);
+  $("b-back").classList.toggle("h",!(realAdmin&&imp));
+  $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
+  ["t-bulk","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
+  $("t-zone").classList.toggle("h",!hassan);$("bm").value=disp();
+  if(admin)await loadMems();
+  tab("add");await stats(showPop);load();
+}
+
+async function loadMems(){
+  const a=await allRows(()=>sb.from("sites").select("added_by"));
+  mems=[...new Set(a.map(r=>(r.added_by||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${title(m)}</option>`).join("");
+}
+
+async function stats(showPop){
+  const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
+  const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
+  const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
+  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${n.toLocaleDateString("en-GB",{month:"short",year:"numeric"})})`;
+  const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",hnd()).gte("created_at",ms).lte("created_at",me));
+  const sum=l=>`${l.length} Sites = Rs. ${l.reduce((a,r)=>a+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"")}`;
+  const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
+  $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
+  $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
+  if(admin){
+    const a=await allRows(()=>sb.from("sites").select("emails"));
+    $("k-s").innerText=a.length.toLocaleString();
+    $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
+  }
+  if(hassan){
+    const ws=workStats(n),pct=(mine.length/Math.max(1,ws.exp))*100,rem=Math.max(0,TGT-mine.length);
+    const daysLeft=Math.max(1,ws.rem+(n.getDay()!==0?1:0)),pace=Math.ceil(rem/daysLeft);
+    $("z-st").innerText=`${mine.length} / ${TGT} (${pct.toFixed(1)}% of expected pace)`;
+    $("z-b").style.width=Math.min(100,Math.max(2,pct))+"%";
+    $("z-wd").innerText=`Working Days: ${ws.done}/${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp}`;
+    $("z-ad").innerText=`Remaining: ${rem} sites | Required: ~${pace}/working day.`;
+    if(showPop){$("m-hs-txt").innerText=`Completed: ${mine.length}/${TGT} (${pct.toFixed(1)}%)\nExpected By Today: ~${ws.exp}\nRequired: ~${pace}/working day`;$("m-hs").classList.remove("h")}
+  }
+}
+
+async function fetchDom(){
+  cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
+  lastDom=d;$("f-hint").innerText="Fetching...";
+  const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
+  $("f-hint").innerText="";
+  if(r?.ok){
+    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
+    if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
+  }
+}
+
+async function saveSite(){
+  cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid domain and email required.");
+  const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
+  if(ex)return msg("Domain already exists.");
+  const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
+  if(!alive)return msg("Domain is offline.");
+  const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
+  if(error)return msg(error.message);
+  $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
+  msg(`Saved under ${disp()}.`,false);await stats(false);if(admin)await loadMems();load();
+}
+
+async function bulk(){
+  if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select file first.");
+  const dm=title($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+  const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+  const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
+  let ok=0;
+  for(const r of raw){
+    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email),ph=cPh(r.phones||r.phone);
+    if(!dom||!em||seen.has(dom))continue;
+    const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
+    if(!alive)continue;
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:title(r.added_by||r.member||dm),created_at:dt}]);
+    if(!error){ok++;seen.add(dom)}
+  }
+  msg(`Bulk saved: ${ok}`,false);await stats(false);await loadMems();load();
+}
+
+async function chkDom(){
+  const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
+  if(!list.length)return load();
+  let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
+  rows=vRows=[...f];$("d-res").innerText=`Checked ${list.length} domain(s) — ${f.length} found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+}
+
+async function load(){
+  rows=await allRows(()=>{
+    let q=sb.from("sites").select("*").order("created_at",{ascending:false});
+    if(admin){
+      if($("qm").value)q=q.ilike("added_by",$("qm").value);
+      if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");
+      if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z");
+    }else q=q.ilike("added_by",hnd()).gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
+    return q;
+  });
+  vRows=[...rows];render();
+}
+
+function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${r.added_by}`.toLowerCase().includes(q));render()}
+
+async function del(id){
+  if(!admin||!confirm("Delete?"))return;
+  await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats(false);
+}
+
+function render(){
+  $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
+  const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
+  $("tb").innerHTML=vRows.slice(0,250).map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
+    ${admin?`<td>${title(r.added_by)}</td>`:""}
+    <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
+    <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
+    ${admin?`<td><button class="d" onclick="del('${r.id}')">Del</button></td>`:""}
+  </tr>`).join("")||`<tr><td colspan="7">No records.</td></tr>`;
+}
+
+function xl(){
+  if(!admin||!vRows.length)return;
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:title(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+</script>
 </body>
 </html>
-```[cite: 1]
