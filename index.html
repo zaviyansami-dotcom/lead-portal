@@ -174,7 +174,7 @@ const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, CUR=1;
 const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
 const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
 const TGT_START=new Date("2026-12-06T20:22:00+05:00");
-const SEC=30, TGT=20000, STALE=432e5, PER_PAGE=50;
+const SEC=30, TGT=20000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
