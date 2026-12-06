@@ -37,12 +37,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 <div id="m-sw" class="mod h">
   <div class="mbox">
     <h3 style="margin:0 0 10px">Admin: Login As Any Member</h3>
-    <label>Select Member</label><select id="sw-sel" onchange="sw-in.value=this.value"></select>
+    <label>Select Member</label><select id="sw-sel" onchange="$('sw-in').value=this.value"></select>
     <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="e.g. hassan"/>
     <div class="act" style="margin-top:12px">
       <button onclick="switchMember()">Switch Now</button>
       <button class="w" onclick="switchMember('')">Back To Admin</button>
-      <button class="sec" onclick="m-sw.classList.add('h')">Close</button>
+      <button class="sec" onclick="$('m-sw').classList.add('h')">Close</button>
     </div>
   </div>
 </div>
@@ -140,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000, STALE=432e5;
+const ADMIN="sami@zaviyanteam.com", OLD=2, NEW=0.75, CUT=new Date("2026-12-05T02:31:00+05:00").getTime(), SEC=30, TGT=10000;
 let u=null, realAdmin=false, imp="", admin=false, hassan=false, rows=[], vRows=[], mems=[];
 
 const $=id=>document.getElementById(id);
@@ -167,27 +167,17 @@ async function allRows(fn){
   return out;
 }
 
-async function lock(usr,isNew){
-  if((usr.email||"").toLowerCase()===ADMIN)return true;
-  const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
-  const{data}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
-  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();alert("Already active on another device.");return false}
-  if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():String(Date.now());localStorage.setItem(k,t)}
-  await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
-  return true;
-}
-
-sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false))init(data.session.user)});
+sb.auth.getSession().then(({data})=>{if(data?.session)init(data.session.user)});
 
 async function login(){
   $("a-msg").style.display="none";
   const{data,error}=await sb.auth.signInWithPassword({email:$("l-em").value.trim(),password:$("l-pw").value});
   if(error){$("a-msg").innerText=error.message;$("a-msg").style.display="block";return}
-  if(await lock(data.user,true))init(data.user);
+  init(data.user);
 }
 
 async function logout(){
-  if(u){localStorage.removeItem(`zu_i_${u.id}`);await sb.from("active_sessions").delete().eq("user_id",u.id)}
+  if(u)localStorage.removeItem(`zu_i_${u.id}`);
   await sb.auth.signOut();location.reload();
 }
 
