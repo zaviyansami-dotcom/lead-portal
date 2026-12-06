@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   const decEntities = s => String(s || '')
     .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d))
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/\\u0040/gi, '@').replace(/\\u002e/gi, '.')
+    .replace(/\\u0040/gi, '@').replace(/\\u002e/gi, '.').replace(/%40/gi, '@').replace(/%2e/gi, '.')
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
 
   const decCf = hex => {
@@ -31,9 +31,13 @@ export default async function handler(req, res) {
 
   const parseContent = (raw, baseUrl = '') => {
     if (!raw) return;
-    const h = decEntities(raw);
+    let h = decEntities(raw);
+    h = h.replace(/(['"])\s*\+\s*(['"])/g, '').replace(new RegExp(`(['"])\\s*\\+\\s*(['"])@${domain.replace(/\./g, '\\.')}`, 'gi'), `@${domain}`);
     for (const m of h.matchAll(/data-cfemail=["']([0-9a-f]+)["']/gi)) addEmail(decCf(m[1]));
     for (const m of h.matchAll(/mailto:([^"'?\s<>#]+)/gi)) addEmail(m[1]);
+    for (const m of h.matchAll(/atob\(\s*["']([A-Za-z0-9+/=]{8,})["']\s*\)/gi)) {
+      try { addEmail(Buffer.from(m[1], 'base64').toString('utf8')); } catch {}
+    }
     const txt = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
       .replace(/\s*(\[at\]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
       .replace(/\s*(\[dot\]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
@@ -51,7 +55,7 @@ export default async function handler(req, res) {
       for (const m of h.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)) {
         try {
           const u = new URL(decEntities(m[1]), baseUrl);
-          if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && scripts.size < 12) scripts.add(u.href);
+          if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && scripts.size < 16) scripts.add(u.href);
         } catch {}
       }
     }
@@ -78,7 +82,7 @@ export default async function handler(req, res) {
     if (!raw || /^(mailto:|tel:|javascript:)/i.test(raw)) continue;
     try {
       const u = new URL(raw, base);
-      if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 20) subUrls.add(`${u.origin}${u.pathname}`);
+      if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 25) subUrls.add(`${u.origin}${u.pathname}`);
     } catch {}
   }
 
