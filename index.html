@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-add" class="panel">
       <div class="row">
-        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="if(event.key==='Tab')fetchDom()" onblur="cleanAdd()"/></div>
+        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
         <div class="col"><label>Emails</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
@@ -169,6 +169,10 @@ document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
+
+function onDomKey(e){
+  if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}
+}
 
 function workStats(now){
   const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
@@ -279,28 +283,15 @@ async function stats(showPop){
   }
 }
 
-async function directPageEmails(dom){
-  const urls=[`https://${dom}`,`https://www.${dom}`,`https://${dom}/kontakt`,`https://${dom}/om-os`,`https://${dom}/contact`,`https://${dom}/about`];
-  let found=[];
-  for(const u of urls){
-    try{
-      const html=await fetch(u,{signal:AbortSignal.timeout(3500)}).then(x=>x.text());
-      found.push(...(cEm(html).split(", ").filter(Boolean)));
-      if(found.length)break;
-    }catch{}
-  }
-  return [...new Set(found)];
-}
-
 async function fetchDom(){
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
-  lastDom=d;$("f-hint").innerText="Fetching...";
+  lastDom=d;$("f-hint").innerText="Fetching all pages...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
-  let ems=r?.ok&&r.emails?.length?r.emails:[];
-  if(!ems.length)ems=await directPageEmails(d);
-  $("f-hint").innerText="";
-  if(ems.length)$("em").value=cEm([$("em").value,...ems].join(", "));
-  if(r?.ok&&r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
+  if(r?.ok){
+    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
+    if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
+    $("f-hint").innerText=r.emails?.length?`Found ${r.emails.length} email(s)`:"No email returned by /api/scrape-site";
+  }else $("f-hint").innerText="Auto-fetch failed";
 }
 
 async function saveSite(){
