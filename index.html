@@ -99,7 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div id="s-add" class="panel">
       <div class="row">
         <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
-        <div class="col"><label>Emails (Only Entered Domain)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
+        <div class="col"><label>Emails (All Found Emails)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
       <div class="act"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
@@ -180,13 +180,9 @@ let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb
 const $=id=>document.getElementById(id);
 const title=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
-const matchDom=(email,dom)=>!!dom&&(email.endsWith("@"+dom)||email.endsWith("."+dom));
-const cEm=(s,dom="")=>{
-  const d=cDom(dom);
-  return [...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
-    .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
-    .filter(e=>!d||matchDom(e,d)))].join(", ");
-};
+const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
+  .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
+  .filter(e=>!/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
@@ -199,7 +195,7 @@ function theme(){const n=document.documentElement.dataset.theme==="dark"?"light"
 document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
-function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value,$("dom").value);$("ph").value=cPh($("ph").value)}
+function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
 
 function goPage(p){
@@ -358,15 +354,14 @@ async function fetchDom(){
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
   if(r?.ok){
-    const onlyDom=(r.emails||[]).filter(e=>matchDom(String(e||"").toLowerCase(),d));
-    if(onlyDom.length)$("em").value=cEm([$("em").value,...onlyDom].join(", "),d);
+    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
   }
 }
 
 async function saveSite(){
   cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
-  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg(`Valid domain and @${domain} email required.`);
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid domain and at least one email required.");
   const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
   if(ex)return msg("Domain already exists.");
   const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
@@ -385,7 +380,7 @@ async function bulk(){
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
   let ok=0;
   for(const r of raw){
-    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email,dom),ph=cPh(r.phones||r.phone);
+    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email),ph=cPh(r.phones||r.phone);
     if(!dom||!em||seen.has(dom))continue;
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
     if(!alive)continue;
