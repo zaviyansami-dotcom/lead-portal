@@ -4,13 +4,14 @@ export default async function handler(req, res) {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) return res.status(400).json({ ok: false, error: 'Invalid domain' });
 
   const origins = [`https://${domain}`, `https://www.${domain}`, `http://${domain}`, `http://www.${domain}`];
-  const emails = new Set(), phones = new Set();
+  const emails = new Set(), phones = new Set(), scripts = new Set();
   const paths = ['', '/contact', '/contact-us', '/kontakt', '/om-os', '/about', '/about-us', '/team', '/karriere', '/careers', '/cases', '/support', '/legal'];
 
   const matchDom = e => e.endsWith(`@${domain}`) || e.endsWith(`.${domain}`);
   const decEntities = s => String(s || '')
     .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d))
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\u0040/gi, '@').replace(/\\u002e/gi, '.')
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
 
   const decCf = hex => {
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
     if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) && matchDom(e)) emails.add(e);
   };
 
-  const parseHtml = raw => {
+  const parseContent = (raw, baseUrl = '') => {
     if (!raw) return;
     const h = decEntities(raw);
     for (const m of h.matchAll(/data-cfemail=["']([0-9a-f]+)["']/gi)) addEmail(decCf(m[1]));
@@ -36,25 +37,38 @@ export default async function handler(req, res) {
     const txt = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
       .replace(/\s*(\[at\]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
       .replace(/\s*(\[dot\]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
-    for (const e of [...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []), ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])]) addEmail(e);
+    const rev = [...txt].reverse().join('');
+    for (const e of [
+      ...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []),
+      ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []),
+      ...(rev.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])
+    ]) addEmail(e);
     for (const m of h.matchAll(/tel:([+0-9()\-\s]{7,22})/gi)) {
       const p = m[1].replace(/\s+/g, '').trim();
       if (/^\+?[0-9()-]{7,20}$/.test(p)) phones.add(p);
     }
+    if (baseUrl) {
+      for (const m of h.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)) {
+        try {
+          const u = new URL(decEntities(m[1]), baseUrl);
+          if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && scripts.size < 12) scripts.add(u.href);
+        } catch {}
+      }
+    }
   };
 
-  const getHtml = async url => {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
+  const getText = async (url, ms = 5000) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
     try {
-      const r = await fetch(url, { signal: c.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html,*/*;q=0.8' } });
+      const r = await fetch(url, { signal: c.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': '*/*' } });
       return r.ok ? await r.text() : null;
     } catch { return null; } finally { clearTimeout(t); }
   };
 
   let base = null, home = '';
   for (const o of origins) {
-    const html = await getHtml(o);
-    if (html) { base = o; home = html; parseHtml(html); break; }
+    const html = await getText(o);
+    if (html) { base = o; home = html; parseContent(html, o); break; }
   }
   if (!base) return res.status(200).json({ ok: true, alive: false, emails: [], phones: [] });
 
@@ -68,6 +82,8 @@ export default async function handler(req, res) {
     } catch {}
   }
 
-  (await Promise.all([...subUrls].map(getHtml))).forEach(parseHtml);
+  (await Promise.all([...subUrls].map(u => getText(u, 4500)))).forEach(p => parseContent(p, base));
+  (await Promise.all([...scripts].map(u => getText(u, 4000)))).forEach(s => parseContent(s));
+
   return res.status(200).json({ ok: true, alive: true, emails: [...emails], phones: [...phones] });
 }
