@@ -3,53 +3,71 @@ export default async function handler(req, res) {
     .replace(/^(https?:\/\/)+/i, '').replace(/^www\./i, '').split(/[\/?#\s]/)[0].replace(/\.+$/, '');
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) return res.status(400).json({ ok: false, error: 'Invalid domain' });
 
-  const apiUrl = process.env.SCRAPE_API_URL;
-  const apiKey = process.env.SCRAPE_API_KEY;
-  const emails = new Set();
-  const matchDom = e => e.endsWith(`@${domain}`) || e.endsWith(`.${domain}`);
+  const origins = [`https://${domain}`, `https://www.${domain}`, `http://${domain}`, `http://www.${domain}`];
+  const emails = new Set(), phones = new Set();
+  const paths = ['', '/contact', '/contact-us', '/kontakt', '/om-os', '/about', '/about-us', '/team', '/karriere', '/careers', '/cases', '/support', '/legal'];
 
-  const addEmailsFromText = raw => {
-    const cleaned = String(raw || '')
-      .replace(/mailto:/gi, ' ')
-      .replace(/\s*([at]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
-      .replace(/\s*([dot]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
-    for (const m of cleaned.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []) {
-      const e = m.trim().toLowerCase().replace(/\.+$/, '');
-      if (matchDom(e)) emails.add(e);
+  const matchDom = e => e.endsWith(`@${domain}`) || e.endsWith(`.${domain}`);
+  const decEntities = s => String(s || '')
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
+
+  const decCf = hex => {
+    try {
+      const k = parseInt(hex.slice(0, 2), 16);
+      let o = '';
+      for (let i = 2; i < hex.length; i += 2) o += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ k);
+      return o.toLowerCase();
+    } catch { return ''; }
+  };
+
+  const addEmail = raw => {
+    const e = decodeURIComponent(String(raw || '')).trim().toLowerCase()
+      .replace(/^mailto:/i, '').split('?')[0].replace(/^[^a-z0-9._%+-]+|[^a-z0-9.]+$/g, '');
+    if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) && matchDom(e)) emails.add(e);
+  };
+
+  const parseHtml = raw => {
+    if (!raw) return;
+    const h = decEntities(raw);
+    for (const m of h.matchAll(/data-cfemail=["']([0-9a-f]+)["']/gi)) addEmail(decCf(m[1]));
+    for (const m of h.matchAll(/mailto:([^"'?\s<>#]+)/gi)) addEmail(m[1]);
+    const txt = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
+      .replace(/\s*(\[at\]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
+      .replace(/\s*(\[dot\]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
+    for (const e of [...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []), ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])]) addEmail(e);
+    for (const m of h.matchAll(/tel:([+0-9()\-\s]{7,22})/gi)) {
+      const p = m[1].replace(/\s+/g, '').trim();
+      if (/^\+?[0-9()-]{7,20}$/.test(p)) phones.add(p);
     }
   };
 
-  async function fetchViaExternalApi(targetUrl) {
-    if (!apiUrl || !apiKey) return null;
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  const getHtml = async url => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
     try {
-      const endpoint = `${apiUrl}?api_key=${encodeURIComponent(apiKey)}&url=${encodeURIComponent(targetUrl)}&render_js=true`;
-      const r = await fetch(endpoint, { signal: c.signal });
+      const r = await fetch(url, { signal: c.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'text/html,*/*;q=0.8' } });
       return r.ok ? await r.text() : null;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(t);
-    }
-  }
+    } catch { return null; } finally { clearTimeout(t); }
+  };
 
-  async function fetchDirect(targetUrl) {
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+  let base = null, home = '';
+  for (const o of origins) {
+    const html = await getHtml(o);
+    if (html) { base = o; home = html; parseHtml(html); break; }
+  }
+  if (!base) return res.status(200).json({ ok: true, alive: false, emails: [], phones: [] });
+
+  const subUrls = new Set(paths.slice(1).map(p => `${base}${p}`));
+  for (const m of home.matchAll(/href=["']([^"'#]+)["']/gi)) {
+    const raw = decEntities(m[1]).trim();
+    if (!raw || /^(mailto:|tel:|javascript:)/i.test(raw)) continue;
     try {
-      const r = await fetch(targetUrl, { signal: c.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0' } });
-      return r.ok ? await r.text() : null;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(t);
-    }
+      const u = new URL(raw, base);
+      if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 20) subUrls.add(`${u.origin}${u.pathname}`);
+    } catch {}
   }
 
-  const pages = [`https://${domain}`, `https://${domain}/contact`, `https://${domain}/about`];
-  for (const p of pages) {
-    const html = (await fetchViaExternalApi(p)) ?? (await fetchDirect(p));
-    if (html) addEmailsFromText(html);
-  }
-
-  return res.status(200).json({ ok: true, alive: true, emails: [...emails], phones: [] });
+  (await Promise.all([...subUrls].map(getHtml))).forEach(parseHtml);
+  return res.status(200).json({ ok: true, alive: true, emails: [...emails], phones: [...phones] });
 }
