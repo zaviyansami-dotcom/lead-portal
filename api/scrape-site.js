@@ -28,31 +28,18 @@ export default async function handler(req, res) {
     if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) && matchDom(e)) emails.add(e);
   };
 
-  const addPhone = raw => {
-    const clean = String(raw || '').replace(/^tel:/i, '').replace(/[^\d+]/g, '');
-    const digits = clean.replace(/\D/g, '');
-    if (digits.length >= 7 && digits.length <= 15) phones.add(clean);
-  };
-
   const parseHtml = raw => {
     if (!raw) return;
     const h = decEntities(raw);
     for (const m of h.matchAll(/data-cfemail=["']([0-9a-f]+)["']/gi)) addEmail(decCf(m[1]));
     for (const m of h.matchAll(/mailto:([^"'?\s<>#]+)/gi)) addEmail(m[1]);
-    for (const m of h.matchAll(/tel:([+0-9()\-\s]{7,25})/gi)) addPhone(m[1]);
-
     const txt = h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
       .replace(/\s*(\[at\]|\(at\)|\{\s*at\s*\}|\sat\s)\s*/gi, '@')
       .replace(/\s*(\[dot\]|\(dot\)|\{\s*dot\s*\}|\sdot\s)\s*/gi, '.');
-
-    for (const e of [
-      ...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []),
-      ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])
-    ]) addEmail(e);
-
-    for (const m of txt.matchAll(/(?:\+|00)?\d[\d\s().-]{6,18}\d/g)) {
-      const candidate = m[0].trim();
-      if (!/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(candidate)) addPhone(candidate);
+    for (const e of [...(txt.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || []), ...(h.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [])]) addEmail(e);
+    for (const m of h.matchAll(/tel:([+0-9()\-\s]{7,22})/gi)) {
+      const p = m[1].replace(/\s+/g, '').trim();
+      if (/^\+?[0-9()-]{7,20}$/.test(p)) phones.add(p);
     }
   };
 
