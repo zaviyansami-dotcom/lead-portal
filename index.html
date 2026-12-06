@@ -101,7 +101,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
       <div class="act">
         <button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button>
-        <button type="button" class="sec" onclick="pasteEmails()">Paste Copied Emails</button>
+        <button type="button" class="sec" onclick="pasteEmails()">Focus &amp; Paste (Ctrl+V)</button>
         <small id="f-hint"></small>
       </div>
     </div>
@@ -173,15 +173,18 @@ document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=t;e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
-function autoCleanLive(){const v=$("em").value;if(v.includes("\n")||v.includes("@")){const cl=cEm(v);if(cl&&v.includes("\n"))$("em").value=cl}}
+function autoCleanLive(){const v=$("em").value;if(v.includes("\n")){const cl=cEm(v);if(cl)$("em").value=cl}}
 
 async function pasteEmails(){
+  $("em").focus();
   try{
-    const txt=await navigator.clipboard.readText();
-    const cl=cEm([$("em").value,txt].join(", "));
-    if(!cl)return msg("Clipboard mein koi email nahi mila.");
-    $("em").value=cl;toast("Emails pasted & cleaned");
-  }catch{msg("Emails box mein direct paste karein.")}
+    if(navigator.clipboard?.readText){
+      const txt=await navigator.clipboard.readText();
+      const cl=cEm([$("em").value,txt].join(", "));
+      if(cl){$("em").value=cl;toast("Emails pasted & cleaned");return}
+    }
+  }catch{}
+  toast("Ab Ctrl+V dabayein");
 }
 
 function onDomKey(e){
@@ -304,7 +307,7 @@ async function fetchDom(){
   if(r?.ok){
     if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
-    $("f-hint").innerText=r.emails?.length?`Found ${r.emails.length} email(s)`:"JS/protected site — paste emails or click Paste Copied Emails";
+    $("f-hint").innerText=r.emails?.length?`Found ${r.emails.length} email(s)`:"JS/protected site — paste emails or click Focus & Paste";
   }else $("f-hint").innerText="Auto-fetch unavailable";
 }
 
