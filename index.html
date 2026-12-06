@@ -279,15 +279,28 @@ async function stats(showPop){
   }
 }
 
+async function directPageEmails(dom){
+  const urls=[`https://${dom}`,`https://www.${dom}`,`https://${dom}/kontakt`,`https://${dom}/om-os`,`https://${dom}/contact`,`https://${dom}/about`];
+  let found=[];
+  for(const u of urls){
+    try{
+      const html=await fetch(u,{signal:AbortSignal.timeout(3500)}).then(x=>x.text());
+      found.push(...(cEm(html).split(", ").filter(Boolean)));
+      if(found.length)break;
+    }catch{}
+  }
+  return [...new Set(found)];
+}
+
 async function fetchDom(){
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
+  let ems=r?.ok&&r.emails?.length?r.emails:[];
+  if(!ems.length)ems=await directPageEmails(d);
   $("f-hint").innerText="";
-  if(r?.ok){
-    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
-    if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
-  }
+  if(ems.length)$("em").value=cEm([$("em").value,...ems].join(", "));
+  if(r?.ok&&r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
 }
 
 async function saveSite(){
