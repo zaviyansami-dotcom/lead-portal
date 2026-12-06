@@ -275,6 +275,11 @@ function tab(t){
   ["add","bulk","zone","team","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
 }
 
+function applyAdminVis(){
+  ["t-bulk","t-team","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
+  $("t-zone").classList.toggle("h",admin);
+}
+
 async function init(usr,showPop){
   u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
   if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
@@ -283,8 +288,7 @@ async function init(usr,showPop){
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
-  ["t-bulk","t-team","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
-  $("t-zone").classList.toggle("h",admin);
+  applyAdminVis();
   $("bm").value=disp();
   if(admin)await loadMems();
   tab("add");await stats(showPop);load();
@@ -297,6 +301,7 @@ async function loadMems(){
 }
 
 async function stats(showPop){
+  applyAdminVis();
   const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
   const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
@@ -333,6 +338,8 @@ async function stats(showPop){
       </tr>`;
     }).join("")||`<tr><td colspan="7">No Employees Found.</td></tr>`;
   }else{
+    $("k-s").innerText="";
+    $("k-e").innerText="";
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
     const pct=(doneCnt/TGT)*100;
