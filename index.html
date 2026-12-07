@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <div id="m-tg" class="mod h">
   <div class="mbox">
-    <h3 style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
+    <h3 id="m-tg-tt" style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
     <p id="m-tg-txt" style="font-size:13px;font-weight:700;white-space:pre-line"></p>
     <button style="width:100%" onclick="$('m-tg').classList.add('h')">Continue</button>
   </div>
@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div class="nav">
       <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
       <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
-      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone (20,000)</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone</button>
       <button class="h" id="t-team" onclick="tab('team')">Team Targets</button>
       <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
     </div>
@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-add" class="panel">
       <div class="row">
-        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
+        <div class="col"><label id="dom-lbl">Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
         <div class="col"><label>Emails (All Found Emails)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     </div>
 
     <div id="s-team" class="panel h">
-      <strong>All Employees — Monthly Target Zone (20,000 Sites @ Rs. 1/Site)</strong>
+      <strong>All Employees — Monthly Target Zone</strong>
       <div class="tw">
         <table>
           <thead><tr><th>#</th><th>Employee</th><th>Target Sites</th><th>Expected Today</th><th>Remaining</th><th>Required / Day</th><th>Earned (Rs.)</th></tr></thead>
@@ -185,25 +185,56 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, CUR=1;
+const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, DEF_CUR=1, HASSAN_NEW_RATE=2;
 const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
 const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
+const HASSAN_NEW_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const TGT_START=new Date("2026-12-06T20:22:00+05:00");
-const SEC=30, TGT=20000, STALE=120000, PER_PAGE=50;
+const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
-const capWords=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const canonName=s=>{
+  const clean=String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+  if(!clean)return "";
+  if(clean==="hassan"||clean.startsWith("hassan "))return "Hassan";
+  return capWords(clean);
+};
+const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
 const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
   .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
   .filter(e=>!/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
-const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
-const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
-const disp=()=>capWords(hnd());
+const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
+const disp=()=>canonName(hnd());
+const isHassanName=n=>canonName(n).toLowerCase()==="hassan";
+const isHassan=()=>{
+  const active=(imp||hnd()||(u?.email||"").split("@")[0]||"").toLowerCase();
+  const pill=(($("v-pill")?.innerText||"").replace(/^Viewing As:\s*/i,"")||($("u-pill")?.innerText||"")).trim().toLowerCase();
+  return isHassanName(active)||isHassanName(pill);
+};
+const canAutoFetch=()=>!isHassan();
+const tgtFor=n=>isHassanName(n)?HASSAN_TGT:DEF_TGT;
+const curRateFor=(n,atMs=Date.now())=>{
+  if(isHassanName(n)&&atMs>=HASSAN_NEW_START)return HASSAN_NEW_RATE;
+  return DEF_CUR;
+};
+const rate=(dt,n="")=>{
+  const t=new Date(dt).getTime();
+  if(t<CUT1)return OLD;
+  if(t<CUT2)return MID;
+  return curRateFor(n,t);
+};
+const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
+
+function syncAutoFetchUI(){
+  $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
+  if(isHassan())$("f-hint").innerText="";
+}
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
@@ -212,14 +243,20 @@ document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
-function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+function onDomKey(e){
+  if(e.key==="Tab"){
+    e.preventDefault();
+    if(canAutoFetch())fetchDom();
+    $("em").focus();
+  }
+}
 
 function openEdit(id){
   if(!admin)return;
   const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
   if(!r)return toast("Record Not Found");
   $("ed-id").value=r.id;
-  $("ed-mem").value=capWords(r.added_by||"");
+  $("ed-mem").value=canonName(r.added_by||"");
   $("ed-dom").value=cDom(r.domain||"");
   $("ed-em").value=cEm(r.emails||"");
   $("ed-ph").value=cPh(r.phones||"");
@@ -233,7 +270,7 @@ function closeEdit(){
 async function saveEdit(){
   if(!admin)return;
   const id=$("ed-id").value;
-  const added_by=capWords($("ed-mem").value||"");
+  const added_by=canonName($("ed-mem").value||"");
   const domain=cDom($("ed-dom").value);
   const emails=cEm($("ed-em").value);
   const phones=cPh($("ed-ph").value);
@@ -266,7 +303,7 @@ function goPage(p){
   $("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-function workStats(now){
+function workStats(now,tgt){
   const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
   const startDay=(y===TGT_START.getFullYear()&&mo===TGT_START.getMonth())?TGT_START.getDate():1;
   let tot=0,done=0,rem=0;
@@ -275,7 +312,7 @@ function workStats(now){
     if(!sun){tot++;if(d<=cur)done++;else rem++}
   }
   const daysLeft=Math.max(1,rem+(now.getDay()!==0?1:0));
-  const exp=done>0?Math.round((TGT/Math.max(1,tot))*done):0;
+  const exp=done>0?Math.round((tgt/Math.max(1,tot))*done):0;
   return {tot,done,rem,daysLeft,exp};
 }
 
@@ -318,15 +355,15 @@ async function logout(){
 }
 
 function openSw(){
-  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
+  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${canonName(m)}</option>`).join("");
   $("sw-in").value=imp||"";$("m-sw").classList.remove("h");
 }
 
 async function switchMember(val){
-  const raw=(val!==undefined?val:$("sw-in").value).split("@")[0].trim().toLowerCase();
+  const raw=canonName((val!==undefined?val:$("sw-in").value).split("@")[0]).toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
   if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched To ${capWords(imp)}`:"Back To Admin");await init(u,false);
+  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u,false);
 }
 
 function tab(t){
@@ -342,12 +379,13 @@ function applyAdminVis(){
 
 async function init(usr,showPop){
   u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
-  if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
+  if(!imp&&realAdmin)imp=canonName(localStorage.getItem(`zu_i_${u.id}`)||"").toLowerCase();
   admin=realAdmin&&!imp;
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
+  syncAutoFetchUI();
   applyAdminVis();
   $("bm").value=disp();
   if(admin)await loadMems();
@@ -356,8 +394,8 @@ async function init(usr,showPop){
 
 async function loadMems(){
   const a=await allRows(()=>sb.from("sites").select("added_by"));
-  mems=[...new Set(a.map(r=>(r.added_by||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
+  mems=[...new Set(a.map(r=>canonName(r.added_by)).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${m}</option>`).join("");
 }
 
 async function stats(showPop){
@@ -367,30 +405,33 @@ async function stats(showPop){
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
   $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
 
-  const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",hnd()).gte("created_at",ms).lte("created_at",me));
-  const sum=l=>`${l.length} Sites = Rs. ${l.reduce((a,r)=>a+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"")}`;
+  const curUser=hnd();
+  const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
+  const mine=moRows.filter(r=>sameMember(r.added_by,curUser));
+  const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at,curUser),0))}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
   $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
   $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
 
-  const ws=workStats(n);
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
     $("k-s").innerText=a.length.toLocaleString();
     $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
 
     const moAll=a.filter(r=>r.created_at>=ms&&r.created_at<=me);
-    const empNames=[...new Set([...mems,...moAll.map(r=>(r.added_by||"").trim())])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
+    const empNames=[...new Set([...mems,...moAll.map(r=>canonName(r.added_by))])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
     $("tm-tb").innerHTML=empNames.map((emp,i)=>{
-      const er=moAll.filter(r=>(r.added_by||"").trim().toLowerCase()===emp.toLowerCase());
+      const empTgt=tgtFor(emp);
+      const ws=workStats(n,empTgt);
+      const er=moAll.filter(r=>sameMember(r.added_by,emp));
       const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
-      const rem=Math.max(0,TGT-tgtCount);
+      const rem=Math.max(0,empTgt-tgtCount);
       const pace=Math.ceil(rem/ws.daysLeft);
-      const earn=er.reduce((acc,r)=>acc+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"");
+      const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at,emp),0));
       return `<tr>
         <td>${i+1}</td>
-        <td><strong>${capWords(emp)}</strong></td>
-        <td>${tgtCount.toLocaleString()} / ${TGT.toLocaleString()}</td>
+        <td><strong>${canonName(emp)}</strong></td>
+        <td>${tgtCount.toLocaleString()} / ${empTgt.toLocaleString()}</td>
         <td>~${ws.exp.toLocaleString()}</td>
         <td>${rem.toLocaleString()}</td>
         <td>~${pace.toLocaleString()} / Day</td>
@@ -400,27 +441,36 @@ async function stats(showPop){
   }else{
     $("k-s").innerText="";
     $("k-e").innerText="";
+    const userTgt=tgtFor(curUser);
+    const activeRate=curRateFor(curUser,n.getTime());
+    const ws=workStats(n,userTgt);
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
-    const pct=(doneCnt/TGT)*100;
-    const rem=Math.max(0,TGT-doneCnt);
+    const tgtEarn=fmtRs(tgtRows.reduce((acc,r)=>acc+rate(r.created_at,curUser),0));
+    const pct=(doneCnt/userTgt)*100;
+    const rem=Math.max(0,userTgt-doneCnt);
     const pace=Math.ceil(rem/ws.daysLeft);
-    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. 1/Site`;
+    $("t-zone").innerText=`Target Zone (${userTgt.toLocaleString()})`;
+    $("z-tt").innerText=`Target Zone: ${userTgt.toLocaleString()} Sites @ Rs. ${activeRate}/Site (Sundays Off)`;
+    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} Sites (${pct.toFixed(1)}%) — Current Rate: Rs. ${activeRate}/Site`;
     $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
     $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
-    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${doneCnt.toLocaleString()} Earned In Target).`;
+    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${tgtEarn} Earned In Target).`;
     if(showPop){
-      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. 1 Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
+      $("m-tg-tt").innerText=`Target Zone (${userTgt.toLocaleString()} Sites)`;
+      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} (${pct.toFixed(1)}%)\nCurrent Rate: Rs. ${activeRate} Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
       $("m-tg").classList.remove("h");
     }
   }
 }
 
 async function fetchDom(){
+  if(!canAutoFetch()){$("f-hint").innerText="";return;}
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
+  if(!canAutoFetch())return;
   if(r?.ok){
     if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
@@ -437,12 +487,12 @@ async function saveSite(){
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved Under ${disp()} (Rs. 1).`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor(hnd())}).`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
   if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
-  const dm=capWords($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  const dm=canonName($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
@@ -452,7 +502,7 @@ async function bulk(){
     if(!dom||!em||seen.has(dom))continue;
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
     if(!alive)continue;
-    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:capWords(r.added_by||r.member||dm),created_at:dt}]);
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
     if(!error){ok++;seen.add(dom)}
   }
   msg(`Bulk Saved: ${ok}`,false);await stats(false);await loadMems();load();
@@ -466,19 +516,22 @@ async function chkDom(){
 }
 
 async function load(){
-  rows=await allRows(()=>{
+  const selMem=$("qm")?.value||"";
+  const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
     if(admin){
-      if($("qm").value)q=q.ilike("added_by",$("qm").value);
       if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");
       if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z");
-    }else q=q.ilike("added_by",hnd()).gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
+    }else q=q.gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
     return q;
   });
+  rows=admin
+    ?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched)
+    :allFetched.filter(r=>sameMember(r.added_by,hnd()));
   vRows=[...rows];page=1;render();
 }
 
-function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${r.added_by}`.toLowerCase().includes(q));page=1;render()}
+function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${canonName(r.added_by)}`.toLowerCase().includes(q));page=1;render()}
 
 async function del(id){
   if(!admin||!confirm("Delete?"))return;
@@ -494,7 +547,7 @@ function render(){
   const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
   $("tb").innerHTML=slice.map((r,i)=>`<tr>
     <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
-    ${admin?`<td>${capWords(r.added_by)}</td>`:""}
+    ${admin?`<td>${canonName(r.added_by)}</td>`:""}
     <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
     <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
     ${admin?`<td><div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button><button class="d" onclick="del('${r.id}')">Del</button></div></td>`:""}
@@ -507,7 +560,7 @@ function render(){
 
 function xl(){
   if(!admin||!vRows.length)return;
-  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:capWords(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 </script>
