@@ -156,8 +156,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", LOCKED_OLD_RATE=1, NEW_RATE=0.85;
-const RATE_LOCK_CUTOFF=new Date("2026-12-08T00:19:00+05:00").getTime();
+const ADMIN="sami@zaviyanteam.com", DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85;
+const DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const SEC=30, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
@@ -180,10 +180,10 @@ const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
 const disp=()=>canonName(hnd());
-const curRateFor=(atMs=Date.now())=>atMs<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
+const curRateFor=(atMs=Date.now())=>atMs>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
 const rate=dt=>{
   const t=new Date(dt).getTime();
-  return t<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
+  return t>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
 };
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 
