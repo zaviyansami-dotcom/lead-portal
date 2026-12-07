@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <div id="m-tg" class="mod h">
   <div class="mbox">
-    <h3 style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
+    <h3 id="m-tg-tt" style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
     <p id="m-tg-txt" style="font-size:13px;font-weight:700;white-space:pre-line"></p>
     <button style="width:100%" onclick="$('m-tg').classList.add('h')">Continue</button>
   </div>
@@ -104,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div class="nav">
       <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
       <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
-      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone (20,000)</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone</button>
       <button class="h" id="t-team" onclick="tab('team')">Team Targets</button>
       <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
     </div>
@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     </div>
 
     <div id="s-team" class="panel h">
-      <strong>All Employees — Monthly Target Zone (20,000 Sites @ Rs. 1/Site)</strong>
+      <strong>All Employees — Monthly Target Zone</strong>
       <div class="tw">
         <table>
           <thead><tr><th>#</th><th>Employee</th><th>Target Sites</th><th>Expected Today</th><th>Remaining</th><th>Required / Day</th><th>Earned (Rs.)</th></tr></thead>
@@ -185,11 +185,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, CUR=1;
+const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, DEF_CUR=1, HASSAN_CUR=2;
 const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
 const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
 const TGT_START=new Date("2026-12-06T20:22:00+05:00");
-const SEC=30, TGT=20000, STALE=120000, PER_PAGE=50;
+const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
@@ -200,16 +200,25 @@ const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[
   .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
   .filter(e=>!/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
-const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():(u?.email||"").split("@")[0].toLowerCase();
 const disp=()=>capWords(hnd());
+const isHassanName=n=>String(n||"").trim().toLowerCase()==="hassan";
 const isHassan=()=>{
   const active=(imp||hnd()||(u?.email||"").split("@")[0]||"").toLowerCase();
   const pill=(($("v-pill")?.innerText||"").replace(/^Viewing As:\s*/i,"")||($("u-pill")?.innerText||"")).trim().toLowerCase();
-  return active==="hassan"||pill==="hassan";
+  return isHassanName(active)||isHassanName(pill);
 };
 const canAutoFetch=()=>!isHassan();
+const tgtFor=n=>isHassanName(n)?HASSAN_TGT:DEF_TGT;
+const curRateFor=n=>isHassanName(n)?HASSAN_CUR:DEF_CUR;
+const rate=(dt,n="")=>{
+  const t=new Date(dt).getTime();
+  if(t<CUT1)return OLD;
+  if(t<CUT2)return MID;
+  return curRateFor(n);
+};
+const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 
 function syncAutoFetchUI(){
   $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
@@ -283,7 +292,7 @@ function goPage(p){
   $("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-function workStats(now){
+function workStats(now,tgt){
   const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
   const startDay=(y===TGT_START.getFullYear()&&mo===TGT_START.getMonth())?TGT_START.getDate():1;
   let tot=0,done=0,rem=0;
@@ -292,7 +301,7 @@ function workStats(now){
     if(!sun){tot++;if(d<=cur)done++;else rem++}
   }
   const daysLeft=Math.max(1,rem+(now.getDay()!==0?1:0));
-  const exp=done>0?Math.round((TGT/Math.max(1,tot))*done):0;
+  const exp=done>0?Math.round((tgt/Math.max(1,tot))*done):0;
   return {tot,done,rem,daysLeft,exp};
 }
 
@@ -385,13 +394,13 @@ async function stats(showPop){
   const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
   $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
 
-  const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",hnd()).gte("created_at",ms).lte("created_at",me));
-  const sum=l=>`${l.length} Sites = Rs. ${l.reduce((a,r)=>a+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"")}`;
+  const curUser=hnd();
+  const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",curUser).gte("created_at",ms).lte("created_at",me));
+  const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at,curUser),0))}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
   $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
   $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
 
-  const ws=workStats(n);
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
     $("k-s").innerText=a.length.toLocaleString();
@@ -400,15 +409,17 @@ async function stats(showPop){
     const moAll=a.filter(r=>r.created_at>=ms&&r.created_at<=me);
     const empNames=[...new Set([...mems,...moAll.map(r=>(r.added_by||"").trim())])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
     $("tm-tb").innerHTML=empNames.map((emp,i)=>{
+      const empTgt=tgtFor(emp);
+      const ws=workStats(n,empTgt);
       const er=moAll.filter(r=>(r.added_by||"").trim().toLowerCase()===emp.toLowerCase());
       const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
-      const rem=Math.max(0,TGT-tgtCount);
+      const rem=Math.max(0,empTgt-tgtCount);
       const pace=Math.ceil(rem/ws.daysLeft);
-      const earn=er.reduce((acc,r)=>acc+rate(r.created_at),0).toFixed(2).replace(/\.00$/,"");
+      const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at,emp),0));
       return `<tr>
         <td>${i+1}</td>
         <td><strong>${capWords(emp)}</strong></td>
-        <td>${tgtCount.toLocaleString()} / ${TGT.toLocaleString()}</td>
+        <td>${tgtCount.toLocaleString()} / ${empTgt.toLocaleString()}</td>
         <td>~${ws.exp.toLocaleString()}</td>
         <td>${rem.toLocaleString()}</td>
         <td>~${pace.toLocaleString()} / Day</td>
@@ -418,17 +429,24 @@ async function stats(showPop){
   }else{
     $("k-s").innerText="";
     $("k-e").innerText="";
+    const userTgt=tgtFor(curUser);
+    const userRate=curRateFor(curUser);
+    const ws=workStats(n,userTgt);
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
-    const pct=(doneCnt/TGT)*100;
-    const rem=Math.max(0,TGT-doneCnt);
+    const tgtEarn=fmtRs(tgtRows.reduce((acc,r)=>acc+rate(r.created_at,curUser),0));
+    const pct=(doneCnt/userTgt)*100;
+    const rem=Math.max(0,userTgt-doneCnt);
     const pace=Math.ceil(rem/ws.daysLeft);
-    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. 1/Site`;
+    $("t-zone").innerText=`Target Zone (${userTgt.toLocaleString()})`;
+    $("z-tt").innerText=`Target Zone: ${userTgt.toLocaleString()} Sites @ Rs. ${userRate}/Site (Sundays Off)`;
+    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. ${userRate}/Site`;
     $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
     $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
-    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${doneCnt.toLocaleString()} Earned In Target).`;
+    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${tgtEarn} Earned In Target).`;
     if(showPop){
-      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${TGT.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. 1 Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
+      $("m-tg-tt").innerText=`Target Zone (${userTgt.toLocaleString()} Sites = Rs. ${(userTgt*userRate).toLocaleString()})`;
+      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. ${userRate} Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
       $("m-tg").classList.remove("h");
     }
   }
@@ -457,7 +475,7 @@ async function saveSite(){
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved Under ${disp()} (Rs. 1).`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor(hnd())}).`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
