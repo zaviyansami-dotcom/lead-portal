@@ -202,9 +202,19 @@ const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR)};
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
-const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
+const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():(u?.email||"").split("@")[0].toLowerCase();
 const disp=()=>capWords(hnd());
-const canAutoFetch=()=>hnd()!=="hassan";
+const isHassan=()=>{
+  const active=(imp||hnd()||(u?.email||"").split("@")[0]||"").toLowerCase();
+  const pill=(($("v-pill")?.innerText||"").replace(/^Viewing As:\s*/i,"")||($("u-pill")?.innerText||"")).trim().toLowerCase();
+  return active==="hassan"||pill==="hassan";
+};
+const canAutoFetch=()=>!isHassan();
+
+function syncAutoFetchUI(){
+  $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
+  if(isHassan())$("f-hint").innerText="";
+}
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
@@ -352,10 +362,10 @@ async function init(usr,showPop){
   if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
   admin=realAdmin&&!imp;
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
-  $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
+  syncAutoFetchUI();
   applyAdminVis();
   $("bm").value=disp();
   if(admin)await loadMems();
@@ -425,11 +435,12 @@ async function stats(showPop){
 }
 
 async function fetchDom(){
-  if(!canAutoFetch())return;
+  if(!canAutoFetch()){$("f-hint").innerText="";return;}
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
+  if(!canAutoFetch())return;
   if(r?.ok){
     if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
