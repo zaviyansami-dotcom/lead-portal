@@ -27,7 +27,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left}
 .chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
-.bar{height:14px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;background:#16a34a}
 .pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
 .mbox{background:var(--card);max-width:430px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
@@ -46,14 +45,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <button class="w" onclick="switchMember('')">Back To Admin</button>
       <button class="sec" onclick="$('m-sw').classList.add('h')">Close</button>
     </div>
-  </div>
-</div>
-
-<div id="m-tg" class="mod h">
-  <div class="mbox">
-    <h3 id="m-tg-tt" style="margin:0 0 8px">Target Zone (20,000 Sites)</h3>
-    <p id="m-tg-txt" style="font-size:13px;font-weight:700;white-space:pre-line"></p>
-    <button style="width:100%" onclick="$('m-tg').classList.add('h')">Continue</button>
   </div>
 </div>
 
@@ -104,8 +95,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div class="nav">
       <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
       <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
-      <button class="h" id="t-zone" onclick="tab('zone')">Target Zone</button>
-      <button class="h" id="t-team" onclick="tab('team')">Team Targets</button>
       <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
     </div>
 
@@ -127,24 +116,6 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
         <div class="col"><label>Date</label><input type="date" id="bd"/></div>
       </div>
       <div class="act"><button class="ok" id="bk-btn" onclick="bulk()">Verify &amp; Bulk Save</button><small id="bp"></small></div>
-    </div>
-
-    <div id="s-zone" class="panel h">
-      <strong id="z-tt">Target Zone: 20,000 Sites @ Rs. 0.85/Site (Sundays Off)</strong>
-      <div id="z-st" style="font-weight:700;margin-top:6px"></div>
-      <div class="bar"><div id="z-b" class="fill"></div></div>
-      <div id="z-wd" style="font-size:12px;font-weight:700"></div>
-      <small id="z-ad"></small>
-    </div>
-
-    <div id="s-team" class="panel h">
-      <strong>All Employees — Monthly Target Zone</strong>
-      <div class="tw">
-        <table>
-          <thead><tr><th>#</th><th>Employee</th><th>Target Sites</th><th>Expected Today</th><th>Remaining</th><th>Required / Day</th><th>Earned (Rs.)</th></tr></thead>
-          <tbody id="tm-tb"></tbody>
-        </table>
-      </div>
     </div>
 
     <div id="s-hist" class="panel h">
@@ -187,8 +158,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
 const ADMIN="sami@zaviyanteam.com", LOCKED_OLD_RATE=1, NEW_RATE=0.85;
 const RATE_LOCK_CUTOFF=new Date("2026-12-08T00:19:00+05:00").getTime();
-const TGT_START=new Date("2026-12-06T20:22:00+05:00");
-const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
+const SEC=30, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
@@ -210,19 +180,12 @@ const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
 const disp=()=>canonName(hnd());
-const isHassanName=n=>canonName(n).toLowerCase()==="hassan";
-const canAutoFetch=()=>true;
-const tgtFor=n=>isHassanName(n)?HASSAN_TGT:DEF_TGT;
 const curRateFor=(atMs=Date.now())=>atMs<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
 const rate=dt=>{
   const t=new Date(dt).getTime();
   return t<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
 };
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
-
-function syncAutoFetchUI(){
-  $("dom-lbl").innerText="Domain (Tab Auto-Fetch)";
-}
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
@@ -234,7 +197,7 @@ function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em"
 function onDomKey(e){
   if(e.key==="Tab"){
     e.preventDefault();
-    if(canAutoFetch())fetchDom();
+    fetchDom();
     $("em").focus();
   }
 }
@@ -283,7 +246,7 @@ async function saveEdit(){
   vRows=vRows.map(r=>String(r.id)===String(id)?{...r,...updated}:r);
   closeEdit();
   render();
-  await stats(false);
+  await stats();
   if(admin)await loadMems();
   toast(`Updated ${domain}`);
 }
@@ -293,19 +256,6 @@ function goPage(p){
   page=Math.min(Math.max(1,p),totalPages);
   render();
   $("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"});
-}
-
-function workStats(now,tgt){
-  const y=now.getFullYear(),mo=now.getMonth(),days=new Date(y,mo+1,0).getDate(),cur=now.getDate();
-  const startDay=(y===TGT_START.getFullYear()&&mo===TGT_START.getMonth())?TGT_START.getDate():1;
-  let tot=0,done=0,rem=0;
-  for(let d=startDay;d<=days;d++){
-    const sun=new Date(y,mo,d).getDay()===0;
-    if(!sun){tot++;if(d<=cur)done++;else rem++}
-  }
-  const daysLeft=Math.max(1,rem+(now.getDay()!==0?1:0));
-  const exp=done>0?Math.round((tgt/Math.max(1,tot))*done):0;
-  return {tot,done,rem,daysLeft,exp};
 }
 
 async function allRows(fn){
@@ -331,13 +281,13 @@ async function lock(usr,isNew){
   return true;
 }
 
-sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false))init(data.session.user,false)});
+sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false))init(data.session.user)});
 
 async function login(){
   $("a-msg").style.display="none";
   const{data,error}=await sb.auth.signInWithPassword({email:$("l-em").value.trim(),password:$("l-pw").value});
   if(error){$("a-msg").innerText=fmtMsg(error.message);$("a-msg").style.display="block";return}
-  if(await lock(data.user,true))init(data.user,true);
+  if(await lock(data.user,true))init(data.user);
 }
 
 async function logout(){
@@ -355,21 +305,19 @@ async function switchMember(val){
   const raw=canonName((val!==undefined?val:$("sw-in").value).split("@")[0]).toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
   if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u,false);
+  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u);
 }
 
 function tab(t){
-  if((t==="bulk"||t==="team")&&!admin)t="add";
-  if(t==="zone"&&admin)t="add";
-  ["add","bulk","zone","team","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
+  if(t==="bulk"&&!admin)t="add";
+  ["add","bulk","hist"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
 }
 
 function applyAdminVis(){
-  ["t-bulk","t-team","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
-  $("t-zone").classList.toggle("h",admin);
+  ["t-bulk","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
 }
 
-async function init(usr,showPop){
+async function init(usr){
   u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
   if(!imp&&realAdmin)imp=canonName(localStorage.getItem(`zu_i_${u.id}`)||"").toLowerCase();
   admin=realAdmin&&!imp;
@@ -377,11 +325,10 @@ async function init(usr,showPop){
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
-  syncAutoFetchUI();
   applyAdminVis();
   $("bm").value=disp();
   if(admin)await loadMems();
-  tab("add");await stats(showPop);load();
+  tab("add");await stats();load();
 }
 
 async function loadMems(){
@@ -390,7 +337,7 @@ async function loadMems(){
   $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${m}</option>`).join("");
 }
 
-async function stats(showPop){
+async function stats(){
   applyAdminVis();
   const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
   const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
@@ -409,55 +356,13 @@ async function stats(showPop){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
     $("k-s").innerText=a.length.toLocaleString();
     $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
-
-    const moAll=a.filter(r=>r.created_at>=ms&&r.created_at<=me);
-    const empNames=[...new Set([...mems,...moAll.map(r=>canonName(r.added_by))])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
-    $("tm-tb").innerHTML=empNames.map((emp,i)=>{
-      const empTgt=tgtFor(emp);
-      const ws=workStats(n,empTgt);
-      const er=moAll.filter(r=>sameMember(r.added_by,emp));
-      const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
-      const rem=Math.max(0,empTgt-tgtCount);
-      const pace=Math.ceil(rem/ws.daysLeft);
-      const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at),0));
-      return `<tr>
-        <td>${i+1}</td>
-        <td><strong>${canonName(emp)}</strong></td>
-        <td>${tgtCount.toLocaleString()} / ${empTgt.toLocaleString()}</td>
-        <td>~${ws.exp.toLocaleString()}</td>
-        <td>${rem.toLocaleString()}</td>
-        <td>~${pace.toLocaleString()} / Day</td>
-        <td><strong>Rs. ${earn}</strong></td>
-      </tr>`;
-    }).join("")||`<tr><td colspan="7">No Employees Found.</td></tr>`;
   }else{
     $("k-s").innerText="";
     $("k-e").innerText="";
-    const userTgt=tgtFor(curUser);
-    const activeRate=curRateFor(n.getTime());
-    const ws=workStats(n,userTgt);
-    const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
-    const doneCnt=tgtRows.length;
-    const tgtEarn=fmtRs(tgtRows.reduce((acc,r)=>acc+rate(r.created_at),0));
-    const pct=(doneCnt/userTgt)*100;
-    const rem=Math.max(0,userTgt-doneCnt);
-    const pace=Math.ceil(rem/ws.daysLeft);
-    $("t-zone").innerText=`Target Zone (${userTgt.toLocaleString()})`;
-    $("z-tt").innerText=`Target Zone: ${userTgt.toLocaleString()} Sites @ Rs. ${activeRate}/Site (Sundays Off)`;
-    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} Sites (${pct.toFixed(1)}%) — Current Rate: Rs. ${activeRate}/Site`;
-    $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
-    $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
-    $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${tgtEarn} Earned In Target).`;
-    if(showPop){
-      $("m-tg-tt").innerText=`Target Zone (${userTgt.toLocaleString()} Sites)`;
-      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} (${pct.toFixed(1)}%)\nCurrent Rate: Rs. ${activeRate} Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
-      $("m-tg").classList.remove("h");
-    }
   }
 }
 
 async function fetchDom(){
-  if(!canAutoFetch()){$("f-hint").innerText="";return;}
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
@@ -478,7 +383,7 @@ async function saveSite(){
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);await stats();if(admin)await loadMems();load();
 }
 
 async function bulk(){
@@ -496,7 +401,7 @@ async function bulk(){
     const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
     if(!error){ok++;seen.add(dom)}
   }
-  msg(`Bulk Saved: ${ok}`,false);await stats(false);await loadMems();load();
+  msg(`Bulk Saved: ${ok}`,false);await stats();await loadMems();load();
 }
 
 async function chkDom(){
@@ -526,7 +431,7 @@ function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:ro
 
 async function del(id){
   if(!admin||!confirm("Delete?"))return;
-  await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats(false);
+  await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats();
 }
 
 function render(){
