@@ -57,6 +57,21 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   </div>
 </div>
 
+<div id="m-ed" class="mod h">
+  <div class="mbox">
+    <h3 style="margin:0 0 10px">Admin: Edit Site Record</h3>
+    <input type="hidden" id="ed-id"/>
+    <label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/>
+    <label style="margin-top:8px">Domain</label><input id="ed-dom" onblur="this.value=cDom(this.value)"/>
+    <label style="margin-top:8px">Emails</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
+    <label style="margin-top:8px">Contacts</label><input id="ed-ph" onblur="this.value=cPh(this.value)"/>
+    <div class="act" style="margin-top:12px">
+      <button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button>
+      <button class="sec" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="box">
   <div id="auth">
     <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
@@ -198,6 +213,51 @@ function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+
+function openEdit(id){
+  if(!admin)return;
+  const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  if(!r)return toast("Record Not Found");
+  $("ed-id").value=r.id;
+  $("ed-mem").value=capWords(r.added_by||"");
+  $("ed-dom").value=cDom(r.domain||"");
+  $("ed-em").value=cEm(r.emails||"");
+  $("ed-ph").value=cPh(r.phones||"");
+  $("m-ed").classList.remove("h");
+}
+
+function closeEdit(){
+  $("m-ed").classList.add("h");
+}
+
+async function saveEdit(){
+  if(!admin)return;
+  const id=$("ed-id").value;
+  const added_by=capWords($("ed-mem").value||"");
+  const domain=cDom($("ed-dom").value);
+  const emails=cEm($("ed-em").value);
+  const phones=cPh($("ed-ph").value);
+
+  if(!id||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails){
+    return msg("Valid Domain And At Least One Email Required.");
+  }
+
+  $("ed-sv").disabled=true;
+  const payload={added_by,domain,emails,phones};
+  const{data,error}=await sb.from("sites").update(payload).eq("id",id).select().single();
+  $("ed-sv").disabled=false;
+
+  if(error)return msg(error.message);
+
+  const updated=data||{id,...payload};
+  rows=rows.map(r=>String(r.id)===String(id)?{...r,...updated}:r);
+  vRows=vRows.map(r=>String(r.id)===String(id)?{...r,...updated}:r);
+  closeEdit();
+  render();
+  await stats(false);
+  await loadMems();
+  toast(`Updated ${domain}`);
+}
 
 function goPage(p){
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
@@ -437,7 +497,7 @@ function render(){
     ${admin?`<td>${capWords(r.added_by)}</td>`:""}
     <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
     <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
-    ${admin?`<td><button class="d" onclick="del('${r.id}')">Del</button></td>`:""}
+    ${admin?`<td><div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button><button class="d" onclick="del('${r.id}')">Del</button></div></td>`:""}
   </tr>`).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
   $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (50 Per Page)`:"Showing 0 Records";
