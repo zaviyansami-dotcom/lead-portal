@@ -194,7 +194,14 @@ const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
 const $=id=>document.getElementById(id);
-const capWords=s=>String(s||"").trim().replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const canonName=s=>{
+  const clean=String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+  if(!clean)return "";
+  if(clean==="hassan"||clean.startsWith("hassan "))return "Hassan";
+  return capWords(clean);
+};
+const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
 const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
@@ -202,9 +209,9 @@ const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[
   .filter(e=>!/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
-const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():(u?.email||"").split("@")[0].toLowerCase();
-const disp=()=>capWords(hnd());
-const isHassanName=n=>String(n||"").trim().toLowerCase()==="hassan";
+const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
+const disp=()=>canonName(hnd());
+const isHassanName=n=>canonName(n).toLowerCase()==="hassan";
 const isHassan=()=>{
   const active=(imp||hnd()||(u?.email||"").split("@")[0]||"").toLowerCase();
   const pill=(($("v-pill")?.innerText||"").replace(/^Viewing As:\s*/i,"")||($("u-pill")?.innerText||"")).trim().toLowerCase();
@@ -249,7 +256,7 @@ function openEdit(id){
   const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
   if(!r)return toast("Record Not Found");
   $("ed-id").value=r.id;
-  $("ed-mem").value=capWords(r.added_by||"");
+  $("ed-mem").value=canonName(r.added_by||"");
   $("ed-dom").value=cDom(r.domain||"");
   $("ed-em").value=cEm(r.emails||"");
   $("ed-ph").value=cPh(r.phones||"");
@@ -263,7 +270,7 @@ function closeEdit(){
 async function saveEdit(){
   if(!admin)return;
   const id=$("ed-id").value;
-  const added_by=capWords($("ed-mem").value||"");
+  const added_by=canonName($("ed-mem").value||"");
   const domain=cDom($("ed-dom").value);
   const emails=cEm($("ed-em").value);
   const phones=cPh($("ed-ph").value);
@@ -348,15 +355,15 @@ async function logout(){
 }
 
 function openSw(){
-  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
+  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${canonName(m)}</option>`).join("");
   $("sw-in").value=imp||"";$("m-sw").classList.remove("h");
 }
 
 async function switchMember(val){
-  const raw=(val!==undefined?val:$("sw-in").value).split("@")[0].trim().toLowerCase();
+  const raw=canonName((val!==undefined?val:$("sw-in").value).split("@")[0]).toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
   if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched To ${capWords(imp)}`:"Back To Admin");await init(u,false);
+  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u,false);
 }
 
 function tab(t){
@@ -372,7 +379,7 @@ function applyAdminVis(){
 
 async function init(usr,showPop){
   u=usr;realAdmin=(u.email||"").trim().toLowerCase()===ADMIN;
-  if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
+  if(!imp&&realAdmin)imp=canonName(localStorage.getItem(`zu_i_${u.id}`)||"").toLowerCase();
   admin=realAdmin&&!imp;
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
   $("b-sw").classList.toggle("h",!realAdmin);
@@ -387,8 +394,8 @@ async function init(usr,showPop){
 
 async function loadMems(){
   const a=await allRows(()=>sb.from("sites").select("added_by"));
-  mems=[...new Set(a.map(r=>(r.added_by||"").trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${capWords(m)}</option>`).join("");
+  mems=[...new Set(a.map(r=>canonName(r.added_by)).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${m}</option>`).join("");
 }
 
 async function stats(showPop){
@@ -399,7 +406,8 @@ async function stats(showPop){
   $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
 
   const curUser=hnd();
-  const mine=await allRows(()=>sb.from("sites").select("created_at").ilike("added_by",curUser).gte("created_at",ms).lte("created_at",me));
+  const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
+  const mine=moRows.filter(r=>sameMember(r.added_by,curUser));
   const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at,curUser),0))}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
   $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
@@ -411,18 +419,18 @@ async function stats(showPop){
     $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
 
     const moAll=a.filter(r=>r.created_at>=ms&&r.created_at<=me);
-    const empNames=[...new Set([...mems,...moAll.map(r=>(r.added_by||"").trim())])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
+    const empNames=[...new Set([...mems,...moAll.map(r=>canonName(r.added_by))])].filter(x=>x&&x.toLowerCase()!=="sami").sort((x,y)=>x.localeCompare(y));
     $("tm-tb").innerHTML=empNames.map((emp,i)=>{
       const empTgt=tgtFor(emp);
       const ws=workStats(n,empTgt);
-      const er=moAll.filter(r=>(r.added_by||"").trim().toLowerCase()===emp.toLowerCase());
+      const er=moAll.filter(r=>sameMember(r.added_by,emp));
       const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
       const rem=Math.max(0,empTgt-tgtCount);
       const pace=Math.ceil(rem/ws.daysLeft);
       const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at,emp),0));
       return `<tr>
         <td>${i+1}</td>
-        <td><strong>${capWords(emp)}</strong></td>
+        <td><strong>${canonName(emp)}</strong></td>
         <td>${tgtCount.toLocaleString()} / ${empTgt.toLocaleString()}</td>
         <td>~${ws.exp.toLocaleString()}</td>
         <td>${rem.toLocaleString()}</td>
@@ -484,7 +492,7 @@ async function saveSite(){
 
 async function bulk(){
   if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
-  const dm=capWords($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  const dm=canonName($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
@@ -494,7 +502,7 @@ async function bulk(){
     if(!dom||!em||seen.has(dom))continue;
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
     if(!alive)continue;
-    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:capWords(r.added_by||r.member||dm),created_at:dt}]);
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
     if(!error){ok++;seen.add(dom)}
   }
   msg(`Bulk Saved: ${ok}`,false);await stats(false);await loadMems();load();
@@ -508,19 +516,22 @@ async function chkDom(){
 }
 
 async function load(){
-  rows=await allRows(()=>{
+  const selMem=$("qm")?.value||"";
+  const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
     if(admin){
-      if($("qm").value)q=q.ilike("added_by",$("qm").value);
       if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");
       if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z");
-    }else q=q.ilike("added_by",hnd()).gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
+    }else q=q.gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
     return q;
   });
+  rows=admin
+    ?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched)
+    :allFetched.filter(r=>sameMember(r.added_by,hnd()));
   vRows=[...rows];page=1;render();
 }
 
-function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${r.added_by}`.toLowerCase().includes(q));page=1;render()}
+function inst(){const q=$("qi").value.trim().toLowerCase();vRows=!q?[...rows]:rows.filter(r=>`${r.domain} ${r.emails} ${r.phones} ${canonName(r.added_by)}`.toLowerCase().includes(q));page=1;render()}
 
 async function del(id){
   if(!admin||!confirm("Delete?"))return;
@@ -536,7 +547,7 @@ function render(){
   const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
   $("tb").innerHTML=slice.map((r,i)=>`<tr>
     <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
-    ${admin?`<td>${capWords(r.added_by)}</td>`:""}
+    ${admin?`<td>${canonName(r.added_by)}</td>`:""}
     <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
     <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
     ${admin?`<td><div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button><button class="d" onclick="del('${r.id}')">Del</button></div></td>`:""}
@@ -549,7 +560,7 @@ function render(){
 
 function xl(){
   if(!admin||!vRows.length)return;
-  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:capWords(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 </script>
