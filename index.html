@@ -51,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <div id="m-tg" class="mod h">
   <div class="mbox">
-    <h3 id="m-tg-tt" style="margin:0 0 8px">Target Zone (20,000 Sites = Rs. 20,000)</h3>
+    <h3 id="m-tg-tt" style="margin:0 0 8px">Target Zone (20,000 Sites)</h3>
     <p id="m-tg-txt" style="font-size:13px;font-weight:700;white-space:pre-line"></p>
     <button style="width:100%" onclick="$('m-tg').classList.add('h')">Continue</button>
   </div>
@@ -59,11 +59,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <div id="m-ed" class="mod h">
   <div class="mbox">
-    <h3 style="margin:0 0 10px">Admin: Edit Site Record</h3>
+    <h3 id="ed-title" style="margin:0 0 10px">Edit Site Record</h3>
     <input type="hidden" id="ed-id"/>
-    <label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/>
+    <div id="ed-mem-wrap"><label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/></div>
     <label style="margin-top:8px">Domain</label><input id="ed-dom" onblur="this.value=cDom(this.value)"/>
-    <label style="margin-top:8px">Emails</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
+    <label style="margin-top:8px">Emails (Remove Unwanted Emails)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
     <label style="margin-top:8px">Contacts</label><input id="ed-ph" onblur="this.value=cPh(this.value)"/>
     <div class="act" style="margin-top:12px">
       <button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button>
@@ -130,7 +130,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     </div>
 
     <div id="s-zone" class="panel h">
-      <strong id="z-tt">Target Zone: 20,000 Sites @ Rs. 1/Site (Sundays Off)</strong>
+      <strong id="z-tt">Target Zone: 20,000 Sites @ Rs. 0.85/Site (Sundays Off)</strong>
       <div id="z-st" style="font-weight:700;margin-top:6px"></div>
       <div class="bar"><div id="z-b" class="fill"></div></div>
       <div id="z-wd" style="font-size:12px;font-weight:700"></div>
@@ -167,7 +167,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
       <div class="tw">
         <table>
-          <thead><tr><th>#</th><th>Date</th><th id="hm">Member</th><th>Domain</th><th>Emails</th><th>Contacts</th><th id="ha" class="h">Action</th></tr></thead>
+          <thead><tr><th>#</th><th>Date</th><th id="hm">Member</th><th>Domain</th><th>Emails</th><th>Contacts</th><th id="ha">Action</th></tr></thead>
           <tbody id="tb"></tbody>
         </table>
       </div>
@@ -185,10 +185,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, DEF_CUR=1, HASSAN_NEW_RATE=2;
-const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
-const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
-const HASSAN_NEW_START=new Date("2026-12-08T00:00:00+05:00").getTime();
+const ADMIN="sami@zaviyanteam.com", LOCKED_OLD_RATE=1, NEW_RATE=0.85;
+const RATE_LOCK_CUTOFF=new Date("2026-12-08T00:19:00+05:00").getTime();
 const TGT_START=new Date("2026-12-06T20:22:00+05:00");
 const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
@@ -202,6 +200,7 @@ const canonName=s=>{
   return capWords(clean);
 };
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
+const canEditRow=r=>admin||sameMember(r?.added_by,hnd());
 const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
@@ -212,28 +211,17 @@ const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%360
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
 const disp=()=>canonName(hnd());
 const isHassanName=n=>canonName(n).toLowerCase()==="hassan";
-const isHassan=()=>{
-  const active=(imp||hnd()||(u?.email||"").split("@")[0]||"").toLowerCase();
-  const pill=(($("v-pill")?.innerText||"").replace(/^Viewing As:\s*/i,"")||($("u-pill")?.innerText||"")).trim().toLowerCase();
-  return isHassanName(active)||isHassanName(pill);
-};
-const canAutoFetch=()=>!isHassan();
+const canAutoFetch=()=>true;
 const tgtFor=n=>isHassanName(n)?HASSAN_TGT:DEF_TGT;
-const curRateFor=(n,atMs=Date.now())=>{
-  if(isHassanName(n)&&atMs>=HASSAN_NEW_START)return HASSAN_NEW_RATE;
-  return DEF_CUR;
-};
-const rate=(dt,n="")=>{
+const curRateFor=(atMs=Date.now())=>atMs<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
+const rate=dt=>{
   const t=new Date(dt).getTime();
-  if(t<CUT1)return OLD;
-  if(t<CUT2)return MID;
-  return curRateFor(n,t);
+  return t<RATE_LOCK_CUTOFF?LOCKED_OLD_RATE:NEW_RATE;
 };
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 
 function syncAutoFetchUI(){
-  $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
-  if(isHassan())$("f-hint").innerText="";
+  $("dom-lbl").innerText="Domain (Tab Auto-Fetch)";
 }
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
@@ -252,11 +240,13 @@ function onDomKey(e){
 }
 
 function openEdit(id){
-  if(!admin)return;
   const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
   if(!r)return toast("Record Not Found");
+  if(!canEditRow(r))return toast("You Can Only Edit Your Own Sites");
   $("ed-id").value=r.id;
-  $("ed-mem").value=canonName(r.added_by||"");
+  $("ed-title").innerText=admin?"Admin: Edit Site Record":"Edit Your Site (Remove Unwanted Emails)";
+  $("ed-mem-wrap").classList.toggle("h",!admin);
+  $("ed-mem").value=admin?canonName(r.added_by||""):disp();
   $("ed-dom").value=cDom(r.domain||"");
   $("ed-em").value=cEm(r.emails||"");
   $("ed-ph").value=cPh(r.phones||"");
@@ -268,14 +258,16 @@ function closeEdit(){
 }
 
 async function saveEdit(){
-  if(!admin)return;
   const id=$("ed-id").value;
-  const added_by=canonName($("ed-mem").value||"");
+  const orig=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  if(!id||!orig||!canEditRow(orig))return msg("Not Authorized To Edit This Record.");
+
+  const added_by=admin?canonName($("ed-mem").value||orig.added_by||""):disp();
   const domain=cDom($("ed-dom").value);
   const emails=cEm($("ed-em").value);
   const phones=cPh($("ed-ph").value);
 
-  if(!id||!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails){
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails){
     return msg("Valid Domain And At Least One Email Required.");
   }
 
@@ -292,7 +284,7 @@ async function saveEdit(){
   closeEdit();
   render();
   await stats(false);
-  await loadMems();
+  if(admin)await loadMems();
   toast(`Updated ${domain}`);
 }
 
@@ -373,7 +365,7 @@ function tab(t){
 }
 
 function applyAdminVis(){
-  ["t-bulk","t-team","a-flt","k-as","k-ae","hm","ha"].forEach(id=>$(id).classList.toggle("h",!admin));
+  ["t-bulk","t-team","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
   $("t-zone").classList.toggle("h",admin);
 }
 
@@ -408,7 +400,7 @@ async function stats(showPop){
   const curUser=hnd();
   const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
   const mine=moRows.filter(r=>sameMember(r.added_by,curUser));
-  const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at,curUser),0))}`;
+  const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at),0))}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
   $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
   $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
@@ -427,7 +419,7 @@ async function stats(showPop){
       const tgtCount=er.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime()).length;
       const rem=Math.max(0,empTgt-tgtCount);
       const pace=Math.ceil(rem/ws.daysLeft);
-      const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at,emp),0));
+      const earn=fmtRs(er.reduce((acc,r)=>acc+rate(r.created_at),0));
       return `<tr>
         <td>${i+1}</td>
         <td><strong>${canonName(emp)}</strong></td>
@@ -442,11 +434,11 @@ async function stats(showPop){
     $("k-s").innerText="";
     $("k-e").innerText="";
     const userTgt=tgtFor(curUser);
-    const activeRate=curRateFor(curUser,n.getTime());
+    const activeRate=curRateFor(n.getTime());
     const ws=workStats(n,userTgt);
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
-    const tgtEarn=fmtRs(tgtRows.reduce((acc,r)=>acc+rate(r.created_at,curUser),0));
+    const tgtEarn=fmtRs(tgtRows.reduce((acc,r)=>acc+rate(r.created_at),0));
     const pct=(doneCnt/userTgt)*100;
     const rem=Math.max(0,userTgt-doneCnt);
     const pace=Math.ceil(rem/ws.daysLeft);
@@ -470,7 +462,6 @@ async function fetchDom(){
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
-  if(!canAutoFetch())return;
   if(r?.ok){
     if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
@@ -487,7 +478,7 @@ async function saveSite(){
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved Under ${disp()} (Rs. ${curRateFor(hnd())}).`,false);await stats(false);if(admin)await loadMems();load();
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);await stats(false);if(admin)await loadMems();load();
 }
 
 async function bulk(){
@@ -545,13 +536,19 @@ function render(){
   const start=(page-1)*PER_PAGE;
   const slice=vRows.slice(start,start+PER_PAGE);
   const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
-  $("tb").innerHTML=slice.map((r,i)=>`<tr>
-    <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
-    ${admin?`<td>${canonName(r.added_by)}</td>`:""}
-    <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
-    <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
-    ${admin?`<td><div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button><button class="d" onclick="del('${r.id}')">Del</button></div></td>`:""}
-  </tr>`).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
+  $("tb").innerHTML=slice.map((r,i)=>{
+    const allowEdit=canEditRow(r);
+    const actBtns=allowEdit
+      ?`<div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button>${admin?`<button class="d" onclick="del('${r.id}')">Del</button>`:""}</div>`
+      :`<span style="color:var(--m);font-size:12px">-</span>`;
+    return `<tr>
+      <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
+      ${admin?`<td>${canonName(r.added_by)}</td>`:""}
+      <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
+      <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
+      <td>${actBtns}</td>
+    </tr>`;
+  }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
   $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (50 Per Page)`:"Showing 0 Records";
   $("pg-prev").disabled=page<=1;
