@@ -185,9 +185,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <script>
 const sb = supabase.createClient("https://fziiiorjyrekfvlwwntr.supabase.co","sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P");
-const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, DEF_CUR=1, HASSAN_CUR=2;
+const ADMIN="sami@zaviyanteam.com", OLD=2, MID=0.75, DEF_CUR=1, HASSAN_NEW_RATE=2;
 const CUT1=new Date("2026-12-05T02:31:00+05:00").getTime();
 const CUT2=new Date("2026-12-06T20:22:00+05:00").getTime();
+const HASSAN_NEW_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const TGT_START=new Date("2026-12-06T20:22:00+05:00");
 const SEC=30, DEF_TGT=20000, HASSAN_TGT=10000, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
@@ -211,12 +212,15 @@ const isHassan=()=>{
 };
 const canAutoFetch=()=>!isHassan();
 const tgtFor=n=>isHassanName(n)?HASSAN_TGT:DEF_TGT;
-const curRateFor=n=>isHassanName(n)?HASSAN_CUR:DEF_CUR;
+const curRateFor=(n,atMs=Date.now())=>{
+  if(isHassanName(n)&&atMs>=HASSAN_NEW_START)return HASSAN_NEW_RATE;
+  return DEF_CUR;
+};
 const rate=(dt,n="")=>{
   const t=new Date(dt).getTime();
   if(t<CUT1)return OLD;
   if(t<CUT2)return MID;
-  return curRateFor(n);
+  return curRateFor(n,t);
 };
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 
@@ -430,7 +434,7 @@ async function stats(showPop){
     $("k-s").innerText="";
     $("k-e").innerText="";
     const userTgt=tgtFor(curUser);
-    const userRate=curRateFor(curUser);
+    const activeRate=curRateFor(curUser,n.getTime());
     const ws=workStats(n,userTgt);
     const tgtRows=mine.filter(r=>new Date(r.created_at).getTime()>=TGT_START.getTime());
     const doneCnt=tgtRows.length;
@@ -439,14 +443,14 @@ async function stats(showPop){
     const rem=Math.max(0,userTgt-doneCnt);
     const pace=Math.ceil(rem/ws.daysLeft);
     $("t-zone").innerText=`Target Zone (${userTgt.toLocaleString()})`;
-    $("z-tt").innerText=`Target Zone: ${userTgt.toLocaleString()} Sites @ Rs. ${userRate}/Site (Sundays Off)`;
-    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} Sites (${pct.toFixed(1)}%) — Rate: Rs. ${userRate}/Site`;
+    $("z-tt").innerText=`Target Zone: ${userTgt.toLocaleString()} Sites @ Rs. ${activeRate}/Site (Sundays Off)`;
+    $("z-st").innerText=`${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} Sites (${pct.toFixed(1)}%) — Current Rate: Rs. ${activeRate}/Site`;
     $("z-b").style.width=Math.min(100,Math.max(doneCnt?2:0,pct))+"%";
     $("z-wd").innerText=`Working Days Left: ${ws.daysLeft} / ${ws.tot} (Sundays Off) | Expected By Today: ~${ws.exp.toLocaleString()}`;
     $("z-ad").innerText=`Remaining: ${rem.toLocaleString()} Sites | Required: ~${pace.toLocaleString()} Sites/Working Day (Rs. ${tgtEarn} Earned In Target).`;
     if(showPop){
-      $("m-tg-tt").innerText=`Target Zone (${userTgt.toLocaleString()} Sites = Rs. ${(userTgt*userRate).toLocaleString()})`;
-      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} (${pct.toFixed(1)}%)\nRate: Rs. ${userRate} Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
+      $("m-tg-tt").innerText=`Target Zone (${userTgt.toLocaleString()} Sites)`;
+      $("m-tg-txt").innerText=`Employee: ${disp()}\nCompleted: ${doneCnt.toLocaleString()} / ${userTgt.toLocaleString()} (${pct.toFixed(1)}%)\nCurrent Rate: Rs. ${activeRate} Per Site\nRemaining Days: ${ws.daysLeft} (Sundays Off)\nRequired Pace: ~${pace.toLocaleString()} Sites/Day`;
       $("m-tg").classList.remove("h");
     }
   }
