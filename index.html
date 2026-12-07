@@ -113,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-add" class="panel">
       <div class="row">
-        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
+        <div class="col"><label id="dom-lbl">Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
         <div class="col"><label>Emails (All Found Emails)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
@@ -204,6 +204,7 @@ const rate=dt=>{const t=new Date(dt).getTime();return t<CUT1?OLD:(t<CUT2?MID:CUR
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?imp.toLowerCase():u.email.split("@")[0].toLowerCase();
 const disp=()=>capWords(hnd());
+const canAutoFetch=()=>hnd()!=="hassan";
 
 function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
@@ -212,7 +213,13 @@ document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
-function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+function onDomKey(e){
+  if(e.key==="Tab"){
+    e.preventDefault();
+    if(canAutoFetch())fetchDom();
+    $("em").focus();
+  }
+}
 
 function openEdit(id){
   if(!admin)return;
@@ -345,6 +352,7 @@ async function init(usr,showPop){
   if(!imp&&realAdmin)imp=localStorage.getItem(`zu_i_${u.id}`)||"";
   admin=realAdmin&&!imp;
   $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
+  $("dom-lbl").innerText=canAutoFetch()?"Domain (Tab Auto-Fetch)":"Domain";
   $("b-sw").classList.toggle("h",!realAdmin);
   $("b-back").classList.toggle("h",!(realAdmin&&imp));
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
@@ -417,6 +425,7 @@ async function stats(showPop){
 }
 
 async function fetchDom(){
+  if(!canAutoFetch())return;
   cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
   lastDom=d;$("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
