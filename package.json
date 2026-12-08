@@ -1,0 +1,11 @@
+{
+  "name": "lead-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "imapflow": "^1.0.170",
+    "nodemailer": "^6.9.16"
+  }
+}
