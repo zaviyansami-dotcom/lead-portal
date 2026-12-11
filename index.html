@@ -340,23 +340,38 @@ function getRowEmails(row,onlyActive=true){
 }
 
 function getEmailMetrics(list){
-  let rawTotal=0;
   const uniqueSet=new Set();
   const activeSet=new Set();
+  const skippedSet=new Set();
+
   (list||[]).forEach(r=>{
     const parts=String(r?.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
-    rawTotal+=parts.length;
     parts.forEach(e=>{
       uniqueSet.add(e);
-      if(isActiveEmail(e))activeSet.add(e);
+      if(isActiveEmail(e)){
+        activeSet.add(e);
+      }else{
+        skippedSet.add(e);
+      }
     });
   });
+
   return{
-    rawTotal,
     uniqueCount:uniqueSet.size,
     activeCount:activeSet.size,
-    skippedCount:Math.max(0,uniqueSet.size-activeSet.size)
+    skippedCount:skippedSet.size,
+    uniqueList:[...uniqueSet],
+    activeList:[...activeSet],
+    skippedList:[...skippedSet]
   };
+}
+
+function updateMainEmailBoxes(allSiteRows){
+  const m=getEmailMetrics(allSiteRows);
+  $("k-uniq-q").innerText=m.uniqueCount.toLocaleString();
+  $("k-uniq-sub").innerText="Duplicates Removed";
+  $("k-act-q").innerText=m.activeCount.toLocaleString();
+  $("k-act-sub").innerText=`${m.skippedCount.toLocaleString()} Skipped (Invalid/Bounced)`;
 }
 
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
@@ -535,12 +550,8 @@ async function stats(){
 
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
-    const metrics=getEmailMetrics(a);
     $("k-s").innerText=a.length.toLocaleString();
-    $("k-uniq-q").innerText=metrics.uniqueCount.toLocaleString();
-    $("k-uniq-sub").innerText=`${metrics.rawTotal.toLocaleString()} Raw Total`;
-    $("k-act-q").innerText=metrics.activeCount.toLocaleString();
-    $("k-act-sub").innerText=`${metrics.skippedCount.toLocaleString()} Invalid/Bounced Skipped`;
+    updateMainEmailBoxes(a);
   }else{
     $("k-s").innerText="";$("k-uniq-q").innerText="0";$("k-uniq-sub").innerText="";$("k-act-q").innerText="0";$("k-act-sub").innerText="";
   }
@@ -693,7 +704,7 @@ async function initOutreach(){
     sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
     sb.from("outreach_templates").select("*").order("created_at",{ascending:false}),
     sb.from("outreach_blacklist").select("*"),
-    allRows(()=>sb.from("sites").select("domain,emails,created_at").order("created_at",{ascending:true})),
+    allRows(()=>sb.from("sites").select("domain,emails,created_at")),
     allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
   ]);
 
@@ -722,12 +733,12 @@ function updateOutreachStats(){
   oSites.forEach(r=>{
     const d=cDom(r.domain);if(d)uniqueDoms.add(d);
   });
-  const metrics=getEmailMetrics(oSites);
+  const m=getEmailMetrics(oSites);
 
-  $("o-uniq").innerText=metrics.uniqueCount.toLocaleString();
+  $("o-uniq").innerText=m.uniqueCount.toLocaleString();
   $("o-tot-dom").innerText=`${uniqueDoms.size.toLocaleString()} Total Domains`;
-  $("o-act").innerText=metrics.activeCount.toLocaleString();
-  $("o-skip-sub").innerText=`${metrics.skippedCount.toLocaleString()} Invalid/Bounced Skipped`;
+  $("o-act").innerText=m.activeCount.toLocaleString();
+  $("o-skip-sub").innerText=`${m.skippedCount.toLocaleString()} Skipped (Invalid/Bounced)`;
 
   const sent=oQueue.filter(r=>r.status==="sent").length;
   const pend=oQueue.filter(r=>r.status==="pending").length;
@@ -1050,3 +1061,4 @@ async function markManualReply(id,sender,domain){
 </script>
 </body>
 </html>
+```[cite: 1, 2, 3]
