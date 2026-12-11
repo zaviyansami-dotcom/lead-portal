@@ -35,6 +35,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 .grp-card{background:var(--card);border:1px solid var(--l);border-radius:11px;padding:12px;margin-top:10px}
 .badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
 .b-sent{background:#dcfce7;color:#166534}.b-pend{background:#e0e7ff;color:#3730a3}.b-rep{background:#fef3c7;color:#92400e}.b-bnc{background:#fee2e2;color:#991b1b}.b-lock{background:#f1f5f9;color:#475569}
+.chk-inline{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;margin:0}
+.chk-inline input{width:auto;margin:0}
 .h{display:none!important}
 </style>
 </head>
@@ -120,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <div class="kpi"><small id="l-td"></small><div id="k-td" style="font-weight:800"></div><small id="k-td-t"></small></div>
       <div class="kpi"><small id="l-mo"></small><div id="k-mo" style="font-weight:800"></div><small id="k-mo-t"></small></div>
       <div class="kpi h" id="k-as"><small>Total Agency Sites</small><div id="k-s" style="font-weight:800"></div></div>
-      <div class="kpi h" id="k-ae"><small>Total Emails</small><div id="k-e" style="font-weight:800"></div></div>
+      <div class="kpi h" id="k-ae"><small>Unique Active Emails</small><div id="k-e" style="font-weight:800"></div><small id="k-e-sub"></small></div>
     </div>
 
     <div class="nav">
@@ -135,7 +137,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div id="s-add" class="panel">
       <div class="row">
         <div class="col"><label id="dom-lbl">Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
-        <div class="col"><label>Emails (All Found Emails)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
+        <div class="col"><label>Emails (Only Valid / Active Kept)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
       <div class="act" style="margin-top:10px"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
@@ -166,7 +168,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
       <div class="row" style="margin-top:10px">
         <div class="col"><input id="qi" placeholder="Instant Filter Loaded Rows..." oninput="inst()"/></div>
-        <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0s</strong></div>
+        <div class="col act" style="justify-content:flex-end">
+          <label class="chk-inline">
+            <input type="checkbox" id="only-active-em" checked onchange="render()"/>
+            <span>Show Only Valid / Active Emails (Skip Others)</span>
+          </label>
+          <strong id="sum">0 Sites | 0 Unique Emails</strong>
+        </div>
       </div>
       <div class="tw">
         <table>
@@ -198,7 +206,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
 
       <div class="kpis">
-        <div class="kpi"><small>Total Collected Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
+        <div class="kpi"><small>Unique Active Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
         <div class="kpi"><small>Total Emails Sent</small><div id="o-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-pend">0 Scheduled</small></div>
         <div class="kpi"><small>Total Replies Received</small><div id="o-rep" style="font-weight:800;font-size:18px;color:var(--w)">0</div><small id="o-bnc">0 Bounced</small></div>
         <div class="kpi"><small>Active Gmail Limit Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Day 1</small></div>
@@ -275,7 +283,7 @@ const DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const SEC=30, STALE=120000, PER_PAGE=50;
 let u=null, realAdmin=false, isQamar=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 
-let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
+let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[], bouncedEmails=new Set();
 
 const $=id=>document.getElementById(id);
 const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
@@ -290,9 +298,49 @@ const canEditRow=r=>admin||sameMember(r?.added_by,hnd());
 const canAccessOutreach=()=>realAdmin||isQamar;
 const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
-const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
+
+const EMAIL_RE=/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const BAD_EXT_RE=/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf|zip|rar)$/i;
+const BAD_PREFIX_RE=/^(noreply|no-reply|donotreply|mailer-daemon|postmaster|abuse|privacy|gdpr|unsubscribe|example|test|sentry|wixpress)\b/i;
+
+function isValidEmailFormat(e){
+  const v=String(e||"").trim().toLowerCase();
+  if(!EMAIL_RE.test(v)||BAD_EXT_RE.test(v)||BAD_PREFIX_RE.test(v))return false;
+  const [local,domain]=v.split("@");
+  if(!local||!domain||local.length>64||domain.length>255)return false;
+  if(domain.startsWith("-")||domain.endsWith("-")||domain.includes(".."))return false;
+  return true;
+}
+
+function isActiveEmail(e){
+  const v=String(e||"").trim().toLowerCase();
+  if(!isValidEmailFormat(v))return false;
+  if(bouncedEmails.has(v))return false;
+  return true;
+}
+
+const cEm=(s,onlyActive=true)=>[...new Set((String(s||"")
+  .replace(/mailto:/gi," ")
+  .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@")
+  .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".")
+  .match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
   .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
-  .filter(e=>!/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf)$/i.test(e)))].join(", ");
+  .filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e)))].join(", ");
+
+function getRowEmails(row,onlyActive=true){
+  const rawList=String(row?.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+  const filtered=rawList.filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e));
+  return [...new Set(filtered)];
+}
+
+function countUniqueEmails(list,onlyActive=true){
+  const set=new Set();
+  (list||[]).forEach(r=>{
+    getRowEmails(r,onlyActive).forEach(e=>set.add(e));
+  });
+  return set.size;
+}
+
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
@@ -307,7 +355,7 @@ function theme(){const n=document.documentElement.dataset.theme==="dark"?"light"
 document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
 function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
-function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
+function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value,true);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
 
 function openEdit(id){
@@ -319,7 +367,7 @@ function openEdit(id){
   $("ed-mem-wrap").classList.toggle("h",!admin);
   $("ed-mem").value=admin?canonName(r.added_by||""):disp();
   $("ed-dom").value=cDom(r.domain||"");
-  $("ed-em").value=cEm(r.emails||"");
+  $("ed-em").value=cEm(r.emails||"",true);
   $("ed-ph").value=cPh(r.phones||"");
   $("m-ed").classList.remove("h");
 }
@@ -331,9 +379,9 @@ async function saveEdit(){
   if(!id||!orig||!canEditRow(orig))return msg("Not Authorized To Edit This Record.");
   const added_by=admin?canonName($("ed-mem").value||orig.added_by||""):disp();
   const domain=cDom($("ed-dom").value);
-  const emails=cEm($("ed-em").value);
+  const emails=cEm($("ed-em").value,true);
   const phones=cPh($("ed-ph").value);
-  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And At Least One Email Required.");
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And At Least One Active Email Required.");
   $("ed-sv").disabled=true;
   const payload={added_by,domain,emails,phones};
   const{data,error}=await sb.from("sites").update(payload).eq("id",id).select().single();
@@ -355,6 +403,15 @@ async function allRows(fn){
   let out=[],f=0;
   while(true){const{data,error}=await fn().range(f,f+999);if(error||!data?.length)break;out.push(...data);if(data.length<1000)break;f+=1000}
   return out;
+}
+
+async function refreshBouncedEmails(){
+  try{
+    const{data,error}=await sb.from("outreach_queue").select("recipient_email").eq("status","bounced");
+    if(!error&&Array.isArray(data)){
+      bouncedEmails=new Set(data.map(x=>String(x.recipient_email||"").trim().toLowerCase()).filter(Boolean));
+    }
+  }catch(_){}
 }
 
 async function lock(usr,isNew){
@@ -431,6 +488,7 @@ async function init(usr){
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
   applyAdminVis();
   $("bm").value=disp();
+  await refreshBouncedEmails();
   if(admin)await loadMems();
   tab(isQamar?"out":"add");
   await stats();load();
@@ -459,10 +517,13 @@ async function stats(){
 
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
+    const uniqueActiveCount=countUniqueEmails(a,true);
+    const uniqueAllValidCount=countUniqueEmails(a,false);
     $("k-s").innerText=a.length.toLocaleString();
-    $("k-e").innerText=a.reduce((s,r)=>s+String(r.emails||"").split(",").map(x=>x.trim()).filter(Boolean).length,0).toLocaleString();
+    $("k-e").innerText=uniqueActiveCount.toLocaleString();
+    $("k-e-sub").innerText=`${uniqueAllValidCount.toLocaleString()} Valid Total`;
   }else{
-    $("k-s").innerText="";$("k-e").innerText="";
+    $("k-s").innerText="";$("k-e").innerText="";$("k-e-sub").innerText="";
   }
 }
 
@@ -472,14 +533,14 @@ async function fetchDom(){
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
   if(r?.ok){
-    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
+    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "),true);
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
   }
 }
 
 async function saveSite(){
-  cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
-  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And At Least One Email Required.");
+  cleanAdd();const domain=$("dom").value,emails=cEm($("em").value,true),phones=$("ph").value;
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And At Least One Active Email Required.");
   const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
   if(ex)return msg("Domain Already Exists.");
   const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
@@ -498,7 +559,7 @@ async function bulk(){
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
   let ok=0;
   for(const r of raw){
-    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email),ph=cPh(r.phones||r.phone);
+    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email,true),ph=cPh(r.phones||r.phone);
     if(!dom||!em||seen.has(dom))continue;
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
     if(!alive)continue;
@@ -516,6 +577,7 @@ async function chkDom(){
 }
 
 async function load(){
+  await refreshBouncedEmails();
   const selMem=$("qm")?.value||"";
   const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
@@ -539,12 +601,20 @@ async function del(id){
 }
 
 function render(){
-  $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
+  const onlyActive=!!$("only-active-em")?.checked;
+  const uniqueShown=countUniqueEmails(vRows,onlyActive);
+  $("sum").innerText=`${vRows.length} Sites | ${uniqueShown.toLocaleString()} Unique ${onlyActive?"Active":"Valid"} Emails`;
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
   if(page>totalPages)page=totalPages;
   const start=(page-1)*PER_PAGE;
   const slice=vRows.slice(start,start+PER_PAGE);
-  const chips=(s,l)=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','${l}')">${x}</span>`).join("")||"-";
+
+  const emailChips=row=>{
+    const ems=getRowEmails(row,onlyActive);
+    return ems.length?ems.map(x=>`<span class="chip" onclick="cp('${x}','Email')">${x}</span>`).join(""):"-";
+  };
+  const phoneChips=s=>String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<span class="chip" onclick="cp('${x}','Phone')">${x}</span>`).join("")||"-";
+
   $("tb").innerHTML=slice.map((r,i)=>{
     const allowEdit=canEditRow(r);
     const actBtns=allowEdit
@@ -554,7 +624,7 @@ function render(){
       <td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>
       ${admin?`<td>${canonName(r.added_by)}</td>`:""}
       <td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td>
-      <td>${chips(r.emails,"Email")}</td><td>${chips(r.phones,"Phone")}</td>
+      <td>${emailChips(r)}</td><td>${phoneChips(r.phones)}</td>
       <td>${actBtns}</td>
     </tr>`;
   }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
@@ -566,7 +636,15 @@ function render(){
 
 function xl(){
   if(!admin||!vRows.length)return;
-  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:r.emails,Contacts:r.phones||""})));
+  const onlyActive=!!$("only-active-em")?.checked;
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({
+    "#":i+1,
+    Date:new Date(r.created_at).toLocaleString("en-GB"),
+    Member:canonName(r.added_by),
+    Domain:r.domain,
+    Emails:getRowEmails(r,onlyActive).join(", "),
+    Contacts:r.phones||""
+  })));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
@@ -605,6 +683,7 @@ async function initOutreach(){
   oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   oSites=sites;
   oQueue=qRows;
+  bouncedEmails=new Set(oQueue.filter(r=>r.status==="bounced").map(r=>String(r.recipient_email||"").trim().toLowerCase()).filter(Boolean));
 
   const prev=$("o-sender").value;
   $("o-sender").innerHTML=oSenders.length
@@ -624,7 +703,7 @@ function updateOutreachStats(){
   const uniqueEms=new Set();
   oSites.forEach(r=>{
     const d=cDom(r.domain);if(d)uniqueDoms.add(d);
-    String(r.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(e=>uniqueEms.add(e));
+    getRowEmails(r,true).forEach(e=>uniqueEms.add(e));
   });
 
   $("o-tot").innerText=uniqueEms.size.toLocaleString();
@@ -732,6 +811,7 @@ async function prepareOutreachGroups(){
       body:JSON.stringify({sender_email:sender})
     }).catch(()=>{});
     oQueue=await allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}));
+    bouncedEmails=new Set(oQueue.filter(r=>r.status==="bounced").map(r=>String(r.recipient_email||"").trim().toLowerCase()).filter(Boolean));
   }
 
   const w=getWarmupInfo(sObj.warmup_start);
@@ -745,19 +825,17 @@ async function prepareOutreachGroups(){
   for(const row of oSites){
     const dom=cDom(row.domain);
     if(!dom||oBlacklist.has(dom))continue;
-    const ems=String(row.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    const ems=getRowEmails(row,true);
     if(!ems.length)continue;
     if(!domainMap.has(dom))domainMap.set(dom,new Set());
     ems.forEach(e=>domainMap.get(dom).add(e));
   }
 
-  const bouncedSet=new Set(oQueue.filter(r=>r.status==="bounced").map(r=>r.recipient_email.toLowerCase()));
-
   const candidateDomains=[];
   let blockedByReplyCount=0;
 
   for(const [dom,emSet] of domainMap.entries()){
-    const validEmails=[...emSet].filter(e=>!bouncedSet.has(e));
+    const validEmails=[...emSet].filter(e=>isActiveEmail(e));
     if(!validEmails.length)continue;
 
     const historyForThisSender=oQueue.filter(r=>r.sender_email===sender&&r.domain===dom);
@@ -815,7 +893,7 @@ async function prepareOutreachGroups(){
   }
   if(curGroup.emails.length)oGroups.push(curGroup);
 
-  $("o-batch-info").innerText=`Selected: ${totalEmailsSelected} Emails (${chosenDomains.length} Complete Domains) in ${oGroups.length} Group(s) | ${skippedForNextDay} Domain(s) Skipped For Next Day`;
+  $("o-batch-info").innerText=`Selected: ${totalEmailsSelected} Unique Active Emails (${chosenDomains.length} Complete Domains) in ${oGroups.length} Group(s) | ${skippedForNextDay} Domain(s) Skipped For Next Day`;
   renderGroupsEditor();
 }
 
