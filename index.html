@@ -122,7 +122,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <div class="kpi"><small id="l-td"></small><div id="k-td" style="font-weight:800"></div><small id="k-td-t"></small></div>
       <div class="kpi"><small id="l-mo"></small><div id="k-mo" style="font-weight:800"></div><small id="k-mo-t"></small></div>
       <div class="kpi h" id="k-as"><small>Total Agency Sites</small><div id="k-s" style="font-weight:800"></div></div>
-      <div class="kpi h" id="k-ae"><small>Unique Active Emails</small><div id="k-e" style="font-weight:800"></div><small id="k-e-sub"></small></div>
+      <div class="kpi h" id="k-uniq-em"><small>Unique Emails (No Duplicates)</small><div id="k-uniq-q" style="font-weight:800;color:var(--p)">0</div><small id="k-uniq-sub"></small></div>
+      <div class="kpi h" id="k-act-em"><small>Active / Valid Emails</small><div id="k-act-q" style="font-weight:800;color:var(--ok)">0</div><small id="k-act-sub"></small></div>
     </div>
 
     <div class="nav">
@@ -171,9 +172,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
         <div class="col act" style="justify-content:flex-end">
           <label class="chk-inline">
             <input type="checkbox" id="only-active-em" checked onchange="render()"/>
-            <span>Show Only Valid / Active Emails (Skip Others)</span>
+            <span>Show Only Active / Valid Emails (Skip Others)</span>
           </label>
-          <strong id="sum">0 Sites | 0 Unique Emails</strong>
+          <strong id="sum">0 Sites | 0 Unique | 0 Active</strong>
         </div>
       </div>
       <div class="tw">
@@ -206,7 +207,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
 
       <div class="kpis">
-        <div class="kpi"><small>Unique Active Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
+        <div class="kpi"><small>Unique Emails (No Duplicates)</small><div id="o-uniq" style="font-weight:800;font-size:18px;color:var(--p)">0</div><small id="o-tot-dom">0 Domains</small></div>
+        <div class="kpi"><small>Active / Valid Emails</small><div id="o-act" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-skip-sub">0 Skipped</small></div>
         <div class="kpi"><small>Total Emails Sent</small><div id="o-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-pend">0 Scheduled</small></div>
         <div class="kpi"><small>Total Replies Received</small><div id="o-rep" style="font-weight:800;font-size:18px;color:var(--w)">0</div><small id="o-bnc">0 Bounced</small></div>
         <div class="kpi"><small>Active Gmail Limit Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Day 1</small></div>
@@ -303,6 +305,16 @@ const EMAIL_RE=/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const BAD_EXT_RE=/\.(png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|css|js|mp4|pdf|zip|rar)$/i;
 const BAD_PREFIX_RE=/^(noreply|no-reply|donotreply|mailer-daemon|postmaster|abuse|privacy|gdpr|unsubscribe|example|test|sentry|wixpress)\b/i;
 
+function extractRawEmails(s){
+  return (String(s||"")
+    .replace(/mailto:/gi," ")
+    .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@")
+    .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".")
+    .match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
+    .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
+    .filter(Boolean);
+}
+
 function isValidEmailFormat(e){
   const v=String(e||"").trim().toLowerCase();
   if(!EMAIL_RE.test(v)||BAD_EXT_RE.test(v)||BAD_PREFIX_RE.test(v))return false;
@@ -319,26 +331,32 @@ function isActiveEmail(e){
   return true;
 }
 
-const cEm=(s,onlyActive=true)=>[...new Set((String(s||"")
-  .replace(/mailto:/gi," ")
-  .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@")
-  .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".")
-  .match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
-  .map(e=>e.trim().toLowerCase().replace(/\.+$/,""))
-  .filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e)))].join(", ");
+const cEm=(s,onlyActive=true)=>[...new Set(extractRawEmails(s).filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e)))].join(", ");
 
 function getRowEmails(row,onlyActive=true){
   const rawList=String(row?.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
-  const filtered=rawList.filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e));
-  return [...new Set(filtered)];
+  const uniqueList=[...new Set(rawList)];
+  return uniqueList.filter(e=>onlyActive?isActiveEmail(e):isValidEmailFormat(e));
 }
 
-function countUniqueEmails(list,onlyActive=true){
-  const set=new Set();
+function getEmailMetrics(list){
+  let rawTotal=0;
+  const uniqueSet=new Set();
+  const activeSet=new Set();
   (list||[]).forEach(r=>{
-    getRowEmails(r,onlyActive).forEach(e=>set.add(e));
+    const parts=String(r?.emails||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    rawTotal+=parts.length;
+    parts.forEach(e=>{
+      uniqueSet.add(e);
+      if(isActiveEmail(e))activeSet.add(e);
+    });
   });
-  return set.size;
+  return{
+    rawTotal,
+    uniqueCount:uniqueSet.size,
+    activeCount:activeSet.size,
+    skippedCount:Math.max(0,uniqueSet.size-activeSet.size)
+  };
 }
 
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
@@ -471,7 +489,7 @@ function tab(t){
 }
 
 function applyAdminVis(){
-  ["t-bulk","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
+  ["t-bulk","a-flt","k-as","k-uniq-em","k-act-em","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
   $("t-out").classList.toggle("h",!canAccessOutreach());
 }
 
@@ -517,13 +535,14 @@ async function stats(){
 
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("added_by,emails,created_at"));
-    const uniqueActiveCount=countUniqueEmails(a,true);
-    const uniqueAllValidCount=countUniqueEmails(a,false);
+    const metrics=getEmailMetrics(a);
     $("k-s").innerText=a.length.toLocaleString();
-    $("k-e").innerText=uniqueActiveCount.toLocaleString();
-    $("k-e-sub").innerText=`${uniqueAllValidCount.toLocaleString()} Valid Total`;
+    $("k-uniq-q").innerText=metrics.uniqueCount.toLocaleString();
+    $("k-uniq-sub").innerText=`${metrics.rawTotal.toLocaleString()} Raw Total`;
+    $("k-act-q").innerText=metrics.activeCount.toLocaleString();
+    $("k-act-sub").innerText=`${metrics.skippedCount.toLocaleString()} Invalid/Bounced Skipped`;
   }else{
-    $("k-s").innerText="";$("k-e").innerText="";$("k-e-sub").innerText="";
+    $("k-s").innerText="";$("k-uniq-q").innerText="0";$("k-uniq-sub").innerText="";$("k-act-q").innerText="0";$("k-act-sub").innerText="";
   }
 }
 
@@ -602,8 +621,8 @@ async function del(id){
 
 function render(){
   const onlyActive=!!$("only-active-em")?.checked;
-  const uniqueShown=countUniqueEmails(vRows,onlyActive);
-  $("sum").innerText=`${vRows.length} Sites | ${uniqueShown.toLocaleString()} Unique ${onlyActive?"Active":"Valid"} Emails`;
+  const metrics=getEmailMetrics(vRows);
+  $("sum").innerText=`${vRows.length} Sites | ${metrics.uniqueCount.toLocaleString()} Unique | ${metrics.activeCount.toLocaleString()} Active`;
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
   if(page>totalPages)page=totalPages;
   const start=(page-1)*PER_PAGE;
@@ -700,14 +719,15 @@ async function initOutreach(){
 
 function updateOutreachStats(){
   const uniqueDoms=new Set();
-  const uniqueEms=new Set();
   oSites.forEach(r=>{
     const d=cDom(r.domain);if(d)uniqueDoms.add(d);
-    getRowEmails(r,true).forEach(e=>uniqueEms.add(e));
   });
+  const metrics=getEmailMetrics(oSites);
 
-  $("o-tot").innerText=uniqueEms.size.toLocaleString();
+  $("o-uniq").innerText=metrics.uniqueCount.toLocaleString();
   $("o-tot-dom").innerText=`${uniqueDoms.size.toLocaleString()} Total Domains`;
+  $("o-act").innerText=metrics.activeCount.toLocaleString();
+  $("o-skip-sub").innerText=`${metrics.skippedCount.toLocaleString()} Invalid/Bounced Skipped`;
 
   const sent=oQueue.filter(r=>r.status==="sent").length;
   const pend=oQueue.filter(r=>r.status==="pending").length;
@@ -893,7 +913,7 @@ async function prepareOutreachGroups(){
   }
   if(curGroup.emails.length)oGroups.push(curGroup);
 
-  $("o-batch-info").innerText=`Selected: ${totalEmailsSelected} Unique Active Emails (${chosenDomains.length} Complete Domains) in ${oGroups.length} Group(s) | ${skippedForNextDay} Domain(s) Skipped For Next Day`;
+  $("o-batch-info").innerText=`Selected: ${totalEmailsSelected} Active Emails (${chosenDomains.length} Complete Domains) in ${oGroups.length} Group(s) | ${skippedForNextDay} Domain(s) Skipped For Next Day`;
   renderGroupsEditor();
 }
 
