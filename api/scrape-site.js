@@ -71,6 +71,42 @@ export default async function handler(req, res) {
       if (u.hostname.replace(/^www\./i, '').toLowerCase() === domain && subUrls.size < 25) subUrls.add(`${u.origin}${u.pathname}`);
     } catch {}
   }
+function isJunkSystemEmail(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return true;
+
+  const blockedDomains = [
+    'sentry-next.wixpress.com',
+    'sentry.wixpress.com',
+    'wixpress.com',
+    'sentry.io',
+    'example.com',
+    'example.org',
+    'example.net',
+    'domain.com',
+    'yourdomain.com',
+    'email.com'
+  ];
+
+  const [localPart = '', domainPart = ''] = e.split('@');
+
+  // Block exact or subdomain matches of sentry/wixpress/example
+  if (blockedDomains.some((d) => domainPart === d || domainPart.endsWith('.' + d))) {
+    return true;
+  }
+
+  // Block 24-to-64 character hex hashes (like 605a7baede844d278b89dc95ae0a9123@...)
+  if (/^[0-9a-f]{24,64}$/i.test(localPart)) {
+    return true;
+  }
+
+  // Block image/file extensions mistakenly matched as emails
+  if (/\.(png|jpe?g|gif|svg|webp|ico|css|js)$/i.test(e)) {
+    return true;
+  }
+
+  return false;
+}
 
   (await Promise.all([...subUrls].map(getHtml))).forEach(parseHtml);
   return res.status(200).json({ ok: true, alive: true, emails: [...emails], phones: [...phones] });
