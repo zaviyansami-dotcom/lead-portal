@@ -735,7 +735,6 @@
                 <button type="button" class="preset-btn" onclick="applyDatePreset('all')">All Dates</button>
               </div>
 
-              <!-- Active Email Verification Filter Controls -->
               <div class="preset-group">
                 <button type="button" id="verify-active-emails-btn" class="action-btn btn-active-filter" onclick="filterOnlyActiveEmails()">
                   Show Only Active Emails (Skip Dead)
@@ -747,7 +746,6 @@
             </div>
           </div>
 
-          <!-- Team Pulse Strip (With Unique Emails Counter!) -->
           <div class="pulse-grid" id="admin-pulse-grid">
             <div class="pulse-box">
               <span class="pulse-k">Active Members In View</span>
@@ -830,7 +828,6 @@
     let currentPage = 1;
     let heartbeatTimer = null;
 
-    // Active Email Verification State
     let onlyActiveEmailsMode = false;
     let verifiedActiveEmailsSet = new Set();
 
@@ -898,7 +895,6 @@
       return String(str || '').trim().replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
     }
 
-    // Junk System Email Guard (Sentry / Wixpress / 32-char Hex Hashes)
     function isJunkSystemEmail(email) {
       const e = String(email || '').trim().toLowerCase();
       if (!e || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) return true;
@@ -1231,10 +1227,11 @@
         if (typeof allCnt === 'number') {
           document.getElementById('calc-agency-total').innerText = `${allCnt.toLocaleString('en-US')} Verified Sites`;
         }
-        // Fetch Global Unique Email Count from Supabase RPC
         const { data: uniqueEmailCnt, error: uErr } = await sb.rpc('get_unique_email_count');
         if (!uErr && uniqueEmailCnt !== null && uniqueEmailCnt !== undefined) {
           document.getElementById('calc-unique-emails-total').innerText = `${Number(uniqueEmailCnt).toLocaleString('en-US')} Unique Emails`;
+        } else {
+          document.getElementById('calc-unique-emails-total').innerText = `See In View`;
         }
       }
 
@@ -1308,7 +1305,46 @@
       loadSites();
     }
 
-    // Active Email Verification & Skip Dead Filter
+    async function resolveDomainActiveViaGoogleDns(domain, cacheMap) {
+      if (cacheMap.has(domain)) return cacheMap.get(domain);
+
+      const blockedDomains = new Set([
+        'example.com', 'example.org', 'example.net',
+        'mailinator.com', 'tempmail.com', '10minutemail.com',
+        'guerrillamail.com', 'trashmail.com', 'yopmail.com',
+        'sentry.io', 'wixpress.com', 'sentry.wixpress.com', 'sentry-next.wixpress.com'
+      ]);
+      if (!domain || blockedDomains.has(domain)) {
+        cacheMap.set(domain, false);
+        return false;
+      }
+
+      try {
+        const mxRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`);
+        if (mxRes.ok) {
+          const mxJson = await mxRes.json();
+          if (Array.isArray(mxJson.Answer) && mxJson.Answer.length > 0) {
+            cacheMap.set(domain, true);
+            return true;
+          }
+        }
+      } catch {}
+
+      try {
+        const aRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`);
+        if (aRes.ok) {
+          const aJson = await aRes.json();
+          if (Array.isArray(aJson.Answer) && aJson.Answer.length > 0) {
+            cacheMap.set(domain, true);
+            return true;
+          }
+        }
+      } catch {}
+
+      cacheMap.set(domain, false);
+      return false;
+    }
+
     async function filterOnlyActiveEmails() {
       if (filteredData.length === 0) return showToast("No Rows Loaded To Verify.");
       const btn = document.getElementById('verify-active-emails-btn');
@@ -1322,31 +1358,33 @@
       const uniqueEmailsList = [...allEmailsSet];
       if (uniqueEmailsList.length === 0) return showToast("No Valid Emails Found In Current View.");
 
+      const uniqueDomains = [...new Set(uniqueEmailsList.map(e => e.split('@')[1]).filter(Boolean))];
+
       btn.disabled = true;
-      btn.innerText = `Checking ${uniqueEmailsList.length} Unique Emails...`;
-      hintEl.innerText = `Verifying Active Mail Servers (MX/DNS) For ${uniqueEmailsList.length} Unique Emails...`;
+      btn.innerText = `Verifying ${uniqueDomains.length} Domains...`;
+      hintEl.innerText = `Checking Active Mail Servers For ${uniqueEmailsList.length} Unique Emails...`;
 
       try {
+        const domainCache = new Map();
+        const batchSize = 40;
+
+        for (let i = 0; i < uniqueDomains.length; i += batchSize) {
+          const chunk = uniqueDomains.slice(i, i + batchSize);
+          hintEl.innerText = `Verifying Domains: ${Math.min(i + chunk.length, uniqueDomains.length)} / ${uniqueDomains.length}...`;
+          await Promise.all(chunk.map(dom => resolveDomainActiveViaGoogleDns(dom, domainCache)));
+        }
+
         const verifiedSet = new Set();
-        const batchSize = 150;
-        for (let i = 0; i < uniqueEmailsList.length; i += batchSize) {
-          const chunk = uniqueEmailsList.slice(i, i + batchSize);
-          hintEl.innerText = `Verifying Active Emails: ${Math.min(i + chunk.length, uniqueEmailsList.length)} / ${uniqueEmailsList.length}...`;
-          const res = await fetch('/api/verify-emails', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ emails: chunk })
-          });
-          const json = await res.json();
-          if (json && json.ok && Array.isArray(json.activeEmails)) {
-            json.activeEmails.forEach(e => verifiedSet.add(e.toLowerCase()));
+        for (const email of uniqueEmailsList) {
+          const dom = email.split('@')[1];
+          if (domainCache.get(dom) === true) {
+            verifiedSet.add(email);
           }
         }
 
         verifiedActiveEmailsSet = verifiedSet;
         onlyActiveEmailsMode = true;
 
-        // Filter rows so only sites with at least 1 active email remain
         filteredData = currentData.filter(r => {
           const validInRow = extractAllEmailsFromText(r.emails).filter(e => verifiedActiveEmailsSet.has(e));
           return validInRow.length > 0;
