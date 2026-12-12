@@ -680,7 +680,7 @@
       <div id="section-history" class="panel hidden">
         <div class="panel-header">
           <h2 class="panel-title" id="section-title">Today's Entries</h2>
-          <span class="smart-pill">Click Any Chip To Copy • Unique &amp; Active Email Filter</span>
+          <span class="smart-pill">Click Any Chip To Copy • Fast Cached Active Filter</span>
         </div>
 
         <div id="admin-controls" class="hidden">
@@ -817,6 +817,7 @@
     const RATE_PER_SITE = 2;
     const HASSAN_TARGET = 10000;
     const SESSION_STALE_MS = 12 * 60 * 60 * 1000;
+    const DNS_CACHE_STORAGE_KEY = "zu_dns_active_cache_v1";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
@@ -830,6 +831,30 @@
 
     let onlyActiveEmailsMode = false;
     let verifiedActiveEmailsSet = new Set();
+
+    function loadPersistedDnsCache() {
+      const map = new Map();
+      try {
+        const raw = localStorage.getItem(DNS_CACHE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const [k, v] of Object.entries(parsed)) {
+              map.set(k, Boolean(v));
+            }
+          }
+        }
+      } catch {}
+      return map;
+    }
+
+    function savePersistedDnsCache(map) {
+      try {
+        const obj = {};
+        for (const [k, v] of map.entries()) obj[k] = Boolean(v);
+        localStorage.setItem(DNS_CACHE_STORAGE_KEY, JSON.stringify(obj));
+      } catch {}
+    }
 
     function getActiveIdentityName() {
       if (isAdmin && impersonatedMember) return impersonatedMember.trim();
@@ -1305,6 +1330,12 @@
       loadSites();
     }
 
+    function fetchWithTimeout(url, timeoutMs = 1500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
     async function resolveDomainActiveViaGoogleDns(domain, cacheMap) {
       if (cacheMap.has(domain)) return cacheMap.get(domain);
 
@@ -1320,7 +1351,7 @@
       }
 
       try {
-        const mxRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`);
+        const mxRes = await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, 1500);
         if (mxRes.ok) {
           const mxJson = await mxRes.json();
           if (Array.isArray(mxJson.Answer) && mxJson.Answer.length > 0) {
@@ -1331,7 +1362,7 @@
       } catch {}
 
       try {
-        const aRes = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`);
+        const aRes = await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`, 1500);
         if (aRes.ok) {
           const aJson = await aRes.json();
           if (Array.isArray(aJson.Answer) && aJson.Answer.length > 0) {
@@ -1358,20 +1389,26 @@
       const uniqueEmailsList = [...allEmailsSet];
       if (uniqueEmailsList.length === 0) return showToast("No Valid Emails Found In Current View.");
 
+      const domainCache = loadPersistedDnsCache();
       const uniqueDomains = [...new Set(uniqueEmailsList.map(e => e.split('@')[1]).filter(Boolean))];
+      const uncachedDomains = uniqueDomains.filter(d => !domainCache.has(d));
 
       btn.disabled = true;
-      btn.innerText = `Verifying ${uniqueDomains.length} Domains...`;
-      hintEl.innerText = `Checking Active Mail Servers For ${uniqueEmailsList.length} Unique Emails...`;
+      btn.innerText = uncachedDomains.length > 0 ? `Checking ${uncachedDomains.length} New Domains...` : `Applying Cached Active Filter...`;
+      hintEl.innerText = `${uniqueDomains.length - uncachedDomains.length} Cached • ${uncachedDomains.length} To Check`;
 
       try {
-        const domainCache = new Map();
-        const batchSize = 40;
-
-        for (let i = 0; i < uniqueDomains.length; i += batchSize) {
-          const chunk = uniqueDomains.slice(i, i + batchSize);
-          hintEl.innerText = `Verifying Domains: ${Math.min(i + chunk.length, uniqueDomains.length)} / ${uniqueDomains.length}...`;
+        const batchSize = 150;
+        for (let i = 0; i < uncachedDomains.length; i += batchSize) {
+          const chunk = uncachedDomains.slice(i, i + batchSize);
+          const doneNow = Math.min(i + chunk.length, uncachedDomains.length);
+          btn.innerText = `Checking ${doneNow} / ${uncachedDomains.length}...`;
+          hintEl.innerText = `Fast DNS Check: ${doneNow} / ${uncachedDomains.length} New Domains`;
           await Promise.all(chunk.map(dom => resolveDomainActiveViaGoogleDns(dom, domainCache)));
+        }
+
+        if (uncachedDomains.length > 0) {
+          savePersistedDnsCache(domainCache);
         }
 
         const verifiedSet = new Set();
@@ -1396,8 +1433,8 @@
         resetBtn.classList.remove('hidden');
 
         const skippedCount = uniqueEmailsList.length - verifiedActiveEmailsSet.size;
-        hintEl.innerText = `Showing Only Active Emails (${verifiedActiveEmailsSet.size} Active Verified, ${skippedCount} Dead/Inactive Skipped)`;
-        showToast(`Verified: ${verifiedActiveEmailsSet.size} Active Emails | ${skippedCount} Dead Skipped`);
+        hintEl.innerText = `Active: ${verifiedActiveEmailsSet.size} | Skipped: ${skippedCount} (Cached For Instant Re-Use)`;
+        showToast(`Active: ${verifiedActiveEmailsSet.size} | Skipped: ${skippedCount}`);
         renderCurrentPage();
       } catch (err) {
         btn.disabled = false;
