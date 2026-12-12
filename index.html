@@ -1,1945 +1,698 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Z&amp;U Link Building Agency</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    :root {
-      --bg: #eef2ff;
-      --bg-accent: radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.13), transparent 42%),
-                   radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.11), transparent 40%),
-                   radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.10), transparent 45%);
-      --card: rgba(255, 255, 255, 0.97);
-      --surface: #f8fafc;
-      --surface-2: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #4f46e5;
-      --primary-2: #2563eb;
-      --primary-hover: #4338ca;
-      --emerald: #059669;
-      --emerald-bg: #ecfdf5;
-      --emerald-line: #a7f3d0;
-      --blue-bg: #eff6ff;
-      --blue-line: #bfdbfe;
-      --violet: #7c3aed;
-      --violet-bg: #f5f3ff;
-      --violet-line: #ddd6fe;
-      --amber: #d97706;
-      --amber-bg: #fffbeb;
-      --amber-line: #fde68a;
-      --teal: #0d9488;
-      --danger: #dc2626;
-      --shadow-lg: 0 22px 48px -15px rgba(15, 23, 42, 0.13);
-      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-accent: radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 45%),
-                   radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12), transparent 40%);
-      --card: rgba(15, 23, 42, 0.95);
-      --surface: #1e293b;
-      --surface-2: #0f172a;
-      --ink: #f1f5f9;
-      --muted: #94a3b8;
-      --line: #334155;
-      --primary: #6366f1;
-      --primary-2: #3b82f6;
-      --primary-hover: #4f46e5;
-      --emerald: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.14);
-      --emerald-line: rgba(52, 211, 153, 0.3);
-      --blue-bg: rgba(59, 130, 246, 0.14);
-      --blue-line: rgba(96, 165, 250, 0.3);
-      --violet: #a78bfa;
-      --violet-bg: rgba(139, 92, 246, 0.14);
-      --violet-line: rgba(167, 139, 250, 0.3);
-      --amber: #fbbf24;
-      --amber-bg: rgba(245, 158, 11, 0.14);
-      --amber-line: rgba(251, 191, 36, 0.3);
-      --teal: #14b8a6;
-      --danger: #ef4444;
-      --shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image: var(--bg-accent);
-      background-attachment: fixed;
-      color: var(--ink);
-      margin: 0;
-      padding: 24px 16px 52px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .shell {
-      max-width: 1180px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 28px;
-      box-shadow: var(--shadow-lg);
-      backdrop-filter: blur(12px);
-    }
-
-    .impersonate-banner {
-      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
-      color: #ffffff;
-      padding: 11px 18px;
-      border-radius: 13px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.28);
-    }
-    .impersonate-banner button {
-      background: #ffffff;
-      color: #4f46e5;
-      border: none;
-      padding: 6px 13px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .brand-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 15px;
-      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #10b981 100%);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.03em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.34);
-      flex-shrink: 0;
-    }
-    .brand-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
-    .brand-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill-user {
-      background: var(--blue-bg);
-      color: var(--primary);
-      border: 1px solid var(--blue-line);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      text-transform: capitalize;
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-    }
-    .pill-admin {
-      background: linear-gradient(135deg, #0f172a, #334155);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 13px;
-      border-radius: 999px;
-      letter-spacing: 0.03em;
-      text-transform: capitalize;
-    }
-    .admin-switch-select {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--violet-line);
-      background: var(--violet-bg);
-      color: var(--violet);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .theme-btn {
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .theme-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
-
-    .earnings-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin: 22px 0;
-    }
-    .stat-tile {
-      border-radius: 16px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-tile:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.14); }
-    .stat-tile.emerald-card { background: linear-gradient(135deg, var(--emerald-bg) 0%, var(--surface-2) 100%); border-color: var(--emerald-line); }
-    .stat-tile.blue-card { background: linear-gradient(135deg, var(--blue-bg) 0%, var(--surface-2) 100%); border-color: var(--blue-line); }
-    .stat-tile.violet-card { background: linear-gradient(135deg, var(--violet-bg) 0%, var(--surface-2) 100%); border-color: var(--violet-line); }
-    .stat-tile.amber-card { background: linear-gradient(135deg, var(--amber-bg) 0%, var(--surface-2) 100%); border-color: var(--amber-line); }
-    .stat-label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; text-transform: capitalize; }
-    .stat-value { font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 6px; letter-spacing: -0.02em; }
-    .stat-badge {
-      background: #10b981;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 7px 12px;
-      border-radius: 11px;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
-    }
-    .stat-badge.blue { background: linear-gradient(135deg, #4f46e5, #2563eb); box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28); }
-    .stat-badge.violet { background: linear-gradient(135deg, #7c3aed, #9333ea); box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28); }
-    .stat-badge.amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 6px 14px rgba(217, 119, 6, 0.28); }
-
-    .option-nav {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 8px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      margin-bottom: 22px;
-    }
-    .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-transform: capitalize;
-    }
-    .nav-btn:hover { color: var(--ink); background: var(--surface-2); }
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
-    }
-
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
-    .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .panel-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; text-transform: capitalize; }
-    .smart-pill {
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-line);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      text-transform: capitalize;
-    }
-    .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-    .col { flex: 1; min-width: 210px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: capitalize; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="file"] {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: var(--surface-2);
-      color: var(--ink);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16); }
-    .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-right: 72px; }
-    .toggle-pass {
-      position: absolute;
-      right: 8px;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      text-transform: capitalize;
-    }
-
-    button.action-btn {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-      color: #ffffff;
-      border: none;
-      padding: 10px 17px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      text-transform: capitalize;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-    }
-    button.action-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3); }
-    button.action-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-secondary { background: #64748b !important; box-shadow: none !important; }
-    .btn-secondary:hover:not(:disabled) { background: #475569 !important; }
-    .btn-success { background: linear-gradient(135deg, #059669, #10b981) !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important; }
-    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444) !important; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22) !important; }
-    .btn-fetch { background: linear-gradient(135deg, #0d9488, #06b6d4) !important; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25) !important; }
-    .btn-merge { background: linear-gradient(135deg, #7c3aed, #9333ea) !important; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important; }
-    .btn-active-filter { background: linear-gradient(135deg, #d97706, #ea580c) !important; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25) !important; }
-    .preset-btn {
-      background: var(--surface-2);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--blue-bg); }
-    .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-    .msg { padding: 13px 16px; border-radius: 12px; margin-bottom: 16px; display: none; font-size: 13px; font-weight: 700; white-space: pre-line; }
-    .error { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .success { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-transform: capitalize; }
-
-    .domain-lookup-card, .filter-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .domain-check-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.55; text-transform: capitalize; }
-    .domain-check-result.found { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
-    .domain-check-result.not-found { background: #fefce8; color: #854d0e; border: 1px solid #fde047; }
-
-    .preset-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
-    .preset-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .pulse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
-    .pulse-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; display: flex; flex-direction: column; gap: 3px; }
-    .pulse-k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: capitalize; }
-    .pulse-v { font-size: 15px; font-weight: 800; color: var(--ink); }
-
-    .zone-box { border-radius: 14px; padding: 20px; border: 2px solid #f97316; background: #fff7ed; }
-    .zone-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .zone-heading { font-size: 16px; font-weight: 800; text-transform: capitalize; }
-    .zone-chip { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: capitalize; }
-    .zone-metrics { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 700; margin-bottom: 10px; text-transform: capitalize; }
-    .zone-subgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
-    .zone-mini { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.1); border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #0f172a; text-transform: capitalize; }
-    .track { width: 100%; height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.35s ease; }
-    .zone-desc { font-size: 13px; font-weight: 600; margin-top: 12px; line-height: 1.55; text-transform: capitalize; }
-
-    .summary-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--blue-bg);
-      border: 1px solid var(--blue-line);
-      color: var(--primary);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      margin-top: 12px;
-      text-transform: capitalize;
-    }
-    .quick-search-wrap { margin-top: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-    .quick-search-wrap input { max-width: 380px; padding: 9px 13px; font-size: 13px; }
-
-    .table-wrap { overflow-x: auto; margin-top: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 11px 12px; text-align: left; vertical-align: middle; }
-    th { background: var(--surface); font-weight: 800; color: var(--muted); font-size: 12px; letter-spacing: 0.02em; text-transform: capitalize; }
-    tbody tr:hover { background: rgba(79, 70, 229, 0.04); }
-    tbody tr:last-child td { border-bottom: none; }
-
-    .member-badge-wrap { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; text-transform: capitalize; }
-    .avatar-dot { width: 26px; height: 26px; border-radius: 8px; color: #ffffff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .copy-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      margin: 2px 4px 2px 0;
-      transition: all 0.15s ease;
-    }
-    .copy-chip:hover { border-color: var(--primary); background: var(--blue-bg); color: var(--primary); }
-    .copy-chip.email-chip { background: var(--blue-bg); border-color: var(--blue-line); color: var(--primary); }
-    .copy-chip.email-chip.active-verified { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald); }
-    .copy-chip.phone-chip { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald); }
-    .copy-icon { font-size: 11px; opacity: 0.75; }
-
-    .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; text-transform: capitalize; }
-    .page-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .page-btns button { border: none; padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; text-transform: capitalize; }
-    .member-box { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; max-height: 118px; overflow-y: auto; background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
-    .member-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin: 0; cursor: pointer; text-transform: capitalize; }
-    .member-item input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-    .member-actions { display: flex; justify-content: space-between; font-size: 12px; margin-top: 5px; text-transform: capitalize; }
-    .member-actions a { color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 700; }
-
-    .toast-container { position: fixed; bottom: 22px; right: 22px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-    .toast-item { background: #0f172a; color: #ffffff; padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); border-left: 4px solid #10b981; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; backdrop-filter: blur(4px); }
-    .modal-card { background: var(--surface-2); color: var(--ink); max-width: 450px; width: 100%; border-radius: 18px; padding: 24px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3); border-top: 5px solid #ea580c; }
-    .modal-card h3 { margin: 0 0 10px 0; font-size: 17px; color: #ea580c; text-transform: capitalize; }
-    .modal-card p { margin: 0 0 16px 0; font-size: 14px; line-height: 1.5; text-transform: capitalize; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Z&amp;U Link Building Agency</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eef2ff;--card:#fff;--s:#f8fafc;--ink:#0f172a;--m:#64748b;--l:#e2e8f0;--p:#4f46e5;--ok:#059669;--w:#d97706;--d:#dc2626}
+[data-theme="dark"]{--bg:#0b1120;--card:#0f172a;--s:#1e293b;--ink:#f1f5f9;--m:#94a3b8;--l:#334155;--p:#6366f1;--ok:#34d399;--w:#fbbf24;--d:#ef4444}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
+.box{max-width:1200px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px}
+.top,.row,.act,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--l)}
+.col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:var(--s);color:var(--ink);font-family:inherit;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
+.pill{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s);color:var(--p);border:1px solid var(--l)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.kpi,.panel{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:14px}
+.nav{background:var(--s);padding:6px;border-radius:11px;border:1px solid var(--l);margin-bottom:14px}
+.nav button{background:none;color:var(--m)}.nav button.on{background:var(--p);color:#fff}
+.msg{padding:10px 12px;border-radius:9px;margin-bottom:12px;display:none;font-size:13px;font-weight:700;white-space:pre-line}
+.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.okm{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.wrn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
+.chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
+.chip.act-ok{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;font-weight:700}
+.pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
+.mbox{background:var(--card);max-width:460px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
+.toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
+.grp-card{background:var(--card);border:1px solid var(--l);border-radius:11px;padding:12px;margin-top:10px}
+.badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.b-sent{background:#dcfce7;color:#166534}.b-pend{background:#e0e7ff;color:#3730a3}.b-rep{background:#fef3c7;color:#92400e}.b-bnc{background:#fee2e2;color:#991b1b}.b-lock{background:#f1f5f9;color:#475569}
+.track{width:100%;height:14px;background:var(--l);border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;transition:width .3s}
+.h{display:none!important}
+</style>
 </head>
 <body>
+<div id="m-sw" class="mod h"><div class="mbox">
+  <h3 style="margin:0 0 10px">Admin: Login As Any Member</h3>
+  <label>Select Member</label><select id="sw-sel" onchange="$('sw-in').value=this.value"></select>
+  <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="E.g. Hassan"/>
+  <div class="act" style="margin-top:12px"><button onclick="switchMember()">Switch Now</button><button class="w" onclick="switchMember('')">Back To Admin</button><button class="sec" onclick="$('m-sw').classList.add('h')">Close</button></div>
+</div></div>
 
-  <div id="toast-container" class="toast-container"></div>
+<div id="m-ed" class="mod h"><div class="mbox">
+  <h3 id="ed-title" style="margin:0 0 10px">Edit Site Record</h3>
+  <input type="hidden" id="ed-id"/>
+  <div id="ed-mem-wrap"><label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/></div>
+  <label style="margin-top:8px">Domain</label><input id="ed-dom" onblur="this.value=cDom(this.value)"/>
+  <label style="margin-top:8px">Emails (Junk &amp; Bogas Auto-Cleaned)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
+  <label style="margin-top:8px">Contacts</label><input id="ed-ph" onblur="this.value=cPh(this.value)"/>
+  <div class="act" style="margin-top:12px"><button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button><button class="sec" onclick="closeEdit()">Cancel</button></div>
+</div></div>
 
-  <div id="device-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Active Session Detected</h3>
-      <p id="device-modal-text">This Account Is Already Logged In On Another System. Only Admin Can Override This Lock.</p>
-      <button type="button" class="action-btn" onclick="closeDeviceModal()">OK</button>
+<div id="m-gm" class="mod h"><div class="mbox">
+  <h3 style="margin:0 0 10px">Manage Gmail Outreach Accounts</h3>
+  <label>Gmail Address</label><input id="gm-em" placeholder="samikamal28071991@gmail.com"/>
+  <label style="margin-top:8px">16-Digit Google App Password</label><input id="gm-pw" placeholder="xxxx xxxx xxxx xxxx"/>
+  <label style="margin-top:8px">Sender Display Name (Optional)</label><input id="gm-nm" placeholder="Sami Kamal"/>
+  <label style="margin-top:8px">Warm-Up Start Date (Day 1 = 50/day)</label><input type="date" id="gm-dt"/>
+  <div class="act" style="margin-top:12px"><button class="ok" onclick="saveGmailSender()">Save Gmail Account</button><button class="sec" onclick="$('m-gm').classList.add('h')">Close</button></div>
+  <div id="gm-list" style="margin-top:14px;max-height:180px;overflow:auto"></div>
+</div></div>
+
+<div id="m-bl" class="mod h"><div class="mbox">
+  <h3 style="margin:0 0 10px">Global Domain Blacklist (Unsubscribed)</h3>
+  <div class="row"><div class="col"><input id="bl-dom" placeholder="example.com"/></div><button class="d" onclick="addBlacklist()">Block Domain</button></div>
+  <div id="bl-list" style="margin-top:12px;max-height:220px;overflow:auto"></div>
+  <div class="act" style="margin-top:12px"><button class="sec" onclick="$('m-bl').classList.add('h')">Close</button></div>
+</div></div>
+
+<div class="box">
+  <div id="auth">
+    <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
+    <div id="a-msg" class="msg err" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:12px">
+      <div class="col"><label>Email</label><input type="email" id="l-em"/></div>
+      <div class="col"><label>Password</label><input type="password" id="l-pw" onkeydown="if(event.key==='Enter')login()"/></div>
+      <div class="col"><label>Admin Master Key (Bypass Lock)</label><input type="password" id="l-adm" placeholder="Optional" onkeydown="if(event.key==='Enter')login()"/></div>
     </div>
+    <button onclick="login()" style="margin-top:10px">Sign In</button>
   </div>
 
-  <div id="hassan-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3>Monthly Working Target Update (10,000 Sites — Sundays Off)</h3>
-      <p style="font-weight: 700;">
-        Monthly Target Is 10,000 Sites Across Working Days (Sundays Excluded). Progress Percentage Is Calculated Against Expected Working Days Completed So Far.
-      </p>
-      <p id="hassan-modal-status" style="background: #fff7ed; padding: 10px 12px; border-radius: 10px; font-weight: 700; color: #7c2d12;">
-        Loading Working-Day Progress...
-      </p>
-      <button type="button" class="action-btn" style="width: 100%;" onclick="closeHassanModal()">Acknowledge &amp; Continue</button>
-    </div>
-  </div>
-
-  <div class="shell">
-    <!-- Auth Box -->
-    <div id="auth-box">
-      <div class="topbar">
-        <div class="brand-left">
-          <div class="brand-logo">Z&amp;U</div>
-          <div>
-            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <span class="pill-user"><span class="live-dot"></span> Portal Sign In</span>
-          <button type="button" class="theme-btn" id="theme-toggle-auth" onclick="toggleTheme()">Dark Mode</button>
-        </div>
+  <div id="app" class="h">
+    <div class="top">
+      <div><strong>Z&amp;U Link Building Agency</strong> <span class="pill" id="u-pill"></span> <span class="pill h" id="v-pill"></span></div>
+      <div class="act">
+        <button class="w h" id="b-sw" onclick="openSw()">Login As Member</button>
+        <button class="sec h" id="b-back" onclick="switchMember('')">Back To Admin</button>
+        <button class="sec" onclick="theme()">Theme</button>
+        <button class="d" onclick="logout()">Logout</button>
       </div>
-
-      <div id="auth-msg" class="msg error" style="margin-top: 18px;"></div>
-      <div class="row" style="margin-top: 20px;">
-        <div class="col">
-          <label>Email Address</label>
-          <input type="email" id="login-email" placeholder="name@zaviyanteam.com" />
-        </div>
-        <div class="col">
-          <label>Password</label>
-          <div class="pass-wrap">
-            <input type="password" id="login-pass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') login();" />
-            <button type="button" class="toggle-pass" onclick="var i=document.getElementById('login-pass'); var show=i.type==='password'; i.type=show?'text':'password'; this.textContent=show?'Hide':'Show';">Show</button>
-          </div>
-        </div>
-        <div class="col">
-          <label>Admin Master Key (Only For Admin Bypass)</label>
-          <div class="pass-wrap">
-            <input type="password" id="admin-override-pass" placeholder="Optional: Admin Password To Bypass Lock" onkeydown="if(event.key==='Enter') login();" />
-            <button type="button" class="toggle-pass" onclick="var i=document.getElementById('admin-override-pass'); var show=i.type==='password'; i.type=show?'text':'password'; this.textContent=show?'Hide':'Show';">Show</button>
-          </div>
-        </div>
-      </div>
-      <button type="button" id="login-btn" class="action-btn" onclick="login()">Sign In To Portal</button>
-      <div class="hint">Regular Team Members Are Strictly Locked To One Device. Only Admin Can Access Any ID Anytime.</div>
     </div>
 
-    <!-- Main App Box -->
-    <div id="app-box" class="hidden">
-      <div id="impersonate-banner" class="impersonate-banner hidden">
-        <span id="impersonate-banner-text">Admin Mode: Viewing &amp; Acting As Member</span>
-        <button type="button" onclick="switchImpersonatedMember('')">Return To Admin (Sami)</button>
+    <div class="kpis" id="main-kpis">
+      <div class="kpi"><small id="l-td"></small><div id="k-td" style="font-weight:800"></div><small id="k-td-t"></small></div>
+      <div class="kpi"><small id="l-mo"></small><div id="k-mo" style="font-weight:800"></div><small id="k-mo-t"></small></div>
+      <div class="kpi h" id="k-as"><small>Total Agency Sites</small><div id="k-s" style="font-weight:800"></div></div>
+      <div class="kpi h" id="k-ae"><small>Total Valid Emails</small><div id="k-e" style="font-weight:800"></div></div>
+    </div>
+
+    <div class="nav">
+      <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
+      <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">10k Target &amp; Zone</button>
+      <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
+      <button class="h" id="t-out" onclick="tab('out')">Qamar Outreach</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div id="s-add" class="panel">
+      <div class="row">
+        <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
+        <div class="col"><label>Emails (Junk / Bogas Auto-Removed)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
+        <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
+      <div class="act" style="margin-top:10px"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
+    </div>
 
-      <div class="topbar">
-        <div class="brand-left">
-          <div class="brand-logo">Z&amp;U</div>
-          <div>
-            <h1 class="brand-title">Z&amp;U Link Building Agency</h1>
-            <div class="brand-sub">Outreach &amp; Lead Intelligence Portal</div>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <span class="pill-user"><span class="live-dot"></span> <span id="user-display"></span></span>
-          <span id="admin-badge" class="pill-admin hidden">Admin</span>
-
-          <select
-            id="admin-member-switcher"
-            class="admin-switch-select hidden"
-            title="Admin Only: Open Any Member's ID Without Password Or Device Lock"
-            onchange="switchImpersonatedMember(this.value)"
-          >
-            <option value="">Admin: Open Member ID...</option>
-          </select>
-
-          <button type="button" class="theme-btn" id="theme-toggle-app" onclick="toggleTheme()">Dark Mode</button>
-          <button type="button" class="action-btn btn-danger" onclick="logout()">Logout</button>
-        </div>
+    <div id="s-bulk" class="panel h">
+      <div class="row">
+        <div class="col"><label>File (.Csv/.Xlsx)</label><input type="file" id="bf" accept=".csv,.xlsx,.xls"/></div>
+        <div class="col"><label>Default Member</label><input id="bm"/></div>
+        <div class="col"><label>Date</label><input type="date" id="bd"/></div>
       </div>
+      <div class="act" style="margin-top:10px"><button class="ok" id="bk-btn" onclick="bulk()">Verify &amp; Bulk Save</button><small id="bp"></small></div>
+    </div>
 
-      <!-- KPI Strip -->
-      <div class="earnings-strip">
-        <div class="stat-tile emerald-card">
-          <div>
-            <div class="stat-label">Today's Earnings (<span id="calc-date-label"></span>)</div>
-            <div class="stat-value" id="calc-today-formula">0 Sites × Rs. 2 = Rs. 0</div>
-          </div>
-          <div class="stat-badge" id="calc-today-count">0</div>
-        </div>
+    <div id="s-zone" class="panel h">
+      <div class="top" style="border:0;padding:0"><strong id="z-title">Monthly Target: 10,000 Sites (Sundays Off)</strong><span class="pill" id="z-badge">-</span></div>
+      <div class="row" style="margin-top:8px"><div class="col"><strong id="z-done">0 / 10,000</strong></div><div class="col" style="text-align:right"><strong id="z-rem">10,000 Left</strong></div></div>
+      <div class="track"><div class="fill" id="z-bar"></div></div>
+      <div class="row"><div class="col" id="z-exp"></div><div class="col" id="z-days"></div><div class="col" id="z-pace"></div></div>
+      <div id="z-adv" style="margin-top:8px;font-size:13px;font-weight:600"></div>
+    </div>
 
-        <div class="stat-tile blue-card">
-          <div>
-            <div class="stat-label">Monthly Earnings (<span id="calc-month-label"></span>)</div>
-            <div class="stat-value" id="calc-month-formula">0 Sites × Rs. 2 = Rs. 0</div>
-          </div>
-          <div class="stat-badge blue" id="calc-month-count">0</div>
-        </div>
-
-        <div class="stat-tile violet-card hidden" id="admin-total-tile">
-          <div>
-            <div class="stat-label">Total Agency Database</div>
-            <div class="stat-value" id="calc-agency-total">0 Verified Sites</div>
-          </div>
-          <div class="stat-badge violet" id="calc-agency-badge">Live</div>
-        </div>
-
-        <div class="stat-tile amber-card hidden" id="admin-unique-emails-tile">
-          <div>
-            <div class="stat-label">Unique Emails (Agency Total)</div>
-            <div class="stat-value" id="calc-unique-emails-total">Loading...</div>
-          </div>
-          <div class="stat-badge amber">Unique</div>
-        </div>
-      </div>
-
-      <!-- Navigation Tabs -->
-      <div class="option-nav">
-        <button type="button" class="nav-btn active" id="tab-btn-add" onclick="switchOptionTab('add')">Add Site</button>
-        <button type="button" class="nav-btn hidden" id="tab-btn-bulk" onclick="switchOptionTab('bulk')">Bulk Upload</button>
-        <button type="button" class="nav-btn hidden" id="tab-btn-zone" onclick="switchOptionTab('zone')">10,000 Target &amp; Zone</button>
-        <button type="button" class="nav-btn" id="tab-btn-history" onclick="switchOptionTab('history')">Search &amp; History</button>
-      </div>
-
-      <div id="status-msg" class="msg"></div>
-
-      <!-- Add New Site Panel -->
-      <div id="section-add" class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Add New Site</h2>
-          <span class="smart-pill">3-Way Smart Email Merger &amp; Junk Shield</span>
-        </div>
+    <div id="s-hist" class="panel h">
+      <div id="a-flt" class="h">
         <div class="row">
-          <div class="col">
-            <label>Domain (Auto-Cleans URLs)</label>
-            <input type="text" id="site-domain" placeholder="Paste URL or domain (e.g. https://www.example.com/contact)" onblur="smartCleanAddInputs()" />
-          </div>
-          <div class="col">
-            <label>Emails (Auto-Merges &amp; Skips Duplicates/Junk)</label>
-            <input type="text" id="site-emails" placeholder="info@site.com, contact@site.com" onblur="smartCleanAddInputs()" onpaste="setTimeout(smartCleanAddInputs, 20)" />
-          </div>
-          <div class="col">
-            <label>Contact Numbers (Optional)</label>
-            <input type="text" id="site-phones" placeholder="Optional" onblur="smartCleanAddInputs()" />
-          </div>
+          <div class="col"><label>Check Domain(S)</label><input id="qd" placeholder="A.Com, B.Com" onkeydown="if(event.key==='Enter')chkDom()"/></div>
+          <div class="col act" style="align-items:flex-end"><button onclick="chkDom()">Check</button><button class="sec" onclick="load()">Reset</button></div>
         </div>
-        <div class="action-row">
-          <button type="button" id="save-btn" class="action-btn" onclick="saveSite()">Verify &amp; Save Site</button>
-          <button type="button" id="auto-fetch-btn" class="action-btn btn-fetch hidden" onclick="autoFetchDomainContacts()">Auto-Fetch Details</button>
-          <button type="button" class="action-btn btn-merge" onclick="mergeClipboardEmails()">Merge Extension / Clipboard</button>
-          <button type="button" class="action-btn btn-secondary" onclick="clearForm()">Clear</button>
-          <span id="fetch-status-hint" class="hint hidden" style="margin: 0;"></span>
-        </div>
-      </div>
-
-      <!-- Bulk Upload Panel -->
-      <div id="section-bulk" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title">Bulk Upload (CSV / Excel — Admin Only)</h2>
-          <span class="smart-pill">Auto-Clean &amp; Duplicate Shield</span>
-        </div>
+        <div id="d-res" class="msg"></div>
         <div class="row">
-          <div class="col">
-            <label>Upload File (.csv, .xlsx, .xls)</label>
-            <input type="file" id="bulk-file" accept=".csv,.xlsx,.xls" />
-          </div>
-          <div class="col">
-            <label>Default Member Name</label>
-            <input type="text" id="bulk-member" placeholder="e.g. Hassan" />
-          </div>
-          <div class="col">
-            <label>Entry Date</label>
-            <input type="date" id="bulk-date" value="2026-12-12" />
-          </div>
-        </div>
-        <div class="action-row">
-          <button type="button" id="bulk-btn" class="action-btn btn-success" onclick="bulkUploadSites()">Verify Active &amp; Bulk Save</button>
-          <span id="bulk-progress" class="hint" style="margin: 0;"></span>
+          <div class="col"><label>Member</label><select id="qm"><option value="">All Members</option></select></div>
+          <div class="col"><label>From</label><input type="date" id="qf"/></div>
+          <div class="col"><label>To</label><input type="date" id="qt"/></div>
+          <div class="col act" style="align-items:flex-end"><button onclick="load()">Filter</button><button class="ok" onclick="xl()">Export</button></div>
         </div>
       </div>
-
-      <!-- Hassan Zone Panel -->
-      <div id="section-zone" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title">Monthly Target &amp; Zone Status (Sundays Excluded)</h2>
+      <div class="row" style="margin-top:10px">
+        <div class="col"><input id="qi" placeholder="Instant Filter Loaded Rows..." oninput="inst()"/></div>
+        <div class="act">
+          <button class="w" id="b-act" onclick="filterActiveEmails()">Active Emails Only</button>
+          <button class="sec h" id="b-act-rst" onclick="resetActiveFilter()">Show All</button>
         </div>
-        <div id="hassan-tracker-box" class="zone-box">
-          <div class="zone-top">
-            <div class="zone-heading" id="hassan-tracker-title">Monthly Target: 10,000 Sites</div>
-            <span class="zone-chip" id="hassan-zone-badge">Checking</span>
-          </div>
-          <div class="zone-metrics">
-            <span id="hassan-progress-numbers">Completed: 0 / 10,000 Sites</span>
-            <span id="hassan-remaining-text">Remaining: 10,000 Sites</span>
-          </div>
-          <div class="track"><div class="fill" id="hassan-progress-bar"></div></div>
-          <div class="zone-subgrid">
-            <div class="zone-mini" id="hassan-expected-to-date">Expected By Today: 0 Sites</div>
-            <div class="zone-mini" id="hassan-working-days-info">Working Days Passed: 0 / 0</div>
-            <div class="zone-mini" id="hassan-daily-pace-info">Required Pace: 0 Sites / Working Day</div>
-          </div>
-          <div class="zone-desc" id="hassan-zone-advice"></div>
-        </div>
+        <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0s</strong></div>
       </div>
-
-      <!-- History & Search Panel -->
-      <div id="section-history" class="panel hidden">
-        <div class="panel-header">
-          <h2 class="panel-title" id="section-title">Today's Entries</h2>
-          <span class="smart-pill">Click Any Chip To Copy • Fast Cached Active Filter</span>
-        </div>
-
-        <div id="admin-controls" class="hidden">
-          <div class="domain-lookup-card">
-            <div class="row" style="margin-bottom: 0; align-items: flex-end;">
-              <div class="col" style="min-width: 260px;">
-                <label>Check Single Or Multiple Domains In Software</label>
-                <input type="text" id="admin-domain-search" placeholder="Enter domain or paste multiple (e.g. site1.com, site2.com)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchDomainAdmin(); }" />
-              </div>
-              <div class="action-row">
-                <button type="button" id="domain-search-btn" class="action-btn" onclick="searchDomainAdmin()">Check Site</button>
-                <button type="button" class="action-btn btn-secondary" onclick="clearDomainSearchAdmin()">Reset Search</button>
-              </div>
-            </div>
-            <div id="domain-check-result" class="domain-check-result hidden"></div>
-          </div>
-
-          <div class="filter-card">
-            <div class="row" style="margin-bottom: 0; align-items: flex-start;">
-              <div class="col" style="min-width: 220px;">
-                <label>Members (Select One Or More)</label>
-                <div id="member-checklist" class="member-box"></div>
-                <div class="member-actions">
-                  <span id="selected-members-label" class="hint" style="margin: 0;">All Members</span>
-                  <a onclick="clearSelectedMembers()">Clear Selection</a>
-                </div>
-              </div>
-              <div class="col">
-                <label>From Date</label>
-                <input type="date" id="from-date" />
-              </div>
-              <div class="col">
-                <label>To Date</label>
-                <input type="date" id="to-date" />
-              </div>
-              <div class="col" style="display: flex; flex-direction: column; gap: 8px; min-width: 220px;">
-                <label>Actions</label>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                  <button type="button" id="filter-btn" class="action-btn" onclick="loadSites()">Filter History</button>
-                  <button type="button" class="action-btn btn-secondary" onclick="filterMyTodayAdmin()">My Today</button>
-                </div>
-                <button type="button" class="action-btn btn-success" style="width: 100%;" onclick="exportExcel()">Export Excel (.xlsx)</button>
-              </div>
-            </div>
-
-            <div class="preset-bar">
-              <div class="preset-group">
-                <span class="hint" style="margin: 0; font-weight: 700;">Quick Ranges:</span>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('today')">Today</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('7days')">Last 7 Days</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('month')">This Month</button>
-                <button type="button" class="preset-btn" onclick="applyDatePreset('all')">All Dates</button>
-              </div>
-
-              <div class="preset-group">
-                <button type="button" id="verify-active-emails-btn" class="action-btn btn-active-filter" onclick="filterOnlyActiveEmails()">
-                  Show Only Active Emails (Skip Dead)
-                </button>
-                <button type="button" id="reset-active-filter-btn" class="action-btn btn-secondary hidden" onclick="resetActiveEmailFilter()">
-                  Show All Emails
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="pulse-grid" id="admin-pulse-grid">
-            <div class="pulse-box">
-              <span class="pulse-k">Active Members In View</span>
-              <span class="pulse-v" id="pulse-members-count">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Total Emails In View</span>
-              <span class="pulse-v" id="pulse-emails-count">0</span>
-            </div>
-            <div class="pulse-box" style="border-color: var(--emerald-line); background: var(--emerald-bg);">
-              <span class="pulse-k" style="color: var(--emerald);">Unique Emails In View</span>
-              <span class="pulse-v" id="pulse-unique-emails-count" style="color: var(--emerald);">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Extracted Contacts In View</span>
-              <span class="pulse-v" id="pulse-phones-count">0</span>
-            </div>
-            <div class="pulse-box">
-              <span class="pulse-k">Est. Value (@ Rs. 2)</span>
-              <span class="pulse-v" id="pulse-value-rs">Rs. 0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="summary-bar">
-          <span id="total-search-summary">Total Searched Sites: 0 | Unique Emails: 0</span>
-          <span id="page-indicator">Page 1 Of 1 (250 Per Page)</span>
-        </div>
-
-        <div class="quick-search-wrap">
-          <input type="text" id="instant-table-filter" placeholder="Instant Filter Loaded Rows (Domain, Email, Phone, Or Member)..." oninput="applyInstantFilter()" />
-          <span id="history-hint" class="hint" style="margin: 0;"></span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 65px;">S.No</th>
-                <th>Date &amp; Time</th>
-                <th id="member-col-head">Member</th>
-                <th>Domain (Click To Copy)</th>
-                <th>Emails (Click To Copy)</th>
-                <th>Contacts (Click To Copy)</th>
-              </tr>
-            </thead>
-            <tbody id="sites-table"></tbody>
-          </table>
-        </div>
-
-        <div id="pagination-bar" class="pagination-bar hidden">
-          <span id="pagination-range-text" style="font-size: 13px; font-weight: 700;">Showing 1 – 250</span>
-          <div class="page-btns">
-            <button type="button" class="btn-secondary" id="prev-page-btn" onclick="changePage(-1)">Previous</button>
-            <span id="page-numbers-wrap" style="display: flex; gap: 5px; flex-wrap: wrap;"></span>
-            <button type="button" class="btn-secondary" id="next-page-btn" onclick="changePage(1)">Next</button>
-          </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th id="hm">Member</th><th>Domain</th><th>Emails</th><th>Contacts</th><th id="ha">Action</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <div class="pg">
+        <small id="pg-info" style="font-weight:700;color:var(--m)"></small>
+        <div class="act">
+          <button type="button" class="sec" id="pg-prev" onclick="goPage(page-1)">Prev</button>
+          <span class="pill" id="pg-num">Page 1 / 1</span>
+          <button type="button" class="sec" id="pg-next" onclick="goPage(page+1)">Next</button>
         </div>
       </div>
     </div>
+
+    <div id="s-out" class="panel h">
+      <div class="top" style="margin-bottom:12px">
+        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">21-Day Warm-Up (50 → 100 → 200 → 400) | Complete Domain Rule | 60–90s Gap</div></div>
+        <div class="act"><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>Total Valid Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
+        <div class="kpi"><small>Total Emails Sent</small><div id="o-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-pend">0 Scheduled</small></div>
+        <div class="kpi"><small>Total Replies Received</small><div id="o-rep" style="font-weight:800;font-size:18px;color:var(--w)">0</div><small id="o-bnc">0 Bounced</small></div>
+        <div class="kpi"><small>Active Gmail Limit Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Day 1</small></div>
+      </div>
+      <div id="o-alert" class="msg"></div>
+      <div class="grp-card">
+        <div class="row">
+          <div class="col"><label>Send From Gmail</label><select id="o-sender" onchange="onSenderChange()"></select></div>
+          <div class="col"><label>Campaign Type</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="new">New Outreach</option><option value="reminder">Send Reminder</option></select></div>
+          <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
+          <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
+        </div>
+        <div class="act" style="margin-top:10px"><button onclick="prepareOutreachGroups()">Load Next Eligible Batch</button><small id="o-batch-info" style="font-weight:700;color:var(--m)"></small></div>
+      </div>
+      <div id="o-groups-wrap" style="margin-top:12px"></div>
+      <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
+        <button class="ok" id="o-go-btn" onclick="scheduleAllGroups()">Schedule &amp; Start Cloud Campaign (60–90s Gap)</button>
+      </div>
+      <div class="grp-card" style="margin-top:16px">
+        <div class="row">
+          <div class="col"><strong>Outreach Logs &amp; Replies</strong></div>
+          <div class="col"><input id="o-q" placeholder="Filter by domain, email, or status..." oninput="renderOutreachLogs()"/></div>
+          <div class="col" style="max-width:180px"><select id="o-st-flt" onchange="renderOutreachLogs()"><option value="">All Statuses</option><option value="sent">Sent</option><option value="pending">Scheduled</option><option value="replied">Replied</option><option value="bounced">Bounced</option><option value="locked">Locked</option></select></div>
+        </div>
+        <div class="tw"><table><thead><tr><th>Sender</th><th>Domain</th><th>Recipient</th><th>Batch</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody id="o-tb"></tbody></table></div>
+      </div>
+    </div>
   </div>
-
-  <script>
-    const SUPABASE_URL = "https://fziiiorjyrekfvlwwntr.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P";
-    const ADMIN_EMAIL = "sami@zaviyanteam.com";
-    const HASSAN_EMAIL = "hassan@zaviyanteam.com";
-    const PAGE_SIZE_UI = 250;
-    const RATE_PER_SITE = 2;
-    const HASSAN_TARGET = 10000;
-    const SESSION_STALE_MS = 12 * 60 * 60 * 1000;
-    const DNS_CACHE_STORAGE_KEY = "zu_dns_active_cache_v1";
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let currentUser = null;
-    let isAdmin = false;
-    let isHassanUser = false;
-    let impersonatedMember = "";
-    let currentData = [];
-    let filteredData = [];
-    let currentPage = 1;
-    let heartbeatTimer = null;
-
-    let onlyActiveEmailsMode = false;
-    let verifiedActiveEmailsSet = new Set();
-
-    function loadPersistedDnsCache() {
-      const map = new Map();
-      try {
-        const raw = localStorage.getItem(DNS_CACHE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            for (const [k, v] of Object.entries(parsed)) {
-              map.set(k, Boolean(v));
-            }
-          }
-        }
-      } catch {}
-      return map;
-    }
-
-    function savePersistedDnsCache(map) {
-      try {
-        const obj = {};
-        for (const [k, v] of map.entries()) obj[k] = Boolean(v);
-        localStorage.setItem(DNS_CACHE_STORAGE_KEY, JSON.stringify(obj));
-      } catch {}
-    }
-
-    function getActiveIdentityName() {
-      if (isAdmin && impersonatedMember) return impersonatedMember.trim();
-      return currentUser ? currentUser.email.split('@')[0] : '';
-    }
-
-    function applySavedTheme() {
-      const saved = localStorage.getItem('zu_theme') || 'light';
-      document.documentElement.setAttribute('data-theme', saved);
-      const label = saved === 'dark' ? 'Light Mode' : 'Dark Mode';
-      const b1 = document.getElementById('theme-toggle-auth');
-      const b2 = document.getElementById('theme-toggle-app');
-      if (b1) b1.innerText = label;
-      if (b2) b2.innerText = label;
-    }
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      localStorage.setItem('zu_theme', current === 'dark' ? 'light' : 'dark');
-      applySavedTheme();
-    }
-    applySavedTheme();
-
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const el = document.createElement('div');
-      el.className = 'toast-item';
-      el.innerText = message;
-      container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2500);
-    }
-
-    function copyValue(text, label = 'Value') {
-      const clean = String(text || '').trim();
-      if (!clean || clean === '-') return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(clean).then(() => showToast(`Copied ${label}: ${clean}`)).catch(() => fallbackCopy(clean, label));
-      } else {
-        fallbackCopy(clean, label);
-      }
-    }
-    function fallbackCopy(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast(`Copied ${label}: ${text}`);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-    function getAvatarColor(name) {
-      const palette = ['#4f46e5', '#059669', '#0284c7', '#7c3aed', '#db2777', '#d97706', '#0d9488'];
-      const s = String(name || 'U').toLowerCase();
-      let hash = 0;
-      for (let i = 0; i < s.length; i++) hash = s.charCodeAt(i) + ((hash << 5) - hash);
-      return palette[Math.abs(hash) % palette.length];
-    }
-    function toTitleCase(str) {
-      return String(str || '').trim().replace(/\b([a-zA-Z])/g, (m) => m.toUpperCase());
-    }
-
-    function isJunkSystemEmail(email) {
-      const e = String(email || '').trim().toLowerCase();
-      if (!e || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) return true;
-      const [localPart = '', domainPart = ''] = e.split('@');
-      const blockedDomains = ['sentry-next.wixpress.com', 'sentry.wixpress.com', 'wixpress.com', 'sentry.io', 'example.com', 'example.org', 'example.net', 'domain.com', 'yourdomain.com'];
-      if (blockedDomains.some((d) => domainPart === d || domainPart.endsWith('.' + d))) return true;
-      if (/^[0-9a-f]{24,64}$/i.test(localPart)) return true;
-      if (/\.(png|jpe?g|gif|svg|webp|ico|css|js)$/i.test(e)) return true;
-      return false;
-    }
-
-    function smartCleanDomain(raw) {
-      let d = String(raw || '').trim().toLowerCase();
-      d = d.replace(/^mailto:/i, '').replace(/^(https?:\/\/)+/i, '').replace(/^www\./i, '');
-      d = d.split(/[\/?#\s]/)[0].replace(/\.+$/, '');
-      return d.trim();
-    }
-
-    function extractAllEmailsFromText(raw) {
-      const normalized = String(raw || '')
-        .replace(/mailto:/gi, ' ')
-        .replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi, '@')
-        .replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi, '.');
-      const matches = normalized.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-      return [...new Set(matches.map(e => e.trim().toLowerCase().replace(/\.+$/, '')).filter(e => !isJunkSystemEmail(e)))];
-    }
-
-    function smartCleanEmails(raw) {
-      return extractAllEmailsFromText(raw).join(', ');
-    }
-
-    function mergeUniqueEmails(...sources) {
-      const combined = new Set();
-      for (const src of sources) {
-        if (Array.isArray(src)) src.forEach(item => extractAllEmailsFromText(item).forEach(e => combined.add(e)));
-        else if (src) extractAllEmailsFromText(src).forEach(e => combined.add(e));
-      }
-      return [...combined];
-    }
-
-    function smartCleanPhones(raw) {
-      const parts = String(raw || '').split(/[,;\n]+/).map(p => p.trim().replace(/^tel:/i, '').replace(/\s+/g, '')).filter(Boolean);
-      return [...new Set(parts)].join(', ');
-    }
-
-    function smartCleanAddInputs() {
-      const dEl = document.getElementById('site-domain');
-      const eEl = document.getElementById('site-emails');
-      const pEl = document.getElementById('site-phones');
-      if (dEl && dEl.value.trim()) dEl.value = smartCleanDomain(dEl.value);
-      if (eEl && eEl.value.trim()) eEl.value = smartCleanEmails(eEl.value);
-      if (pEl && pEl.value.trim()) pEl.value = smartCleanPhones(pEl.value);
-    }
-
-    async function mergeClipboardEmails() {
-      const emailsInput = document.getElementById('site-emails');
-      try {
-        if (!navigator.clipboard || !navigator.clipboard.readText) return showMsg("Clipboard Access Not Supported.");
-        const clipText = await navigator.clipboard.readText();
-        const incoming = extractAllEmailsFromText(clipText);
-        if (incoming.length === 0) return showMsg("No Valid Public Email Found In Clipboard.");
-        const beforeList = extractAllEmailsFromText(emailsInput.value);
-        const mergedList = mergeUniqueEmails(beforeList, incoming);
-        const newlyAddedCount = mergedList.length - beforeList.length;
-        const skippedCount = incoming.length - newlyAddedCount;
-        emailsInput.value = mergedList.join(', ');
-        showToast(`Merged: +${newlyAddedCount} New, ${skippedCount} Duplicate(s) Skipped`);
-      } catch {
-        showMsg("Browser Blocked Clipboard Read. Paste Directly Into Emails Box.");
-      }
-    }
-
-    function switchOptionTab(tabName) {
-      if (tabName === 'bulk' && !isAdmin) tabName = 'add';
-      if (tabName === 'zone' && !isHassanUser) tabName = 'add';
-      const panels = { add: document.getElementById('section-add'), bulk: document.getElementById('section-bulk'), zone: document.getElementById('section-zone'), history: document.getElementById('section-history') };
-      const buttons = { add: document.getElementById('tab-btn-add'), bulk: document.getElementById('tab-btn-bulk'), zone: document.getElementById('tab-btn-zone'), history: document.getElementById('tab-btn-history') };
-      Object.keys(panels).forEach((key) => {
-        if (!panels[key] || !buttons[key]) return;
-        const active = key === tabName;
-        panels[key].classList.toggle('hidden', !active);
-        buttons[key].classList.toggle('active', active);
-      });
-    }
-
-    function checkIsHassan(user) {
-      if (isAdmin && impersonatedMember) return impersonatedMember.trim().toLowerCase() === 'hassan';
-      if (!user || !user.email) return false;
-      const emailLower = user.email.trim().toLowerCase();
-      return emailLower === HASSAN_EMAIL || emailLower.split('@')[0] === 'hassan';
-    }
-
-    function showDeviceModal(msg) {
-      if (msg) document.getElementById('device-modal-text').innerText = toTitleCase(msg);
-      document.getElementById('device-modal').classList.remove('hidden');
-    }
-    function closeDeviceModal() { document.getElementById('device-modal').classList.add('hidden'); }
-    function showHassanModal(summaryText) {
-      const statusEl = document.getElementById('hassan-modal-status');
-      if (statusEl) statusEl.innerText = toTitleCase(summaryText);
-      document.getElementById('hassan-modal').classList.remove('hidden');
-    }
-    function closeHassanModal() { document.getElementById('hassan-modal').classList.add('hidden'); }
-
-    function getMonthWorkingStats(now) {
-      const y = now.getFullYear(), monthIdx = now.getMonth(), daysInMonth = new Date(y, monthIdx + 1, 0).getDate(), currentDay = now.getDate();
-      let totalWorkingDays = 0, elapsedWorkingDays = 0, remainingWorkingDays = 0;
-      for (let day = 1; day <= daysInMonth; day++) {
-        const d = new Date(y, monthIdx, day);
-        if (d.getDay() !== 0) {
-          totalWorkingDays++;
-          if (day <= currentDay) elapsedWorkingDays++;
-          else remainingWorkingDays++;
-        }
-      }
-      const effectiveElapsedDays = Math.max(1, elapsedWorkingDays);
-      const dailyQuota = HASSAN_TARGET / Math.max(1, totalWorkingDays);
-      const expectedToDate = Math.round(dailyQuota * effectiveElapsedDays);
-      return { daysInMonth, currentDay, totalWorkingDays, elapsedWorkingDays, effectiveElapsedDays, remainingWorkingDays, dailyQuota, expectedToDate };
-    }
-
-    function getDateBoundsISO() {
-      const now = new Date();
-      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
-      const dateStr = `${y}-${m}-${d}`;
-      return {
-        dateStr,
-        displayDate: toTitleCase(now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })),
-        displayMonth: toTitleCase(now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })),
-        todayStartIso: new Date(`${dateStr}T00:00:00`).toISOString(),
-        todayEndIso: new Date(`${dateStr}T23:59:59.999`).toISOString(),
-        monthStartIso: new Date(y, now.getMonth(), 1, 0, 0, 0, 0).toISOString(),
-        monthEndIso: new Date(y, now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString(),
-        workStats: getMonthWorkingStats(now)
-      };
-    }
-
-    function formatLocalYMD(dateObj) {
-      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-    }
-
-    function applyDatePreset(preset) {
-      const now = new Date(), fromEl = document.getElementById('from-date'), toEl = document.getElementById('to-date');
-      if (preset === 'today') { const s = formatLocalYMD(now); fromEl.value = s; toEl.value = s; }
-      else if (preset === '7days') { const past = new Date(now); past.setDate(now.getDate() - 6); fromEl.value = formatLocalYMD(past); toEl.value = formatLocalYMD(now); }
-      else if (preset === 'month') { fromEl.value = formatLocalYMD(new Date(now.getFullYear(), now.getMonth(), 1)); toEl.value = formatLocalYMD(now); }
-      else if (preset === 'all') { fromEl.value = ''; toEl.value = ''; }
-      loadSites();
-    }
-
-    function generateToken() {
-      return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'tok_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    }
-
-    async function verifyAdminMasterKey(adminPassword) {
-      if (!adminPassword) return false;
-      try {
-        const tempClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-        const { data, error } = await tempClient.auth.signInWithPassword({ email: ADMIN_EMAIL, password: adminPassword });
-        if (!error && data && data.user && (data.user.email || '').toLowerCase() === ADMIN_EMAIL) {
-          await tempClient.auth.signOut();
-          return true;
-        }
-      } catch {}
-      return false;
-    }
-
-    async function claimSingleDeviceLock(user, isNewLogin = false, hasAdminMasterBypass = false) {
-      const emailLower = (user.email || '').trim().toLowerCase();
-      if (emailLower === ADMIN_EMAIL) return true;
-      if (hasAdminMasterBypass) { sessionStorage.setItem(`zu_admin_override_${user.id}`, '1'); return true; }
-      if (sessionStorage.getItem(`zu_admin_override_${user.id}`) === '1') return true;
-
-      const storageKey = `zu_session_token_${user.id}`;
-      let localToken = localStorage.getItem(storageKey);
-      const { data: existing, error: fetchErr } = await sb.from('active_sessions').select('session_token, last_seen').eq('user_id', user.id).maybeSingle();
-      if (fetchErr) return true;
-
-      const isActiveElsewhere = existing && existing.session_token && existing.session_token !== localToken && (Date.now() - new Date(existing.last_seen).getTime()) < SESSION_STALE_MS;
-      if (isActiveElsewhere) {
-        await sb.auth.signOut();
-        localStorage.removeItem(storageKey);
-        showDeviceModal("This Member ID Is Already Logged In On Another System. Only Admin Can Access Any ID Anytime.");
-        return false;
-      }
-
-      if (isNewLogin || !localToken) { localToken = generateToken(); localStorage.setItem(storageKey, localToken); }
-      await sb.from('active_sessions').upsert({ user_id: user.id, email: user.email, session_token: localToken, last_seen: new Date().toISOString() }, { onConflict: 'user_id' });
-      startSessionHeartbeat(user, localToken);
-      return true;
-    }
-
-    function startSessionHeartbeat(user, token) {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      heartbeatTimer = setInterval(async () => {
-        if (sessionStorage.getItem(`zu_admin_override_${user.id}`) === '1') return;
-        const { data } = await sb.from('active_sessions').select('session_token').eq('user_id', user.id).maybeSingle();
-        if (data && data.session_token && data.session_token !== token) {
-          clearInterval(heartbeatTimer);
-          await sb.auth.signOut();
-          alert("This Account Was Signed In On Another System. Your Session Has Been Closed.");
-          location.reload();
-          return;
-        }
-        await sb.from('active_sessions').update({ last_seen: new Date().toISOString() }).eq('user_id', user.id).eq('session_token', token);
-      }, 30000);
-    }
-
-    sb.auth.getSession().then(async ({ data }) => {
-      if (data && data.session) {
-        const allowed = await claimSingleDeviceLock(data.session.user, false, false);
-        if (allowed) initApp(data.session.user, false);
-      }
-    });
-
-    async function login() {
-      const btn = document.getElementById('login-btn');
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-pass').value;
-      const adminMasterPass = (document.getElementById('admin-override-pass').value || '').trim();
-      const authBox = document.getElementById('auth-msg');
-      authBox.style.display = 'none';
-
-      if (!email || !password) { authBox.innerText = "Please Enter Both Email And Password."; authBox.style.display = 'block'; return; }
-      btn.disabled = true; btn.innerText = "Signing In...";
-
-      let hasAdminMasterBypass = false;
-      if (adminMasterPass && email.toLowerCase() !== ADMIN_EMAIL) {
-        hasAdminMasterBypass = await verifyAdminMasterKey(adminMasterPass);
-        if (!hasAdminMasterBypass) {
-          btn.disabled = false; btn.innerText = "Sign In To Portal";
-          authBox.innerText = "Invalid Admin Master Key."; authBox.style.display = 'block'; return;
-        }
-      }
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { btn.disabled = false; btn.innerText = "Sign In To Portal"; authBox.innerText = toTitleCase(error.message); authBox.style.display = 'block'; return; }
-
-      const allowed = await claimSingleDeviceLock(data.user, true, hasAdminMasterBypass);
-      btn.disabled = false; btn.innerText = "Sign In To Portal";
-      if (allowed) initApp(data.user, true);
-    }
-
-    async function logout() {
-      if (heartbeatTimer) clearInterval(heartbeatTimer);
-      if (currentUser) {
-        const wasAdminOverride = sessionStorage.getItem(`zu_admin_override_${currentUser.id}`) === '1';
-        sessionStorage.removeItem(`zu_admin_override_${currentUser.id}`);
-        if (!wasAdminOverride) {
-          const storageKey = `zu_session_token_${currentUser.id}`;
-          const localToken = localStorage.getItem(storageKey);
-          if (localToken) {
-            await sb.from('active_sessions').delete().eq('user_id', currentUser.id).eq('session_token', localToken);
-            localStorage.removeItem(storageKey);
-          }
-        }
-      }
-      await sb.auth.signOut();
-      location.reload();
-    }
-
-    async function switchImpersonatedMember(memberName) {
-      if (!isAdmin) return;
-      impersonatedMember = String(memberName || '').trim();
-      const switcher = document.getElementById('admin-member-switcher');
-      if (switcher) switcher.value = impersonatedMember;
-
-      const banner = document.getElementById('impersonate-banner');
-      const bannerText = document.getElementById('impersonate-banner-text');
-      const userDisp = document.getElementById('user-display');
-
-      if (impersonatedMember) {
-        const pretty = toTitleCase(impersonatedMember);
-        banner.classList.remove('hidden');
-        bannerText.innerText = `Admin Override Active: Viewing & Adding Sites As "${pretty}"`;
-        userDisp.innerText = `${pretty} (Via Admin)`;
-        document.getElementById('section-title').innerText = `${pretty}'s Today Entries`;
-        document.getElementById('admin-controls').classList.add('hidden');
-        document.getElementById('member-col-head').classList.add('hidden');
-      } else {
-        banner.classList.add('hidden');
-        userDisp.innerText = toTitleCase(currentUser.email.split('@')[0]);
-        document.getElementById('section-title').innerText = "Search & Team History";
-        document.getElementById('admin-controls').classList.remove('hidden');
-        document.getElementById('member-col-head').classList.remove('hidden');
-      }
-
-      isHassanUser = checkIsHassan(currentUser);
-      await updateCalculatorsAndHassanZone(false);
-      loadSites();
-    }
-
-    function evaluateHassanZone(monthCount, bounds) {
-      const ws = bounds.workStats;
-      const pacePct = (monthCount / Math.max(1, ws.expectedToDate)) * 100;
-      const overallPct = (monthCount / HASSAN_TARGET) * 100;
-      const remainingTotal = Math.max(0, HASSAN_TARGET - monthCount);
-      const paceDiff = monthCount - ws.expectedToDate;
-      const daysLeftForPace = Math.max(1, ws.remainingWorkingDays + (new Date().getDay() !== 0 ? 1 : 0));
-      const requiredPerWorkingDay = Math.ceil(remainingTotal / daysLeftForPace);
-      const paceNote = paceDiff >= 0 ? `${paceDiff.toLocaleString('en-US')} Sites Ahead Of Expected Pace` : `${Math.abs(paceDiff).toLocaleString('en-US')} Sites Behind Expected Pace`;
-
-      if (monthCount >= HASSAN_TARGET || pacePct >= 100) return { pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote, label: "Target On Track / Safe (100%+)", bg: "#f0fdf4", border: "#16a34a", pillBg: "#16a34a", pillColor: "#ffffff", barColor: "#16a34a", textColor: "#14532d", advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}% Of Working-Day Target). ${paceNote}.` };
-      if (pacePct >= 80) return { pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote, label: "Safe Zone (80% – 99%)", bg: "#f0fdf4", border: "#22c55e", pillBg: "#15803d", pillColor: "#ffffff", barColor: "#22c55e", textColor: "#14532d", advice: `You Are In The Safe Zone (${pacePct.toFixed(1)}%). Aim For ~${requiredPerWorkingDay} Sites/Working Day.` };
-      if (pacePct >= 50) return { pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote, label: "Moderate Zone (50% – 79%)", bg: "#fefce8", border: "#eab308", pillBg: "#ca8a04", pillColor: "#ffffff", barColor: "#eab308", textColor: "#713f12", advice: `Moderate Zone (${pacePct.toFixed(1)}%). Complete ~${requiredPerWorkingDay} Sites/Working Day.` };
-      if (pacePct >= 25) return { pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote, label: "High Risk Zone (25% – 49%)", bg: "#fff7ed", border: "#f97316", pillBg: "#ea580c", pillColor: "#ffffff", barColor: "#f97316", textColor: "#7c2d12", advice: `High Risk Zone (${pacePct.toFixed(1)}%). Target ~${requiredPerWorkingDay} Sites/Working Day.` };
-      return { pacePct, overallPct, remainingTotal, requiredPerWorkingDay, paceNote, label: "Critical Danger Zone (0% – 24%)", bg: "#fef2f2", border: "#dc2626", pillBg: "#dc2626", pillColor: "#ffffff", barColor: "#dc2626", textColor: "#7f1d1d", advice: `Critical Danger Zone (${pacePct.toFixed(1)}%). Target ~${requiredPerWorkingDay} Sites/Working Day.` };
-    }
-
-    async function updateCalculatorsAndHassanZone(showPopupForHassan = false) {
-      if (!currentUser) return;
-      const activeName = getActiveIdentityName();
-      const bounds = getDateBoundsISO();
-
-      document.getElementById('calc-date-label').innerText = bounds.displayDate;
-      document.getElementById('calc-month-label').innerText = bounds.displayMonth;
-
-      const { count: todayCnt } = await sb.from('sites').select('*', { count: 'exact', head: true }).ilike('added_by', activeName).gte('created_at', bounds.todayStartIso).lte('created_at', bounds.todayEndIso);
-      const totalToday = typeof todayCnt === 'number' ? todayCnt : 0;
-      document.getElementById('calc-today-count').innerText = totalToday.toLocaleString('en-US');
-      document.getElementById('calc-today-formula').innerText = `${totalToday.toLocaleString('en-US')} Sites × Rs. ${RATE_PER_SITE} = Rs. ${(totalToday * RATE_PER_SITE).toLocaleString('en-PK')}`;
-
-      const { count: monthCnt } = await sb.from('sites').select('*', { count: 'exact', head: true }).ilike('added_by', activeName).gte('created_at', bounds.monthStartIso).lte('created_at', bounds.monthEndIso);
-      const totalMonth = typeof monthCnt === 'number' ? monthCnt : 0;
-      document.getElementById('calc-month-count').innerText = totalMonth.toLocaleString('en-US');
-      document.getElementById('calc-month-formula').innerText = `${totalMonth.toLocaleString('en-US')} Sites × Rs. ${RATE_PER_SITE} = Rs. ${(totalMonth * RATE_PER_SITE).toLocaleString('en-PK')}`;
-
-      if (isAdmin) {
-        const { count: allCnt } = await sb.from('sites').select('*', { count: 'exact', head: true });
-        if (typeof allCnt === 'number') {
-          document.getElementById('calc-agency-total').innerText = `${allCnt.toLocaleString('en-US')} Verified Sites`;
-        }
-        const { data: uniqueEmailCnt, error: uErr } = await sb.rpc('get_unique_email_count');
-        if (!uErr && uniqueEmailCnt !== null && uniqueEmailCnt !== undefined) {
-          document.getElementById('calc-unique-emails-total').innerText = `${Number(uniqueEmailCnt).toLocaleString('en-US')} Unique Emails`;
-        } else {
-          document.getElementById('calc-unique-emails-total').innerText = `See In View`;
-        }
-      }
-
-      const zoneTabBtn = document.getElementById('tab-btn-zone');
-      if (isHassanUser) {
-        zoneTabBtn.classList.remove('hidden');
-        const ws = bounds.workStats;
-        const zone = evaluateHassanZone(totalMonth, bounds);
-        const trackerBox = document.getElementById('hassan-tracker-box');
-        trackerBox.style.background = zone.bg;
-        trackerBox.style.borderColor = zone.border;
-        const badge = document.getElementById('hassan-zone-badge');
-        badge.innerText = zone.label;
-        badge.style.background = zone.pillBg;
-        badge.style.color = zone.pillColor;
-        document.getElementById('hassan-tracker-title').innerText = `Monthly Target (${bounds.displayMonth}): 10,000 Sites (Sundays Off)`;
-        document.getElementById('hassan-progress-numbers').innerText = `Completed: ${totalMonth.toLocaleString('en-US')} Sites (${zone.pacePct.toFixed(1)}% Of Working-Day Target)`;
-        document.getElementById('hassan-remaining-text').innerText = `Remaining: ${zone.remainingTotal.toLocaleString('en-US')} Sites`;
-        document.getElementById('hassan-expected-to-date').innerText = `Expected By Day ${ws.currentDay}: ~${ws.expectedToDate.toLocaleString('en-US')} Sites`;
-        document.getElementById('hassan-working-days-info').innerText = `Working Days: ${ws.elapsedWorkingDays} Done / ${ws.totalWorkingDays} Total`;
-        document.getElementById('hassan-daily-pace-info').innerText = `Required Pace: ~${zone.requiredPerWorkingDay.toLocaleString('en-US')} Sites / Working Day`;
-        const bar = document.getElementById('hassan-progress-bar');
-        bar.style.width = `${Math.min(100, Math.max(2, zone.pacePct))}%`;
-        bar.style.background = zone.barColor;
-        document.getElementById('hassan-zone-advice').innerText = zone.advice;
-        if (showPopupForHassan && !isAdmin) showHassanModal(`Current Zone: ${zone.label}\nCompleted: ${totalMonth.toLocaleString('en-US')} Sites`);
-      } else {
-        zoneTabBtn.classList.add('hidden');
-      }
-    }
-
-    async function initApp(user, showPopupForHassan = false) {
-      currentUser = user;
-      isAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
-      isHassanUser = checkIsHassan(user);
-
-      document.getElementById('auth-box').classList.add('hidden');
-      document.getElementById('app-box').classList.remove('hidden');
-      const defaultMember = toTitleCase(user.email.split('@')[0]);
-      document.getElementById('user-display').innerText = defaultMember;
-
-      if (isAdmin) {
-        document.getElementById('admin-badge').classList.remove('hidden');
-        document.getElementById('admin-member-switcher').classList.remove('hidden');
-        document.getElementById('tab-btn-bulk').classList.remove('hidden');
-        document.getElementById('auto-fetch-btn').classList.remove('hidden');
-        document.getElementById('fetch-status-hint').classList.remove('hidden');
-        document.getElementById('admin-total-tile').classList.remove('hidden');
-        document.getElementById('admin-unique-emails-tile').classList.remove('hidden');
-        document.getElementById('admin-controls').classList.remove('hidden');
-        document.getElementById('section-title').innerText = "Search & Team History";
-        document.getElementById('member-col-head').classList.remove('hidden');
-        const bulkMemberInput = document.getElementById('bulk-member');
-        if (bulkMemberInput && !bulkMemberInput.value) bulkMemberInput.value = defaultMember;
-        await populateMembers();
-      } else {
-        document.getElementById('admin-badge').classList.add('hidden');
-        document.getElementById('admin-member-switcher').classList.add('hidden');
-        document.getElementById('tab-btn-bulk').classList.add('hidden');
-        document.getElementById('auto-fetch-btn').classList.add('hidden');
-        document.getElementById('fetch-status-hint').classList.add('hidden');
-        document.getElementById('admin-total-tile').classList.add('hidden');
-        document.getElementById('admin-unique-emails-tile').classList.add('hidden');
-        document.getElementById('admin-controls').classList.add('hidden');
-        document.getElementById('section-title').innerText = "Today's Entries";
-        document.getElementById('member-col-head').classList.add('hidden');
-      }
-
-      switchOptionTab('add');
-      await updateCalculatorsAndHassanZone(showPopupForHassan);
-      loadSites();
-    }
-
-    function fetchWithTimeout(url, timeoutMs = 1500) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
-    }
-
-    async function resolveDomainActiveViaGoogleDns(domain, cacheMap) {
-      if (cacheMap.has(domain)) return cacheMap.get(domain);
-
-      const blockedDomains = new Set([
-        'example.com', 'example.org', 'example.net',
-        'mailinator.com', 'tempmail.com', '10minutemail.com',
-        'guerrillamail.com', 'trashmail.com', 'yopmail.com',
-        'sentry.io', 'wixpress.com', 'sentry.wixpress.com', 'sentry-next.wixpress.com'
-      ]);
-      if (!domain || blockedDomains.has(domain)) {
-        cacheMap.set(domain, false);
-        return false;
-      }
-
-      try {
-        const mxRes = await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`, 1500);
-        if (mxRes.ok) {
-          const mxJson = await mxRes.json();
-          if (Array.isArray(mxJson.Answer) && mxJson.Answer.length > 0) {
-            cacheMap.set(domain, true);
-            return true;
-          }
-        }
-      } catch {}
-
-      try {
-        const aRes = await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`, 1500);
-        if (aRes.ok) {
-          const aJson = await aRes.json();
-          if (Array.isArray(aJson.Answer) && aJson.Answer.length > 0) {
-            cacheMap.set(domain, true);
-            return true;
-          }
-        }
-      } catch {}
-
-      cacheMap.set(domain, false);
-      return false;
-    }
-
-    async function filterOnlyActiveEmails() {
-      if (filteredData.length === 0) return showToast("No Rows Loaded To Verify.");
-      const btn = document.getElementById('verify-active-emails-btn');
-      const resetBtn = document.getElementById('reset-active-filter-btn');
-      const hintEl = document.getElementById('history-hint');
-
-      const allEmailsSet = new Set();
-      for (const r of filteredData) {
-        extractAllEmailsFromText(r.emails).forEach(e => allEmailsSet.add(e));
-      }
-      const uniqueEmailsList = [...allEmailsSet];
-      if (uniqueEmailsList.length === 0) return showToast("No Valid Emails Found In Current View.");
-
-      const domainCache = loadPersistedDnsCache();
-      const uniqueDomains = [...new Set(uniqueEmailsList.map(e => e.split('@')[1]).filter(Boolean))];
-      const uncachedDomains = uniqueDomains.filter(d => !domainCache.has(d));
-
-      btn.disabled = true;
-      btn.innerText = uncachedDomains.length > 0 ? `Checking ${uncachedDomains.length} New Domains...` : `Applying Cached Active Filter...`;
-      hintEl.innerText = `${uniqueDomains.length - uncachedDomains.length} Cached • ${uncachedDomains.length} To Check`;
-
-      try {
-        const batchSize = 150;
-        for (let i = 0; i < uncachedDomains.length; i += batchSize) {
-          const chunk = uncachedDomains.slice(i, i + batchSize);
-          const doneNow = Math.min(i + chunk.length, uncachedDomains.length);
-          btn.innerText = `Checking ${doneNow} / ${uncachedDomains.length}...`;
-          hintEl.innerText = `Fast DNS Check: ${doneNow} / ${uncachedDomains.length} New Domains`;
-          await Promise.all(chunk.map(dom => resolveDomainActiveViaGoogleDns(dom, domainCache)));
-        }
-
-        if (uncachedDomains.length > 0) {
-          savePersistedDnsCache(domainCache);
-        }
-
-        const verifiedSet = new Set();
-        for (const email of uniqueEmailsList) {
-          const dom = email.split('@')[1];
-          if (domainCache.get(dom) === true) {
-            verifiedSet.add(email);
-          }
-        }
-
-        verifiedActiveEmailsSet = verifiedSet;
-        onlyActiveEmailsMode = true;
-
-        filteredData = currentData.filter(r => {
-          const validInRow = extractAllEmailsFromText(r.emails).filter(e => verifiedActiveEmailsSet.has(e));
-          return validInRow.length > 0;
-        });
-
-        currentPage = 1;
-        btn.disabled = false;
-        btn.innerText = `Active Emails Filter ON (${verifiedActiveEmailsSet.size} Active)`;
-        resetBtn.classList.remove('hidden');
-
-        const skippedCount = uniqueEmailsList.length - verifiedActiveEmailsSet.size;
-        hintEl.innerText = `Active: ${verifiedActiveEmailsSet.size} | Skipped: ${skippedCount} (Cached For Instant Re-Use)`;
-        showToast(`Active: ${verifiedActiveEmailsSet.size} | Skipped: ${skippedCount}`);
-        renderCurrentPage();
-      } catch (err) {
-        btn.disabled = false;
-        btn.innerText = "Show Only Active Emails (Skip Dead)";
-        hintEl.innerText = "Error Verifying Emails.";
-        alert("Verification Error: " + (err && err.message ? err.message : "Network Error"));
-      }
-    }
-
-    function resetActiveEmailFilter() {
-      onlyActiveEmailsMode = false;
-      verifiedActiveEmailsSet.clear();
-      const btn = document.getElementById('verify-active-emails-btn');
-      const resetBtn = document.getElementById('reset-active-filter-btn');
-      btn.innerText = "Show Only Active Emails (Skip Dead)";
-      resetBtn.classList.add('hidden');
-      applyInstantFilter();
-      showToast("Reset: Showing All Emails");
-    }
-
-    async function autoFetchDomainContacts() {
-      if (!isAdmin) return showMsg("Unauthorized.");
-      smartCleanAddInputs();
-      const domainInput = document.getElementById('site-domain');
-      const emailsInput = document.getElementById('site-emails');
-      const phonesInput = document.getElementById('site-phones');
-      const fetchBtn = document.getElementById('auto-fetch-btn');
-      const hintEl = document.getElementById('fetch-status-hint');
-
-      const cleanDomain = smartCleanDomain(domainInput.value);
-      if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) return showMsg("Please Enter A Valid Domain First.");
-
-      domainInput.value = cleanDomain;
-      fetchBtn.disabled = true; fetchBtn.innerText = "Scanning...";
-      hintEl.innerText = `Scanning ${cleanDomain}...`;
-
-      try {
-        const res = await fetch(`/api/scrape-site?domain=${encodeURIComponent(cleanDomain)}`);
-        const json = await res.json();
-        fetchBtn.disabled = false; fetchBtn.innerText = "Auto-Fetch Details";
-        if (!json || !json.ok) { hintEl.innerText = ""; return showMsg("Could Not Fetch Details."); }
-
-        const existingEmails = extractAllEmailsFromText(emailsInput.value);
-        const foundEmails = (Array.isArray(json.emails) ? json.emails : []).filter(e => !isJunkSystemEmail(e));
-        const foundPhones = Array.isArray(json.phones) ? json.phones : [];
-        const mergedEmails = mergeUniqueEmails(existingEmails, foundEmails);
-
-        if (mergedEmails.length > 0) emailsInput.value = mergedEmails.join(', ');
-        if (foundPhones.length > 0) phonesInput.value = smartCleanPhones([phonesInput.value, ...foundPhones].filter(Boolean).join(', '));
-        hintEl.innerText = `Unique Emails: ${mergedEmails.length} | Contacts: ${foundPhones.length}`;
-      } catch (err) {
-        fetchBtn.disabled = false; fetchBtn.innerText = "Auto-Fetch Details";
-        showMsg("Auto-Fetch Error: " + (err.message || "Network Error"));
-      }
-    }
-
-    async function searchDomainAdmin() {
-      if (!isAdmin) return;
-      const inputEl = document.getElementById('admin-domain-search');
-      const resBox = document.getElementById('domain-check-result');
-      const btn = document.getElementById('domain-search-btn');
-      const uniqueDomains = [...new Set(String(inputEl.value || '').split(/[,;\n]+/).map(smartCleanDomain).filter(Boolean))];
-      if (uniqueDomains.length === 0) { resBox.classList.add('hidden'); return loadSites(); }
-
-      inputEl.value = uniqueDomains.join(', ');
-      btn.disabled = true; btn.innerText = "Checking...";
-      const collected = [], existingMap = new Map(), missingDomains = [];
-
-      for (const dom of uniqueDomains) {
-        const { data, error } = await sb.from('sites').select('*').ilike('domain', `%${dom}%`).order('created_at', { ascending: false }).limit(200);
-        if (!error && data && data.length > 0) {
-          const exact = data.find(r => String(r.domain || '').trim().toLowerCase() === dom);
-          if (exact) existingMap.set(dom, exact);
-          data.forEach(r => { if (!collected.some(x => x.id === r.id)) collected.push(r); });
-        } else missingDomains.push(dom);
-      }
-
-      btn.disabled = false; btn.innerText = "Check Site";
-      resBox.classList.remove('hidden', 'found', 'not-found');
-      if (uniqueDomains.length === 1) {
-        const exactMatch = existingMap.get(uniqueDomains[0]);
-        if (exactMatch) {
-          resBox.classList.add('found');
-          resBox.innerText = `Already Exists: ${exactMatch.domain} | Added By: ${toTitleCase(exactMatch.added_by)}`;
-        } else {
-          resBox.classList.add('not-found');
-          resBox.innerText = `Not Found In Software: "${uniqueDomains[0]}"`;
-        }
-      } else {
-        resBox.classList.add(existingMap.size > 0 ? 'found' : 'not-found');
-        resBox.innerText = `Checked ${uniqueDomains.length}: ${existingMap.size} Exist | ${missingDomains.length} Missing`;
-      }
-
-      onlyActiveEmailsMode = false;
-      verifiedActiveEmailsSet.clear();
-      document.getElementById('reset-active-filter-btn').classList.add('hidden');
-      document.getElementById('verify-active-emails-btn').innerText = "Show Only Active Emails (Skip Dead)";
-
-      currentData = collected;
-      filteredData = [...currentData];
-      currentPage = 1;
-      renderCurrentPage();
-    }
-
-    function clearDomainSearchAdmin() {
-      document.getElementById('admin-domain-search').value = '';
-      document.getElementById('domain-check-result').classList.add('hidden');
-      loadSites();
-    }
-
-    function getSelectedMembers() {
-      return [...document.querySelectorAll('#member-checklist input[type="checkbox"]:checked')].map(cb => cb.value);
-    }
-    function updateSelectedMembersLabel() {
-      const selected = getSelectedMembers();
-      const lbl = document.getElementById('selected-members-label');
-      if (lbl) lbl.innerText = selected.length > 0 ? `Selected (${selected.length}): ${selected.map(toTitleCase).join(', ')}` : 'All Members';
-    }
-    function clearSelectedMembers() {
-      document.querySelectorAll('#member-checklist input[type="checkbox"]').forEach(cb => cb.checked = false);
-      updateSelectedMembersLabel();
-    }
-    function filterMyTodayAdmin() {
-      if (!isAdmin) return;
-      document.getElementById('admin-domain-search').value = '';
-      document.getElementById('domain-check-result').classList.add('hidden');
-      const myName = getActiveIdentityName().toLowerCase();
-      const bounds = getDateBoundsISO();
-      document.getElementById('from-date').value = bounds.dateStr;
-      document.getElementById('to-date').value = bounds.dateStr;
-      document.querySelectorAll('#member-checklist input[type="checkbox"]').forEach(cb => cb.checked = cb.value.toLowerCase() === myName);
-      updateSelectedMembersLabel();
-      loadSites();
-    }
-
-    async function populateMembers() {
-      const container = document.getElementById('member-checklist');
-      const switcher = document.getElementById('admin-member-switcher');
-      const prevSelected = new Set(getSelectedMembers().map(n => n.toLowerCase()));
-      const nameMap = new Map();
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await sb.from('sites').select('added_by').range(fromIdx, fromIdx + 999);
-        if (error || !data || data.length === 0) break;
-        for (const r of data) {
-          const clean = (r.added_by || '').trim();
-          if (clean && !nameMap.has(clean.toLowerCase())) nameMap.set(clean.toLowerCase(), clean);
-        }
-        if (data.length < 1000) break;
-        fromIdx += 1000;
-      }
-
-      const entries = [...nameMap.entries()].sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: 'base' }));
-      container.innerHTML = entries.map(([key, rawName]) => `<label class="member-item"><input type="checkbox" value="${escapeHtml(rawName)}" ${prevSelected.has(key) ? 'checked' : ''} onchange="updateSelectedMembersLabel()" /><span>${escapeHtml(toTitleCase(rawName))}</span></label>`).join('');
-
-      if (switcher) {
-        const adminPrefix = currentUser.email.split('@')[0].toLowerCase();
-        const opts = entries.filter(([key]) => key !== adminPrefix).map(([, rawName]) => `<option value="${escapeHtml(rawName)}">Open ID: ${escapeHtml(toTitleCase(rawName))}</option>`).join('');
-        switcher.innerHTML = `<option value="">Admin: Open Member ID...</option>${opts}`;
-        switcher.value = impersonatedMember;
-      }
-      updateSelectedMembersLabel();
-    }
-
-    function showMsg(text, isError = true) {
-      const box = document.getElementById('status-msg');
-      box.innerText = toTitleCase(text);
-      box.className = 'msg ' + (isError ? 'error' : 'success');
-      box.style.display = 'block';
-    }
-    function clearForm() {
-      document.getElementById('site-domain').value = '';
-      document.getElementById('site-emails').value = '';
-      document.getElementById('site-phones').value = '';
-      document.getElementById('status-msg').style.display = 'none';
-    }
-
-    function toIsoTimestamp(dateVal, fallbackIso) {
-      if (!dateVal) return fallbackIso;
-      if (dateVal instanceof Date && !isNaN(dateVal.getTime())) return dateVal.toISOString();
-      const str = String(dateVal).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return `${str}T12:00:00.000Z`;
-      const parsed = new Date(str);
-      return isNaN(parsed.getTime()) ? fallbackIso : parsed.toISOString();
-    }
-
-    function validateRowFields(rawDomain, rawEmails, rawPhones) {
-      const cleanDomain = smartCleanDomain(rawDomain);
-      if (!cleanDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(cleanDomain)) return { ok: false, reason: "Invalid Domain Format" };
-      const cleanedEmailsStr = smartCleanEmails(rawEmails);
-      const emailList = cleanedEmailsStr ? cleanedEmailsStr.split(', ').filter(Boolean) : [];
-      if (emailList.length === 0) return { ok: false, reason: "Valid Public Email Required (System/Sentry Emails Are Blocked)" };
-      const cleanedPhonesStr = smartCleanPhones(rawPhones);
-      const phoneList = cleanedPhonesStr ? cleanedPhonesStr.split(', ').filter(Boolean) : [];
-      return { ok: true, domain: cleanDomain, emails: emailList.join(', '), phones: phoneList.join(', ') };
-    }
-
-    async function isDomainAlive(domain) {
-      try {
-        const res = await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`);
-        const json = await res.json();
-        return Boolean(json && json.alive);
-      } catch { return false; }
-    }
-
-    async function saveSite() {
-      smartCleanAddInputs();
-      const btn = document.getElementById('save-btn');
-      const parsed = validateRowFields(document.getElementById('site-domain').value, document.getElementById('site-emails').value, document.getElementById('site-phones').value);
-      if (!parsed.ok) return showMsg("Validation Error: " + parsed.reason);
-
-      btn.disabled = true; btn.innerText = "Verifying...";
-      const { data: exists, error: dupErr } = await sb.rpc('check_domain_exists', { check_domain: parsed.domain });
-      if (dupErr || exists) {
-        btn.disabled = false; btn.innerText = "Verify & Save Site";
-        return showMsg(dupErr ? dupErr.message : `Duplicate Error: ${parsed.domain} Already Exists.`);
-      }
-
-      const alive = await isDomainAlive(parsed.domain);
-      if (!alive) {
-        btn.disabled = false; btn.innerText = "Verify & Save Site";
-        return showMsg(`Offline Error: ${parsed.domain} Is Unreachable.`);
-      }
-
-      const { error } = await sb.from('sites').insert([{ domain: parsed.domain, emails: parsed.emails, phones: parsed.phones, added_by: toTitleCase(getActiveIdentityName()) }]);
-      btn.disabled = false; btn.innerText = "Verify & Save Site";
-      if (error) return showMsg("Database Error: " + error.message);
-
-      clearForm();
-      showToast(`Saved: ${parsed.domain}`);
-      showMsg("Site Verified And Saved Successfully.", false);
-      await updateCalculatorsAndHassanZone(false);
-      if (isAdmin) await populateMembers();
-      loadSites();
-    }
-
-    async function fetchExistingDomainsSet() {
-      const existing = new Set();
-      let fromIdx = 0;
-      while (true) {
-        const { data, error } = await sb.from('sites').select('domain').range(fromIdx, fromIdx + 999);
-        if (error || !data || data.length === 0) break;
-        for (const r of data) if (r.domain) existing.add(String(r.domain).trim().toLowerCase());
-        if (data.length < 1000) break;
-        fromIdx += 1000;
-      }
-      return existing;
-    }
-
-    async function bulkUploadSites() {
-      if (!isAdmin) return showMsg("Unauthorized.");
-      const fileInput = document.getElementById('bulk-file');
-      const bulkBtn = document.getElementById('bulk-btn');
-      const prog = document.getElementById('bulk-progress');
-      const fallbackMember = toTitleCase((document.getElementById('bulk-member').value || getActiveIdentityName()).trim());
-      const selectedDateVal = document.getElementById('bulk-date').value || formatLocalYMD(new Date());
-      const defaultIso = toIsoTimestamp(selectedDateVal, `${selectedDateVal}T12:00:00.000Z`);
-      if (!fileInput.files || fileInput.files.length === 0) return showMsg("Please Select A File First.");
-
-      bulkBtn.disabled = true; prog.innerText = "Reading File...";
-      try {
-        const buf = await fileInput.files[0].arrayBuffer();
-        const wb = XLSX.read(buf, { type: 'array', cellDates: true });
-        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-        const existingDomains = await fetchExistingDomainsSet();
-        const seenInFile = new Set();
-        let invalidCount = 0, duplicateCount = 0;
-        const candidates = [];
-
-        for (const r of rawRows) {
-          const norm = {};
-          for (const k of Object.keys(r)) norm[String(k).trim().toLowerCase()] = r[k];
-          const check = validateRowFields(norm.domain || norm.website || '', norm.emails || norm.email || '', norm.phones || norm.phone || norm.contacts || '');
-          if (!check.ok) { invalidCount++; continue; }
-          if (seenInFile.has(check.domain) || existingDomains.has(check.domain)) { duplicateCount++; continue; }
-          seenInFile.add(check.domain);
-          candidates.push({ domain: check.domain, emails: check.emails, phones: check.phones, added_by: toTitleCase(String(norm.added_by || norm.member || fallbackMember).trim()), created_at: toIsoTimestamp(norm.date || norm.created_at, defaultIso) });
-        }
-
-        let offlineCount = 0, savedCount = 0;
-        for (let i = 0; i < candidates.length; i += 10) {
-          const batch = candidates.slice(i, i + 10);
-          prog.innerText = `Verifying: ${Math.min(i + batch.length, candidates.length)} / ${candidates.length}`;
-          const aliveFlags = await Promise.all(batch.map(item => isDomainAlive(item.domain)));
-          const activeBatch = batch.filter((_, idx) => { if (aliveFlags[idx]) return true; offlineCount++; return false; });
-          if (activeBatch.length > 0) {
-            const { data: inserted, error: insErr } = await sb.from('sites').insert(activeBatch).select('domain');
-            if (!insErr) savedCount += inserted ? inserted.length : activeBatch.length;
-          }
-        }
-
-        bulkBtn.disabled = false; prog.innerText = ""; fileInput.value = '';
-        showMsg(`Bulk Upload Complete: Saved ${savedCount} | Duplicates ${duplicateCount} | Offline ${offlineCount} | Invalid ${invalidCount}`, savedCount === 0);
-        await updateCalculatorsAndHassanZone(false);
-        await populateMembers();
-        loadSites();
-      } catch (err) {
-        bulkBtn.disabled = false; prog.innerText = "";
-        showMsg("Bulk Upload Error: " + (err.message || "Error"));
-      }
-    }
-
-    function buildBaseQuery(selectedMembers = []) {
-      let query = sb.from('sites').select('*').order('created_at', { ascending: false });
-      if (isAdmin && !impersonatedMember) {
-        const from = document.getElementById('from-date').value;
-        const to = document.getElementById('to-date').value;
-        const domainFilter = smartCleanDomain((document.getElementById('admin-domain-search') || {}).value || '');
-        if (domainFilter) query = query.ilike('domain', `%${domainFilter}%`);
-        if (selectedMembers.length === 1) query = query.ilike('added_by', selectedMembers[0]);
-        else if (selectedMembers.length > 1) {
-          const variants = [];
-          selectedMembers.forEach(m => variants.push(m, m.toLowerCase(), toTitleCase(m)));
-          query = query.in('added_by', [...new Set(variants)]);
-        }
-        if (from) query = query.gte('created_at', new Date(from + 'T00:00:00').toISOString());
-        if (to) query = query.lte('created_at', new Date(to + 'T23:59:59.999').toISOString());
-      } else {
-        const bounds = getDateBoundsISO();
-        query = query.ilike('added_by', getActiveIdentityName()).gte('created_at', bounds.todayStartIso).lte('created_at', bounds.todayEndIso);
-      }
-      return query;
-    }
-
-    async function loadSites() {
-      const filterBtn = document.getElementById('filter-btn');
-      if (filterBtn) filterBtn.disabled = true;
-      document.getElementById('history-hint').innerText = "Loading Records...";
-
-      onlyActiveEmailsMode = false;
-      verifiedActiveEmailsSet.clear();
-      const resetBtn = document.getElementById('reset-active-filter-btn');
-      const verBtn = document.getElementById('verify-active-emails-btn');
-      if (resetBtn) resetBtn.classList.add('hidden');
-      if (verBtn) verBtn.innerText = "Show Only Active Emails (Skip Dead)";
-
-      const selectedMembers = (isAdmin && !impersonatedMember) ? getSelectedMembers() : [];
-      const allRows = [];
-      let fromIdx = 0;
-
-      while (true) {
-        const { data, error } = await buildBaseQuery(selectedMembers).range(fromIdx, fromIdx + 999);
-        if (error) { if (filterBtn) filterBtn.disabled = false; return alert(toTitleCase(error.message)); }
-        if (!data || data.length === 0) break;
-        allRows.push(...data);
-        if (data.length < 1000) break;
-        fromIdx += 1000;
-      }
-
-      if (filterBtn) filterBtn.disabled = false;
-      currentData = allRows;
-      document.getElementById('instant-table-filter').value = '';
-      filteredData = [...currentData];
-      currentPage = 1;
-      document.getElementById('history-hint').innerText = isAdmin && !impersonatedMember ? `Loaded ${allRows.length} Sites` : `Showing Entries For Today`;
-      renderCurrentPage();
-    }
-
-    function getEmailsForDisplay(row) {
-      const cleanList = extractAllEmailsFromText(row.emails);
-      if (onlyActiveEmailsMode) {
-        return cleanList.filter(e => verifiedActiveEmailsSet.has(e));
-      }
-      return cleanList;
-    }
-
-    function updateAdminPulseAndSummary(rows) {
-      const membersSet = new Set();
-      const uniqueEmailsSet = new Set();
-      let emailTotal = 0;
-      let phoneTotal = 0;
-
-      for (const r of rows) {
-        if (r.added_by) membersSet.add(String(r.added_by).trim().toLowerCase());
-        const visibleEmails = getEmailsForDisplay(r);
-        emailTotal += visibleEmails.length;
-        visibleEmails.forEach(e => uniqueEmailsSet.add(e));
-        if (r.phones) phoneTotal += String(r.phones).split(',').map(s => s.trim()).filter(Boolean).length;
-      }
-
-      const uniqueCount = uniqueEmailsSet.size;
-      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE_UI));
-
-      document.getElementById('total-search-summary').innerText =
-        `Total Searched Sites: ${rows.length.toLocaleString('en-US')} | Unique Emails: ${uniqueCount.toLocaleString('en-US')}${onlyActiveEmailsMode ? ' (Active Only)' : ''}`;
-      document.getElementById('page-indicator').innerText =
-        `Page ${currentPage} Of ${totalPages} (250 Per Page)`;
-
-      if (isAdmin && !impersonatedMember) {
-        document.getElementById('pulse-members-count').innerText = membersSet.size.toLocaleString('en-US');
-        document.getElementById('pulse-emails-count').innerText = emailTotal.toLocaleString('en-US');
-        document.getElementById('pulse-unique-emails-count').innerText = uniqueCount.toLocaleString('en-US');
-        document.getElementById('pulse-phones-count').innerText = phoneTotal.toLocaleString('en-US');
-        document.getElementById('pulse-value-rs').innerText = `Rs. ${(rows.length * RATE_PER_SITE).toLocaleString('en-PK')}`;
-      }
-    }
-
-    function applyInstantFilter() {
-      const q = (document.getElementById('instant-table-filter').value || '').trim().toLowerCase();
-      let base = [...currentData];
-      if (onlyActiveEmailsMode) {
-        base = base.filter(r => getEmailsForDisplay(r).length > 0);
-      }
-      if (!q) filteredData = base;
-      else {
-        filteredData = base.filter(r =>
-          String(r.domain || '').toLowerCase().includes(q) ||
-          getEmailsForDisplay(r).join(', ').includes(q) ||
-          String(r.phones || '').toLowerCase().includes(q) ||
-          String(r.added_by || '').toLowerCase().includes(q)
-        );
-      }
-      currentPage = 1;
-      renderCurrentPage();
-    }
-
-    function changePage(delta) {
-      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
-      if (currentPage + delta >= 1 && currentPage + delta <= totalPages) { currentPage += delta; renderCurrentPage(); }
-    }
-    function goToPage(pageNum) {
-      const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE_UI));
-      if (pageNum >= 1 && pageNum <= totalPages) { currentPage = pageNum; renderCurrentPage(); }
-    }
-
-    function renderCopyChipsFromArray(items, typeClass, labelName) {
-      if (!items || items.length === 0) return '<span style="color: var(--muted);">-</span>';
-      return items.map(item => {
-        const safe = escapeHtml(item);
-        const verifiedBadge = (labelName === 'Email' && onlyActiveEmailsMode) ? ' active-verified' : '';
-        return `<span class="copy-chip ${typeClass}${verifiedBadge}" title="Click To Copy ${labelName}" onclick="copyValue('${safe}', '${labelName}')"><span>${safe}</span><span class="copy-icon">📋</span></span>`;
-      }).join('');
-    }
-
-    function renderCurrentPage() {
-      const showMemberCol = isAdmin && !impersonatedMember;
-      const totalCount = filteredData.length;
-      const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE_UI));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      updateAdminPulseAndSummary(filteredData);
-
-      const startIdx = (currentPage - 1) * PAGE_SIZE_UI;
-      const endIdx = Math.min(startIdx + PAGE_SIZE_UI, totalCount);
-      const pageRows = filteredData.slice(startIdx, endIdx);
-
-      const tbody = document.getElementById('sites-table');
-      if (pageRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${showMemberCol ? 6 : 5}" style="text-align: center; color: var(--muted); padding: 22px;">No Matching Records Found.</td></tr>`;
-      } else {
-        tbody.innerHTML = pageRows.map((row, idx) => {
-          const dt = new Date(row.created_at).toLocaleString('en-GB');
-          const memName = toTitleCase(row.added_by);
-          const memberCell = showMemberCol
-            ? `<td><span class="member-badge-wrap"><span class="avatar-dot" style="background:${getAvatarColor(memName)};">${escapeHtml((memName[0] || 'U').toUpperCase())}</span>${escapeHtml(memName)}</span></td>`
-            : '';
-
-          const safeDomain = escapeHtml(row.domain);
-          const domainChip = `<span class="copy-chip" title="Click To Copy Domain" onclick="copyValue('${safeDomain}', 'Domain')"><strong>${safeDomain}</strong><span class="copy-icon">📋</span></span>`;
-          const visibleEmails = getEmailsForDisplay(row);
-          const emailChips = renderCopyChipsFromArray(visibleEmails, 'email-chip', 'Email');
-          const phoneList = String(row.phones || '').split(',').map(s => s.trim()).filter(Boolean);
-          const phoneChips = renderCopyChipsFromArray(phoneList, 'phone-chip', 'Contact');
-
-          return `<tr><td><strong>${startIdx + idx + 1}</strong></td><td style="white-space: nowrap; color: var(--muted); font-size: 12px;">${dt}</td>${memberCell}<td>${domainChip}</td><td>${emailChips}</td><td>${phoneChips}</td></tr>`;
-        }).join('');
-      }
-
-      const pagBar = document.getElementById('pagination-bar');
-      if (totalCount > PAGE_SIZE_UI) {
-        pagBar.classList.remove('hidden');
-        document.getElementById('pagination-range-text').innerText = `Showing ${startIdx + 1} – ${endIdx} Of ${totalCount.toLocaleString('en-US')} Sites`;
-        document.getElementById('prev-page-btn').disabled = currentPage <= 1;
-        document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
-        const wrap = document.getElementById('page-numbers-wrap');
-        let btnsHtml = '';
-        for (let p = 1; p <= totalPages; p++) {
-          if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
-            const activeStyle = p === currentPage ? 'background: #4f46e5; color: #ffffff;' : 'background: var(--surface); color: var(--ink); border: 1px solid var(--line);';
-            btnsHtml += `<button type="button" style="${activeStyle}" onclick="goToPage(${p})">${p}</button>`;
-          } else if (Math.abs(p - currentPage) === 3) btnsHtml += `<span style="padding: 0 4px; color: var(--muted);">...</span>`;
-        }
-        wrap.innerHTML = btnsHtml;
-      } else pagBar.classList.add('hidden');
-    }
-
-    function exportExcel() {
-      if (!isAdmin) return alert("Unauthorized!");
-      if (filteredData.length === 0) return alert("No Data Available To Export.");
-      const selectedMembers = getSelectedMembers();
-      const formatted = filteredData.map((row, index) => ({
-        "S.No": index + 1,
-        "Date & Time": new Date(row.created_at).toLocaleString('en-GB'),
-        "Added By": toTitleCase(row.added_by),
-        "Domain Name": row.domain,
-        "Emails": getEmailsForDisplay(row).join(', '),
-        "Contact Numbers": row.phones || ''
-      }));
-      const ws = XLSX.utils.json_to_sheet(formatted);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sites Report");
-      const suffix = selectedMembers.length > 0 ? `_${selectedMembers.map(toTitleCase).join('_')}` : '';
-      XLSX.writeFile(wb, `ZU_Sites_Report${suffix}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    }
-  </script>
+</div>
+
+<script>
+const SB_URL="https://fziiiorjyrekfvlwwntr.supabase.co", SB_KEY="sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const ADMIN="sami@zaviyanteam.com", QAMAR="qamar@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com";
+const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85, DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
+const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache_v1";
+let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
+let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
+
+const $=id=>document.getElementById(id);
+const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
+const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
+const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
+const canEditRow=r=>admin||sameMember(r?.added_by,hnd());
+const canAccessOutreach=()=>realAdmin||isQamar;
+const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
+const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
+const isJunkEmail=e=>{
+  const s=String(e||"").trim().toLowerCase();
+  if(!s||!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s))return true;
+  if(/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|bounces|autoresponder|daemon|exemple|example)@/.test(s))return true;
+  if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|guerrillamail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
+  if(/^[0-9a-f]{24,64}@/.test(s)||/@[0-9]+px/.test(s)||/@[23]x/.test(s)||/(^|\\)?u00(3e|3c|26)/.test(s))return true;
+  if(/\.(avif|png|jpe?g|gif|svg|webp|ico|bmp|tiff|css|js|woff2?|ttf|eot|map|mp4|pdf)$/i.test(s))return true;
+  return false;
+};
+const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
+  .map(e=>e.trim().toLowerCase().replace(/\.+$/,"")).filter(e=>!isJunkEmail(e)))].join(", ");
+const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
+const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
+const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
+const disp=()=>canonName(hnd());
+const curRateFor=(atMs=Date.now())=>atMs>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
+const rate=dt=>new Date(dt).getTime()>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
+const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
+const checkHassan=()=>hnd()==="hassan"||(u?.email||"").toLowerCase()===HASSAN;
+
+function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
+function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("zu_th",n)}
+document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
+function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
+function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
+function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
+function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+
+function openEdit(id){
+  const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  if(!r)return toast("Record Not Found");
+  if(!canEditRow(r))return toast("You Can Only Edit Your Own Sites");
+  $("ed-id").value=r.id;$("ed-title").innerText=admin?"Admin: Edit Site Record":"Edit Your Site";
+  $("ed-mem-wrap").classList.toggle("h",!admin);$("ed-mem").value=admin?canonName(r.added_by||""):disp();
+  $("ed-dom").value=cDom(r.domain||"");$("ed-em").value=cEm(r.emails||"");$("ed-ph").value=cPh(r.phones||"");
+  $("m-ed").classList.remove("h");
+}
+function closeEdit(){$("m-ed").classList.add("h")}
+
+async function saveEdit(){
+  const id=$("ed-id").value,orig=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  if(!id||!orig||!canEditRow(orig))return msg("Not Authorized.");
+  const added_by=admin?canonName($("ed-mem").value||orig.added_by||""):disp(),domain=cDom($("ed-dom").value),emails=cEm($("ed-em").value),phones=cPh($("ed-ph").value);
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And Valid Email Required.");
+  $("ed-sv").disabled=true;
+  const{data,error}=await sb.from("sites").update({added_by,domain,emails,phones}).eq("id",id).select().single();
+  $("ed-sv").disabled=false;if(error)return msg(error.message);
+  const up=data||{id,added_by,domain,emails,phones};
+  rows=rows.map(r=>String(r.id)===String(id)?{...r,...up}:r);vRows=vRows.map(r=>String(r.id)===String(id)?{...r,...up}:r);
+  closeEdit();render();await stats();if(admin)await loadMems();toast(`Updated ${domain}`);
+}
+
+function goPage(p){page=Math.min(Math.max(1,p),Math.max(1,Math.ceil(vRows.length/PER_PAGE)));render();$("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"})}
+async function allRows(fn){let out=[],f=0;while(true){const{data,error}=await fn().range(f,f+999);if(error||!data?.length)break;out.push(...data);if(data.length<1000)break;f+=1000}return out}
+
+async function verifyMasterKey(pw){
+  if(!pw)return false;
+  try{
+    const tc=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    const{data,error}=await tc.auth.signInWithPassword({email:ADMIN,password:pw});
+    if(!error&&(data?.user?.email||"").toLowerCase()===ADMIN){await tc.auth.signOut();return true}
+  }catch{}
+  return false;
+}
+
+async function lock(usr,isNew,masterBypass=false){
+  const em=(usr.email||"").trim().toLowerCase();
+  if(em===ADMIN||em===QAMAR)return true;
+  if(masterBypass)sessionStorage.setItem(`zu_adm_${usr.id}`,"1");
+  if(sessionStorage.getItem(`zu_adm_${usr.id}`)==="1")return true;
+  const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
+  const{data,error}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
+  if(error)return true;
+  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert(capWords("This Account Is Already Logged In On Another System."));return false}
+  if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(k,t)}
+  await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
+  if(hb)clearInterval(hb);
+  hb=setInterval(async()=>{
+    if(sessionStorage.getItem(`zu_adm_${usr.id}`)==="1")return;
+    const{data:s}=await sb.from("active_sessions").select("session_token").eq("user_id",usr.id).maybeSingle();
+    if(s?.session_token&&s.session_token!==t){clearInterval(hb);await sb.auth.signOut();location.reload();return}
+    await sb.from("active_sessions").update({last_seen:new Date().toISOString()}).eq("user_id",usr.id).eq("session_token",t);
+  },30000);
+  return true;
+}
+
+sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false,false))init(data.session.user)});
+
+async function login(){
+  $("a-msg").style.display="none";
+  const em=$("l-em").value.trim(),masterPw=($("l-adm")?.value||"").trim();
+  let bypass=false;
+  if(masterPw&&em.toLowerCase()!==ADMIN){
+    bypass=await verifyMasterKey(masterPw);
+    if(!bypass){$("a-msg").innerText="Invalid Admin Master Key.";$("a-msg").style.display="block";return}
+  }
+  const{data,error}=await sb.auth.signInWithPassword({email:em,password:$("l-pw").value});
+  if(error){$("a-msg").innerText=fmtMsg(error.message);$("a-msg").style.display="block";return}
+  if(await lock(data.user,true,bypass))init(data.user);
+}
+
+async function logout(){
+  if(hb)clearInterval(hb);
+  if(u){sessionStorage.removeItem(`zu_adm_${u.id}`);localStorage.removeItem(`zu_i_${u.id}`);const k=`zu_t_${u.id}`,t=localStorage.getItem(k);if(t)await sb.from("active_sessions").delete().eq("user_id",u.id).eq("session_token",t);localStorage.removeItem(k)}
+  await sb.auth.signOut();location.reload();
+}
+
+function openSw(){$("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${canonName(m)}</option>`).join("");$("sw-in").value=imp||"";$("m-sw").classList.remove("h")}
+async function switchMember(val){
+  const raw=canonName((val!==undefined?val:$("sw-in").value).split("@")[0]).toLowerCase();
+  imp=(raw&&raw!=="sami")?raw:"";
+  if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
+  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u);
+}
+
+function tab(t){
+  if(t==="bulk"&&!admin)t="add";
+  if(t==="zone"&&!isHassan)t="add";
+  if(t==="out"&&!canAccessOutreach())t="add";
+  ["add","bulk","zone","hist","out"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
+  $("main-kpis").classList.toggle("h",t==="out");
+  if(t==="out")initOutreach();
+}
+
+function applyAdminVis(){
+  isHassan=checkHassan();
+  ["t-bulk","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
+  $("t-zone").classList.toggle("h",!isHassan);
+  $("t-out").classList.toggle("h",!canAccessOutreach());
+}
+
+function renderZone(monthCount){
+  if(!isHassan)return;
+  const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),daysInMo=new Date(y,mo+1,0).getDate(),dayNow=now.getDate();
+  let totalWd=0,doneWd=0,remWd=0;
+  for(let d=1;d<=daysInMo;d++){if(new Date(y,mo,d).getDay()!==0){totalWd++;if(d<=dayNow)doneWd++;else remWd++}}
+  const exp=Math.round((TARGET_10K/Math.max(1,totalWd))*Math.max(1,doneWd));
+  const pacePct=(monthCount/Math.max(1,exp))*100;
+  const remSites=Math.max(0,TARGET_10K-monthCount);
+  const reqPace=Math.ceil(remSites/Math.max(1,remWd+(now.getDay()!==0?1:0)));
+  const col=pacePct>=80?"#16a34a":pacePct>=50?"#eab308":pacePct>=25?"#f97316":"#dc2626";
+  $("z-title").innerText=`Monthly Target (${capWords(now.toLocaleDateString("en-GB",{month:"long",year:"numeric"}))}): 10,000 Sites (Sundays Off)`;
+  $("z-badge").innerText=`${pacePct.toFixed(1)}% Pace`;$("z-badge").style.color=col;
+  $("z-done").innerText=`Completed: ${monthCount.toLocaleString()} Sites`;$("z-rem").innerText=`Remaining: ${remSites.toLocaleString()} Sites`;
+  $("z-bar").style.width=`${Math.min(100,Math.max(2,pacePct))}%`;$("z-bar").style.background=col;
+  $("z-exp").innerText=`Expected By Day ${dayNow}: ~${exp.toLocaleString()}`;$("z-days").innerText=`Working Days: ${doneWd} / ${totalWd}`;$("z-pace").innerText=`Required Pace: ~${reqPace}/Day`;
+  $("z-adv").innerText=monthCount>=exp?`On Track (${(monthCount-exp).toLocaleString()} Sites Ahead).`:`Behind Pace By ${(exp-monthCount).toLocaleString()} Sites — Aim For ~${reqPace}/Working Day.`;
+}
+
+async function init(usr){
+  u=usr;const em=(u.email||"").trim().toLowerCase();
+  realAdmin=em===ADMIN;isQamar=em===QAMAR;
+  if(!imp&&realAdmin)imp=canonName(localStorage.getItem(`zu_i_${u.id}`)||"").toLowerCase();
+  admin=realAdmin&&!imp;
+  $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
+  $("b-sw").classList.toggle("h",!realAdmin);$("b-back").classList.toggle("h",!(realAdmin&&imp));
+  $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
+  applyAdminVis();$("bm").value=disp();
+  if(admin)await loadMems();
+  tab(isQamar?"out":"add");await stats();load();
+}
+
+async function loadMems(){
+  const a=await allRows(()=>sb.from("sites").select("added_by"));
+  mems=[...new Set(a.map(r=>canonName(r.added_by)).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${m}</option>`).join("");
+}
+
+async function stats(){
+  applyAdminVis();
+  const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
+  const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
+  const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
+  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
+  const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
+  const mine=moRows.filter(r=>sameMember(r.added_by,hnd()));
+  const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at),0))}`;
+  const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
+  $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
+  $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
+  renderZone(mine.length);
+  if(admin){
+    const a=await allRows(()=>sb.from("sites").select("emails"));
+    $("k-s").innerText=a.length.toLocaleString();
+    $("k-e").innerText=a.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0).toLocaleString();
+  }
+}
+
+async function fetchDom(){
+  cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
+  lastDom=d;$("f-hint").innerText="Fetching...";
+  const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
+  $("f-hint").innerText="";
+  if(r?.ok){
+    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
+    if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
+  }
+}
+
+async function saveSite(){
+  cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And Valid Email Required.");
+  const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
+  if(ex)return msg("Domain Already Exists.");
+  const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
+  if(!alive)return msg("Domain Is Offline.");
+  const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
+  if(error)return msg(error.message);
+  $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);await stats();if(admin)await loadMems();load();
+}
+
+async function bulk(){
+  if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
+  const dm=canonName($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+  const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+  const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
+  let ok=0;
+  for(const r of raw){
+    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email),ph=cPh(r.phones||r.phone);
+    if(!dom||!em||seen.has(dom))continue;
+    const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
+    if(!alive)continue;
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
+    if(!error){ok++;seen.add(dom)}
+  }
+  msg(`Bulk Saved: ${ok}`,false);await stats();await loadMems();load();
+}
+
+async function chkDom(){
+  const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
+  if(!list.length)return load();
+  let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
+  resetActiveFilter();rows=vRows=[...f];page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${f.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+}
+
+async function load(){
+  resetActiveFilter();const selMem=$("qm")?.value||"";
+  const allFetched=await allRows(()=>{
+    let q=sb.from("sites").select("*").order("created_at",{ascending:false});
+    if(admin){if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z")}
+    else q=q.gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
+    return q;
+  });
+  rows=admin?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched):allFetched.filter(r=>sameMember(r.added_by,hnd()));
+  vRows=[...rows];page=1;render();
+}
+
+function getRowEmails(r){const list=cEm(r.emails).split(", ").filter(Boolean);return onlyActive?list.filter(e=>activeSet.has(e)):list}
+function inst(){
+  const q=$("qi").value.trim().toLowerCase();
+  let base=onlyActive?rows.filter(r=>getRowEmails(r).length>0):[...rows];
+  vRows=!q?base:base.filter(r=>`${r.domain} ${getRowEmails(r).join(", ")} ${r.phones} ${canonName(r.added_by)}`.toLowerCase().includes(q));
+  page=1;render();
+}
+
+async function checkDnsFast(dom,cache){
+  if(cache.has(dom))return cache.get(dom);
+  for(const t of["MX","A"]){
+    try{
+      const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),1500);
+      const res=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(dom)}&type=${t}`,{signal:ctrl.signal});
+      clearTimeout(tm);
+      if(res.ok){const j=await res.json();if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(dom,true);return true}}
+    }catch{}
+  }
+  cache.set(dom,false);return false;
+}
+
+async function filterActiveEmails(){
+  if(!vRows.length)return toast("No Rows Loaded");
+  const ems=[...new Set(vRows.flatMap(r=>cEm(r.emails).split(", ").filter(Boolean)))];
+  if(!ems.length)return toast("No Valid Emails");
+  let cache=new Map();try{cache=new Map(Object.entries(JSON.parse(localStorage.getItem(DNS_KEY)||"{}")))}catch{}
+  const doms=[...new Set(ems.map(e=>e.split("@")[1]).filter(Boolean))];
+  const todo=doms.filter(d=>!cache.has(d));
+  $("b-act").disabled=true;
+  for(let i=0;i<todo.length;i+=150){
+    const ch=todo.slice(i,i+150);
+    $("b-act").innerText=`Checking ${Math.min(i+ch.length,todo.length)}/${todo.length}...`;
+    await Promise.all(ch.map(d=>checkDnsFast(d,cache)));
+  }
+  if(todo.length)try{localStorage.setItem(DNS_KEY,JSON.stringify(Object.fromEntries(cache)))}catch{}
+  activeSet=new Set(ems.filter(e=>cache.get(e.split("@")[1])===true));
+  onlyActive=true;$("b-act").disabled=false;$("b-act").innerText=`Active (${activeSet.size})`;$("b-act-rst").classList.remove("h");
+  inst();toast(`Active Emails: ${activeSet.size}`);
+}
+
+function resetActiveFilter(){
+  onlyActive=false;activeSet.clear();
+  if($("b-act")){$("b-act").innerText="Active Emails Only";$("b-act").disabled=false}
+  if($("b-act-rst"))$("b-act-rst").classList.add("h");
+}
+
+async function del(id){if(!admin||!confirm("Delete?"))return;await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats()}
+
+function render(){
+  $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
+  const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));if(page>totalPages)page=totalPages;
+  const start=(page-1)*PER_PAGE,slice=vRows.slice(start,start+PER_PAGE);
+  const chips=(arr,l,cls="")=>arr.length?arr.map(x=>`<span class="chip ${cls}" onclick="cp('${x}','${l}')">${x}</span>`).join(""):"-";
+  $("tb").innerHTML=slice.map((r,i)=>{
+    const allowEdit=canEditRow(r);
+    const actBtns=allowEdit?`<div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button>${admin?`<button class="d" onclick="del('${r.id}')">Del</button>`:""}</div>`:`<span style="color:var(--m);font-size:12px">-</span>`;
+    return `<tr><td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>${admin?`<td>${canonName(r.added_by)}</td>`:""}<td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td><td>${chips(getRowEmails(r),"Email",onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
+  }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
+  $("pg-num").innerText=`Page ${page} / ${totalPages}`;
+  $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (${PER_PAGE} Per Page)`:"Showing 0 Records";
+  $("pg-prev").disabled=page<=1;$("pg-next").disabled=page>=totalPages;
+}
+
+function xl(){
+  if(!admin||!vRows.length)return;
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:getRowEmails(r).join(", "),Contacts:cPh(r.phones)})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function oAlert(t,type="okm"){const e=$("o-alert");if(!t){e.style.display="none";return}e.innerText=t;e.className="msg "+type;e.style.display="block"}
+function getWarmupInfo(ws){const days=Math.max(1,Math.floor((Date.now()-new Date(ws).getTime())/86400000)+1);return{days,cap:days<=7?50:days<=14?100:days<=21?200:400}}
+
+async function initOutreach(){
+  if(!canAccessOutreach())return;
+  const now=new Date();now.setMinutes(now.getMinutes()+2);
+  if(!$("o-start").value)$("o-start").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  if(!$("o-blabel").value)$("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")}`;
+  const[snd,tpl,bl,sites,qRows]=await Promise.all([
+    sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
+    sb.from("outreach_templates").select("*").order("created_at",{ascending:false}),
+    sb.from("outreach_blacklist").select("*"),
+    allRows(()=>sb.from("sites").select("domain,emails,created_at").order("created_at",{ascending:true})),
+    allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
+  ]);
+  oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));oSites=sites;oQueue=qRows;
+  const prev=$("o-sender").value;
+  $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s.warmup_start);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
+  if(prev&&oSenders.some(s=>s.email===prev))$("o-sender").value=prev;
+  updateOutreachStats();renderOutreachLogs();
+}
+
+function updateOutreachStats(){
+  const doms=new Set(),ems=new Set();
+  oSites.forEach(r=>{const d=cDom(r.domain);if(d)doms.add(d);cEm(r.emails).split(", ").filter(Boolean).forEach(e=>ems.add(e))});
+  $("o-tot").innerText=ems.size.toLocaleString();$("o-tot-dom").innerText=`${doms.size.toLocaleString()} Total Domains`;
+  $("o-sent").innerText=oQueue.filter(r=>r.status==="sent").length.toLocaleString();
+  $("o-pend").innerText=`${oQueue.filter(r=>r.status==="pending").length.toLocaleString()} Scheduled`;
+  $("o-rep").innerText=oQueue.filter(r=>r.status==="replied").length.toLocaleString();
+  $("o-bnc").innerText=`${oQueue.filter(r=>r.status==="bounced").length.toLocaleString()} Bounced`;
+  onSenderChange(false);
+}
+
+function onSenderChange(clearGroups=true){
+  if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[]}
+  const em=$("o-sender").value,s=oSenders.find(x=>x.email===em);
+  if(!s){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
+  const w=getWarmupInfo(s.warmup_start),td=new Date().toISOString().slice(0,10);
+  const used=oQueue.filter(r=>r.sender_email===em&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
+  $("o-cap").innerText=`${used} / ${w.cap}`;$("o-day").innerText=`Warm-Up Day ${w.days} (${Math.max(0,w.cap-used)} Remaining Today)`;
+}
+
+function openGmailModal(){$("gm-dt").value=new Date().toISOString().slice(0,10);renderGmailList();$("m-gm").classList.remove("h")}
+function renderGmailList(){$("gm-list").innerHTML=oSenders.map(s=>{const w=getWarmupInfo(s.warmup_start);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid var(--l);font-size:12px"><div><strong>${s.email}</strong><br><small>Start: ${s.warmup_start} (Day ${w.days}, Max ${w.cap}/day)</small></div><button class="d" style="padding:5px 9px" onclick="delGmailSender('${s.id}')">Remove</button></div>`}).join("")||"<small>No Gmail accounts added yet.</small>"}
+async function saveGmailSender(){
+  const email=$("gm-em").value.trim().toLowerCase(),app_password=$("gm-pw").value.trim(),sender_name=$("gm-nm").value.trim(),warmup_start=$("gm-dt").value||new Date().toISOString().slice(0,10);
+  if(!email.includes("@")||!app_password)return toast("Gmail & 16-Digit App Password Required");
+  const{error}=await sb.from("outreach_senders").upsert({email,app_password,sender_name,warmup_start,active:true},{onConflict:"email"});
+  if(error)return toast(error.message);
+  $("gm-em").value=$("gm-pw").value=$("gm-nm").value="";toast("Gmail Saved");await initOutreach();renderGmailList();
+}
+async function delGmailSender(id){if(!confirm("Remove this Gmail sender?"))return;await sb.from("outreach_senders").delete().eq("id",id);await initOutreach();renderGmailList()}
+
+function openBlacklistModal(){renderBlacklist();$("m-bl").classList.remove("h")}
+function renderBlacklist(){const arr=[...oBlacklist];$("bl-list").innerHTML=arr.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--l);font-size:12px"><span>${d}</span><button class="sec" style="padding:4px 8px" onclick="remBlacklist('${d}')">Unblock</button></div>`).join("")||"<small>No blacklisted domains.</small>"}
+async function addBlacklist(domArg){const d=cDom(domArg||$("bl-dom").value);if(!d)return;await sb.from("outreach_blacklist").upsert({domain:d,reason:"Unsubscribed"},{onConflict:"domain"});$("bl-dom").value="";oBlacklist.add(d);renderBlacklist();toast(`Blacklisted ${d}`)}
+async function remBlacklist(d){await sb.from("outreach_blacklist").delete().eq("domain",d);oBlacklist.delete(d);renderBlacklist()}
+
+async function syncRepliesNow(){
+  const sender_email=$("o-sender").value;toast("Checking Inbox For Replies & Bounces...");
+  const r=await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})}).then(x=>x.json()).catch(()=>null);
+  await initOutreach();if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Replies, ${r.bouncesFound} Bounces.`,"okm");
+}
+
+async function prepareOutreachGroups(){
+  oAlert("");const sender=$("o-sender").value,mode=$("o-mode").value,sObj=oSenders.find(x=>x.email===sender);
+  if(!sObj)return oAlert("Pehle '+ Gmail Accounts' se Gmail account add karein.","err");
+  if(mode==="reminder"){
+    await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:sender})}).catch(()=>{});
+    oQueue=await allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}));
+  }
+  const w=getWarmupInfo(sObj.warmup_start),schedDate=($("o-start").value||new Date().toISOString()).slice(0,10);
+  const maxAllowed=Math.max(0,w.cap-oQueue.filter(r=>r.sender_email===sender&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length);
+  if(!maxAllowed)return oAlert(`Is Gmail (${sender}) ki ${schedDate} ki limit (${w.cap}) poori ho chuki hai.`,"err");
+
+  const domainMap=new Map();
+  for(const row of oSites){
+    const dom=cDom(row.domain);if(!dom||oBlacklist.has(dom))continue;
+    const ems=cEm(row.emails).split(", ").filter(Boolean);if(!ems.length)continue;
+    if(!domainMap.has(dom))domainMap.set(dom,new Set());ems.forEach(e=>domainMap.get(dom).add(e));
+  }
+  const bounced=new Set(oQueue.filter(r=>r.status==="bounced").map(r=>r.recipient_email.toLowerCase()));
+  const candidates=[];let blockedByReply=0;
+  for(const[dom,emSet]of domainMap.entries()){
+    const valid=[...emSet].filter(e=>!bounced.has(e));if(!valid.length)continue;
+    const hist=oQueue.filter(r=>r.sender_email===sender&&r.domain===dom);
+    if(mode==="new"){if(!hist.length)candidates.push({domain:dom,emails:valid})}
+    else{if(hist.some(r=>r.status==="replied")){blockedByReply++;continue}if(hist.some(r=>r.status==="sent")&&!hist.some(r=>r.status==="pending"))candidates.push({domain:dom,emails:valid})}
+  }
+  if(mode==="reminder"&&blockedByReply)oAlert(`Alert: ${blockedByReply} domain(s) par reply aa chuka hai, reminder lock hai.`,"wrn");
+  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible domain baaqi nahi rahi.","wrn")}
+
+  const chosen=[];let total=0,skipped=0;
+  for(const item of candidates){if(total>=maxAllowed)break;if(total+item.emails.length<=maxAllowed){chosen.push(item);total+=item.emails.length}else skipped++}
+  oGroups=[];let cur={domains:[],emails:[]};
+  for(const item of chosen){
+    if(cur.emails.length>0&&cur.emails.length+item.emails.length>25){oGroups.push(cur);cur={domains:[],emails:[]}}
+    cur.domains.push(item.domain);item.emails.forEach(e=>cur.emails.push({domain:item.domain,email:e}));
+  }
+  if(cur.emails.length)oGroups.push(cur);
+  $("o-batch-info").innerText=`Selected: ${total} Emails (${chosen.length} Domains) in ${oGroups.length} Group(s) | ${skipped} Skipped`;
+  renderGroupsEditor();
+}
+
+function renderGroupsEditor(){
+  const opts='<option value="">-- Select Saved Subject & Email --</option>'+oTemplates.map(t=>`<option value="${t.id}">${t.title} — ${t.subject}</option>`).join("");
+  $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>`<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains)</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject ({domain})</label><input id="g-sub-${idx}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="Pitch Group ${idx+1}"/></div></div><div style="margin-top:8px"><label>Body ({domain})</label><textarea id="g-body-${idx}"></textarea></div></div>`).join("");
+  $("o-sched-bar").classList.remove("h");
+}
+function applySavedTemplate(idx,id){const t=oTemplates.find(x=>String(x.id)===String(id));if(t){$(`g-sub-${idx}`).value=t.subject;$(`g-body-${idx}`).value=t.body}}
+
+async function scheduleAllGroups(){
+  const sender=$("o-sender").value,mode=$("o-mode").value,batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`,startVal=$("o-start").value;
+  if(!sender||!startVal||!oGroups.length)return;
+  for(let i=0;i<oGroups.length;i++)if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
+  $("o-go-btn").disabled=true;
+  for(let i=0;i<oGroups.length;i++){
+    const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim(),title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
+    if(!oTemplates.some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
+  }
+  let cursorMs=new Date(startVal).getTime();const payload=[];
+  for(let i=0;i<oGroups.length;i++){
+    const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim();
+    for(const item of oGroups[i].emails){
+      payload.push({sender_email:sender,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,subject:sub,body,is_reminder:mode==="reminder",scheduled_at:new Date(cursorMs).toISOString(),status:"pending"});
+      cursorMs+=60000+Math.floor(Math.random()*30001);
+    }
+  }
+  for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
+  $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
+  await initOutreach();oAlert(`Success! ${payload.length} emails schedule ho gayi hain.`,"okm");
+}
+
+function renderOutreachLogs(){
+  const q=($("o-q")?.value||"").trim().toLowerCase(),st=$("o-st-flt")?.value||"";
+  const badge=s=>s==="sent"?'<span class="badge b-sent">Sent</span>':s==="replied"?'<span class="badge b-rep">Replied</span>':s==="bounced"?'<span class="badge b-bnc">Bounced</span>':s==="locked"?'<span class="badge b-lock">Locked</span>':'<span class="badge b-pend">Scheduled</span>';
+  const list=oQueue.filter(r=>(!st||r.status===st)&&(!q||`${r.sender_email} ${r.domain} ${r.recipient_email} ${r.batch_label||""} ${r.status}`.toLowerCase().includes(q))).slice(0,150);
+  $("o-tb").innerHTML=list.map(r=>`<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td>${r.recipient_email}</td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
+}
+
+async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
+</script>
 </body>
 </html>
