@@ -27,8 +27,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.okm{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.wrn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
 .tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
-.chip{display:inline-block;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
 .chip.act-ok{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;font-weight:700}
+.chip-x{border:0;background:none;color:var(--d);font-weight:800;padding:0 2px;font-size:13px;line-height:1;cursor:pointer}
 .pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
 .mbox{background:var(--card);max-width:460px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
@@ -182,7 +183,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div id="s-out" class="panel h">
       <div class="top" style="margin-bottom:12px">
         <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">21-Day Warm-Up (Days 1–7: 50/day → 100 → 200 → 400) | 4 Auto-Templates | 60–90s Gap</div></div>
-        <div class="act"><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
+        <div class="act"><button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
       </div>
       <div class="kpis">
         <div class="kpi"><small>Total Valid Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
@@ -313,6 +314,23 @@ async function saveEdit(){
   const up=data||{id,added_by,domain,emails,phones};
   rows=rows.map(r=>String(r.id)===String(id)?{...r,...up}:r);vRows=vRows.map(r=>String(r.id)===String(id)?{...r,...up}:r);
   closeEdit();render();await stats();if(admin)await loadMems();toast(`Updated ${domain}`);
+}
+
+async function removeSingleEmail(id,targetEmail){
+  const orig=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  if(!orig||!canEditRow(orig))return toast("Not Authorized");
+  const remaining=cEm(orig.emails).split(", ").filter(e=>e&&e.toLowerCase()!==String(targetEmail).toLowerCase());
+  if(!remaining.length){
+    if(!admin)return toast("At Least One Valid Email Must Remain");
+    if(!confirm(`Remove last email (${targetEmail}) and delete row for ${orig.domain}?`))return;
+    return del(id);
+  }
+  const nextEmails=remaining.join(", ");
+  const{error}=await sb.from("sites").update({emails:nextEmails}).eq("id",id);
+  if(error)return msg(error.message);
+  rows=rows.map(r=>String(r.id)===String(id)?{...r,emails:nextEmails}:r);
+  vRows=vRows.map(r=>String(r.id)===String(id)?{...r,emails:nextEmails}:r);
+  render();if(admin)await stats();toast(`Removed ${targetEmail}`);
 }
 
 function goPage(p){page=Math.min(Math.max(1,p),Math.max(1,Math.ceil(vRows.length/PER_PAGE)));render();$("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -560,6 +578,14 @@ function resetActiveFilter(){
 
 async function del(id){if(!admin||!confirm("Delete?"))return;await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats()}
 
+function renderEmailChips(rowId,arr,cls=""){
+  if(!arr.length)return"-";
+  return arr.map(x=>{
+    const safe=String(x).replace(/'/g,"\\'");
+    return `<span class="chip ${cls}" onclick="cp('${safe}','Email')">${x}<button type="button" class="chip-x" title="Remove Email" onclick="event.stopPropagation();removeSingleEmail('${rowId}','${safe}')">&times;</button></span>`;
+  }).join("");
+}
+
 function render(){
   $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));if(page>totalPages)page=totalPages;
@@ -568,7 +594,7 @@ function render(){
   $("tb").innerHTML=slice.map((r,i)=>{
     const allowEdit=canEditRow(r);
     const actBtns=allowEdit?`<div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button>${admin?`<button class="d" onclick="del('${r.id}')">Del</button>`:""}</div>`:`<span style="color:var(--m);font-size:12px">-</span>`;
-    return `<tr><td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>${admin?`<td>${canonName(r.added_by)}</td>`:""}<td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td><td>${chips(getRowEmails(r),"Email",onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
+    return `<tr><td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>${admin?`<td>${canonName(r.added_by)}</td>`:""}<td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td><td>${renderEmailChips(r.id,getRowEmails(r),onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
   }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
   $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (${PER_PAGE} Per Page)`:"Showing 0 Records";
@@ -656,6 +682,20 @@ function openBlacklistModal(){renderBlacklist();$("m-bl").classList.remove("h")}
 function renderBlacklist(){const arr=[...oBlacklist];$("bl-list").innerHTML=arr.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--l);font-size:12px"><span>${d}</span><button class="sec" style="padding:4px 8px" onclick="remBlacklist('${d}')">Unblock</button></div>`).join("")||"<small>No blacklisted domains.</small>"}
 async function addBlacklist(domArg){const d=cDom(domArg||$("bl-dom").value);if(!d)return;await sb.from("outreach_blacklist").upsert({domain:d,reason:"Unsubscribed"},{onConflict:"domain"});$("bl-dom").value="";oBlacklist.add(d);renderBlacklist();toast(`Blacklisted ${d}`)}
 async function remBlacklist(d){await sb.from("outreach_blacklist").delete().eq("domain",d);oBlacklist.delete(d);renderBlacklist()}
+
+async function sendDueNow(){
+  if(!canAccessOutreach())return;
+  $("b-send-now").disabled=true;toast("Triggering Due Outreach Sender...");
+  try{
+    const r=await fetch("/api/outreach-send").then(x=>x.json());
+    await initOutreach();
+    if(r?.ok)oAlert(`Sender Ran: ${r.sent||0} email(s) processed.`,"okm");
+    else oAlert(r?.error||"Backend /api/outreach-send not reachable.","err");
+  }catch{
+    oAlert("Backend /api/outreach-send not configured yet.","err");
+  }
+  $("b-send-now").disabled=false;
+}
 
 async function syncRepliesNow(){
   const sender_email=$("o-sender").value;toast("Checking Inbox For Replies & Bounces...");
@@ -759,6 +799,8 @@ function renderOutreachLogs(){
 }
 
 async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
+
+setInterval(()=>{if(canAccessOutreach()&&oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date()))fetch("/api/outreach-send").then(r=>r.json()).then(j=>{if(j?.sent>0)initOutreach()}).catch(()=>{})},30000);
 </script>
 </body>
 </html>
