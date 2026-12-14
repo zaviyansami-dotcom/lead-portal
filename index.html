@@ -14,7 +14,7 @@
 .top{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--l)}
 .col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
 input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:var(--s);color:var(--ink);font-family:inherit;font-size:13px}
-textarea{min-height:90px;resize:vertical}
+textarea{min-height:110px;resize:vertical}
 button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
@@ -60,10 +60,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
 <div id="m-gm" class="mod h"><div class="mbox">
   <h3 style="margin:0 0 10px">Manage Gmail Outreach Accounts</h3>
-  <label>Gmail Address</label><input id="gm-em" placeholder="samikamal28071991@gmail.com"/>
+  <label>Gmail Address</label><input id="gm-em" placeholder="zaviyansami@gmail.com"/>
   <label style="margin-top:8px">16-Digit Google App Password</label><input id="gm-pw" placeholder="xxxx xxxx xxxx xxxx"/>
   <label style="margin-top:8px">Sender Display Name (Optional)</label><input id="gm-nm" placeholder="Sami Kamal"/>
-  <label style="margin-top:8px">Warm-Up Start Date (Day 1 = 50/day)</label><input type="date" id="gm-dt"/>
+  <label style="margin-top:8px">Warm-Up Start Date (Day 1 = 50/day For 7 Days)</label><input type="date" id="gm-dt"/>
   <div class="act" style="margin-top:12px"><button class="ok" onclick="saveGmailSender()">Save Gmail Account</button><button class="sec" onclick="$('m-gm').classList.add('h')">Close</button></div>
   <div id="gm-list" style="margin-top:14px;max-height:180px;overflow:auto"></div>
 </div></div>
@@ -181,7 +181,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-out" class="panel h">
       <div class="top" style="margin-bottom:12px">
-        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">21-Day Warm-Up (50 → 100 → 200 → 400) | Complete Domain Rule | 60–90s Gap</div></div>
+        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">21-Day Warm-Up (Days 1–7: 50/day → 100 → 200 → 400) | Complete Domain Rule | 60–90s Gap</div></div>
         <div class="act"><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
       </div>
       <div class="kpis">
@@ -198,7 +198,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
           <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
           <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
         </div>
-        <div class="act" style="margin-top:10px"><button onclick="prepareOutreachGroups()">Load Next Eligible Batch</button><small id="o-batch-info" style="font-weight:700;color:var(--m)"></small></div>
+        <div class="act" style="margin-top:10px">
+          <button onclick="prepareOutreachGroups()">Load Next Eligible Batch</button>
+          <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
+          <small id="o-batch-info" style="font-weight:700;color:var(--m)"></small>
+        </div>
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
       <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
@@ -222,10 +226,17 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const ADMIN="sami@zaviyanteam.com", QAMAR="qamar@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com";
 const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85, DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache_v1";
+const DEFAULT_PITCH={
+  title:"Guest Post Outreach (Default)",
+  subject:"Content collaboration with {domain}",
+  body:"Hi Team at {domain},\n\nI hope you're doing well.\n\nI came across {domain} and really liked the quality of your content. I’m reaching out on behalf of a few reputable brands looking to publish well-researched, helpful articles on relevant websites like yours.\n\nDo you accept sponsored or guest posts on {domain}? If yes, please share your publishing guidelines and rates.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+};
+
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
 
 const $=id=>document.getElementById(id);
+const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
@@ -448,7 +459,7 @@ async function saveSite(){
 
 async function bulk(){
   if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
-  const dm=canonName($("bm").value||disp()),dt=($("bd").value||new Date().toISOString().slice(0,10))+"T12:00:00.000Z";
+  const dm=canonName($("bm").value||disp()),dt=($("bd").value||localYMD())+"T12:00:00.000Z";
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
@@ -476,7 +487,7 @@ async function load(){
   const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
     if(admin){if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z")}
-    else q=q.gte("created_at",new Date().toISOString().slice(0,10)+"T00:00:00.000Z");
+    else q=q.gte("created_at",localYMD()+"T00:00:00.000Z");
     return q;
   });
   rows=admin?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched):allFetched.filter(r=>sameMember(r.added_by,hnd()));
@@ -549,11 +560,29 @@ function render(){
 function xl(){
   if(!admin||!vRows.length)return;
   const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:getRowEmails(r).join(", "),Contacts:cPh(r.phones)})));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${new Date().toISOString().slice(0,10)}.xlsx`);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${localYMD()}.xlsx`);
 }
 
 function oAlert(t,type="okm"){const e=$("o-alert");if(!t){e.style.display="none";return}e.innerText=t;e.className="msg "+type;e.style.display="block"}
-function getWarmupInfo(ws){const days=Math.max(1,Math.floor((Date.now()-new Date(ws).getTime())/86400000)+1);return{days,cap:days<=7?50:days<=14?100:days<=21?200:400}}
+function getWarmupInfo(senderObj){
+  const email=senderObj?.email||"";
+  const senderLogs=oQueue.filter(r=>r.sender_email===email&&(r.status==="sent"||r.status==="pending"||r.status==="replied"||r.status==="bounced"));
+  let baseStr=senderObj?.warmup_start||localYMD();
+  if(!senderLogs.length&&baseStr<localYMD())baseStr=localYMD();
+  const baseMs=new Date(baseStr+"T00:00:00").getTime();
+  const days=Math.max(1,Math.floor((Date.now()-baseMs)/86400000)+1);
+  return{days,cap:days<=7?50:days<=14?100:days<=21?200:400,startDate:baseStr};
+}
+
+async function resetWarmupToToday(){
+  const em=$("o-sender").value;
+  if(!em)return toast("Select Gmail First");
+  const todayStr=localYMD();
+  const{error}=await sb.from("outreach_senders").update({warmup_start:todayStr}).eq("email",em);
+  if(error)return oAlert(error.message,"err");
+  await initOutreach();
+  oAlert(`Warm-Up Reset: ${em} aaj (${todayStr}) se Day 1 (7 din × 50 emails/day) par set ho gaya hai.`,"okm");
+}
 
 async function initOutreach(){
   if(!canAccessOutreach())return;
@@ -569,7 +598,7 @@ async function initOutreach(){
   ]);
   oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));oSites=sites;oQueue=qRows;
   const prev=$("o-sender").value;
-  $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s.warmup_start);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
+  $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
   if(prev&&oSenders.some(s=>s.email===prev))$("o-sender").value=prev;
   updateOutreachStats();renderOutreachLogs();
 }
@@ -589,15 +618,15 @@ function onSenderChange(clearGroups=true){
   if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[]}
   const em=$("o-sender").value,s=oSenders.find(x=>x.email===em);
   if(!s){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
-  const w=getWarmupInfo(s.warmup_start),td=new Date().toISOString().slice(0,10);
+  const w=getWarmupInfo(s),td=localYMD();
   const used=oQueue.filter(r=>r.sender_email===em&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
   $("o-cap").innerText=`${used} / ${w.cap}`;$("o-day").innerText=`Warm-Up Day ${w.days} (${Math.max(0,w.cap-used)} Remaining Today)`;
 }
 
-function openGmailModal(){$("gm-dt").value=new Date().toISOString().slice(0,10);renderGmailList();$("m-gm").classList.remove("h")}
-function renderGmailList(){$("gm-list").innerHTML=oSenders.map(s=>{const w=getWarmupInfo(s.warmup_start);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid var(--l);font-size:12px"><div><strong>${s.email}</strong><br><small>Start: ${s.warmup_start} (Day ${w.days}, Max ${w.cap}/day)</small></div><button class="d" style="padding:5px 9px" onclick="delGmailSender('${s.id}')">Remove</button></div>`}).join("")||"<small>No Gmail accounts added yet.</small>"}
+function openGmailModal(){$("gm-dt").value=localYMD();renderGmailList();$("m-gm").classList.remove("h")}
+function renderGmailList(){$("gm-list").innerHTML=oSenders.map(s=>{const w=getWarmupInfo(s);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid var(--l);font-size:12px"><div><strong>${s.email}</strong><br><small>Start: ${w.startDate} (Day ${w.days}, Max ${w.cap}/day)</small></div><button class="d" style="padding:5px 9px" onclick="delGmailSender('${s.id}')">Remove</button></div>`}).join("")||"<small>No Gmail accounts added yet.</small>"}
 async function saveGmailSender(){
-  const email=$("gm-em").value.trim().toLowerCase(),app_password=$("gm-pw").value.trim(),sender_name=$("gm-nm").value.trim(),warmup_start=$("gm-dt").value||new Date().toISOString().slice(0,10);
+  const email=$("gm-em").value.trim().toLowerCase(),app_password=$("gm-pw").value.trim(),sender_name=$("gm-nm").value.trim(),warmup_start=$("gm-dt").value||localYMD();
   if(!email.includes("@")||!app_password)return toast("Gmail & 16-Digit App Password Required");
   const{error}=await sb.from("outreach_senders").upsert({email,app_password,sender_name,warmup_start,active:true},{onConflict:"email"});
   if(error)return toast(error.message);
@@ -623,7 +652,7 @@ async function prepareOutreachGroups(){
     await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:sender})}).catch(()=>{});
     oQueue=await allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}));
   }
-  const w=getWarmupInfo(sObj.warmup_start),schedDate=($("o-start").value||new Date().toISOString()).slice(0,10);
+  const w=getWarmupInfo(sObj),schedDate=($("o-start").value||localYMD()).slice(0,10);
   const maxAllowed=Math.max(0,w.cap-oQueue.filter(r=>r.sender_email===sender&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length);
   if(!maxAllowed)return oAlert(`Is Gmail (${sender}) ki ${schedDate} ki limit (${w.cap}) poori ho chuki hai.`,"err");
 
@@ -658,7 +687,9 @@ async function prepareOutreachGroups(){
 
 function renderGroupsEditor(){
   const opts='<option value="">-- Select Saved Subject & Email --</option>'+oTemplates.map(t=>`<option value="${t.id}">${t.title} — ${t.subject}</option>`).join("");
-  $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>`<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains)</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject ({domain})</label><input id="g-sub-${idx}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="Pitch Group ${idx+1}"/></div></div><div style="margin-top:8px"><label>Body ({domain})</label><textarea id="g-body-${idx}"></textarea></div></div>`).join("");
+  const defSub=oTemplates[0]?.subject||DEFAULT_PITCH.subject;
+  const defBody=oTemplates[0]?.body||DEFAULT_PITCH.body;
+  $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>`<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains)</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject ({domain})</label><input id="g-sub-${idx}" value="${defSub.replace(/"/g,'&quot;')}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="Pitch Group ${idx+1}"/></div></div><div style="margin-top:8px"><label>Body ({domain}) — No Sheet Links On First Email</label><textarea id="g-body-${idx}">${defBody}</textarea></div></div>`).join("");
   $("o-sched-bar").classList.remove("h");
 }
 function applySavedTemplate(idx,id){const t=oTemplates.find(x=>String(x.id)===String(id));if(t){$(`g-sub-${idx}`).value=t.subject;$(`g-body-${idx}`).value=t.body}}
@@ -668,6 +699,13 @@ async function scheduleAllGroups(){
   if(!sender||!startVal||!oGroups.length)return;
   for(let i=0;i<oGroups.length;i++)if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
   $("o-go-btn").disabled=true;
+
+  const sObj=oSenders.find(x=>x.email===sender);
+  if(sObj&&!oQueue.some(r=>r.sender_email===sender)){
+    const schedDay=startVal.slice(0,10);
+    await sb.from("outreach_senders").update({warmup_start:schedDay}).eq("email",sender);
+  }
+
   for(let i=0;i<oGroups.length;i++){
     const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim(),title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
     if(!oTemplates.some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
@@ -682,7 +720,7 @@ async function scheduleAllGroups(){
   }
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} emails schedule ho gayi hain.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} emails schedule ho gayi hain. System off ho ya on, har email 60–90s ke gap se khud chali jayegi.`,"okm");
 }
 
 function renderOutreachLogs(){
