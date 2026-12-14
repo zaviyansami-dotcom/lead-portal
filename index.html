@@ -333,6 +333,16 @@ async function removeSingleEmail(id,targetEmail){
   render();if(admin)await stats();toast(`Removed ${targetEmail}`);
 }
 
+async function removeQueueItem(id,emailAddr){
+  if(!canAccessOutreach())return;
+  if(!confirm(`Remove ${emailAddr} from outreach queue?`))return;
+  const{error}=await sb.from("outreach_queue").delete().eq("id",id);
+  if(error)return oAlert(error.message,"err");
+  oQueue=oQueue.filter(r=>String(r.id)!==String(id));
+  updateOutreachStats();renderOutreachLogs();
+  toast(`Removed ${emailAddr}`);
+}
+
 function goPage(p){page=Math.min(Math.max(1,p),Math.max(1,Math.ceil(vRows.length/PER_PAGE)));render();$("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"})}
 async function allRows(fn){let out=[],f=0;while(true){const{data,error}=await fn().range(f,f+999);if(error||!data?.length)break;out.push(...data);if(data.length<1000)break;f+=1000}return out}
 
@@ -795,7 +805,10 @@ function renderOutreachLogs(){
   const q=($("o-q")?.value||"").trim().toLowerCase(),st=$("o-st-flt")?.value||"";
   const badge=s=>s==="sent"?'<span class="badge b-sent">Sent</span>':s==="replied"?'<span class="badge b-rep">Replied</span>':s==="bounced"?'<span class="badge b-bnc">Bounced</span>':s==="locked"?'<span class="badge b-lock">Locked</span>':'<span class="badge b-pend">Scheduled</span>';
   const list=oQueue.filter(r=>(!st||r.status===st)&&(!q||`${r.sender_email} ${r.domain} ${r.recipient_email} ${r.batch_label||""} ${r.status}`.toLowerCase().includes(q))).slice(0,150);
-  $("o-tb").innerHTML=list.map(r=>`<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td>${r.recipient_email}</td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
+  $("o-tb").innerHTML=list.map(r=>{
+    const safeEm=String(r.recipient_email||"").replace(/'/g,"\\'");
+    return `<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td><span class="chip" onclick="cp('${safeEm}','Email')">${r.recipient_email}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${r.id}','${safeEm}')">&times;</button></span></td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`;
+  }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
 async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
