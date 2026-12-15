@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <div id="a-flt" class="h">
         <div class="row">
           <div class="col"><label>Check Domain(S)</label><input id="qd" placeholder="A.Com, B.Com" onkeydown="if(event.key==='Enter')chkDom()"/></div>
-          <div class="col act" style="align-items:flex-end"><button onclick="chkDom()">Check</button><button class="sec" onclick="load()">Reset</button></div>
+          <div class="col act" style="align-items:flex-end"><button onclick="chkDom()">Check</button><button class="sec" onclick="resetFiltersAndLoad()">Reset</button></div>
         </div>
         <div id="d-res" class="msg"></div>
         <div class="row">
@@ -254,7 +254,7 @@ const GROUP_PITCHES=[
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
-let syncedSitesCount=0, syncedEmailsCount=0;
+let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false;
 
 const $=id=>document.getElementById(id);
 const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -332,6 +332,13 @@ async function purgeDeadSiteRow(rowId,domainName){
   rows=rows.filter(r=>String(r.id)!==String(rowId));
   vRows=vRows.filter(r=>String(r.id)!==String(rowId));
   oSites=oSites.filter(r=>String(r.id)!==String(rowId));
+}
+
+function getAgencySummary(list){
+  const validRows=(list||[]).filter(r=>cEm(r.emails).length>0);
+  const sitesCount=validRows.length;
+  const emailsCount=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+  return{validRows,sitesCount,emailsCount};
 }
 
 function applyUnifiedCountsToUI(){
@@ -552,9 +559,9 @@ async function stats(){
   renderZone(mine.length);
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("emails"));
-    const validRows=a.filter(r=>cEm(r.emails).length>0);
-    syncedSitesCount=validRows.length;
-    syncedEmailsCount=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+    const s=getAgencySummary(a);
+    syncedSitesCount=s.sitesCount;
+    syncedEmailsCount=s.emailsCount;
     applyUnifiedCountsToUI();
   }
 }
@@ -612,16 +619,27 @@ async function bulk(){
 
 async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
-  if(!list.length)return load();
+  if(!list.length)return resetFiltersAndLoad();
   let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
-  resetActiveFilter();rows=vRows=f.filter(r=>cEm(r.emails).length>0);page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${rows.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+  resetActiveFilter();isFilteredView=true;rows=vRows=f.filter(r=>cEm(r.emails).length>0);page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${rows.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+}
+
+function resetFiltersAndLoad(){
+  if($("qd"))$("qd").value="";
+  if($("qm"))$("qm").value="";
+  if($("qf"))$("qf").value="";
+  if($("qt"))$("qt").value="";
+  if($("qi"))$("qi").value="";
+  if($("d-res"))$("d-res").style.display="none";
+  load();
 }
 
 async function load(){
-  resetActiveFilter();const selMem=$("qm")?.value||"";
+  resetActiveFilter();const selMem=$("qm")?.value||"",fromVal=$("qf")?.value||"",toVal=$("qt")?.value||"";
+  isFilteredView=Boolean(admin&&(selMem||fromVal||toVal));
   const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
-    if(admin){if($("qf").value)q=q.gte("created_at",$("qf").value+"T00:00:00.000Z");if($("qt").value)q=q.lte("created_at",$("qt").value+"T23:59:59.999Z")}
+    if(admin){if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z")}
     else q=q.gte("created_at",localYMD()+"T00:00:00.000Z");
     return q;
   });
@@ -679,8 +697,11 @@ function renderEmailChips(rowId,arr,cls=""){
 }
 
 function render(){
-  const totalEmails=vRows.reduce((s,r)=>s+getRowEmails(r).length,0);
-  $("sum").innerText=`${vRows.length.toLocaleString()} Sites | ${totalEmails.toLocaleString()} Emails | ${dur(vRows.length)}`;
+  const hasSearch=Boolean(($("qi")?.value||"").trim());
+  const showSyncedAll=admin&&!isFilteredView&&!onlyActive&&!hasSearch&&syncedSitesCount>0;
+  const dispSites=showSyncedAll?syncedSitesCount:vRows.length;
+  const dispEmails=showSyncedAll?syncedEmailsCount:vRows.reduce((s,r)=>s+getRowEmails(r).length,0);
+  $("sum").innerText=`${dispSites.toLocaleString()} Sites | ${dispEmails.toLocaleString()} Emails | ${dur(dispSites)}`;
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));if(page>totalPages)page=totalPages;
   const start=(page-1)*PER_PAGE,slice=vRows.slice(start,start+PER_PAGE);
   const chips=(arr,l,cls="")=>arr.length?arr.map(x=>`<span class="chip ${cls}" onclick="cp('${x}','${l}')">${x}</span>`).join(""):"-";
@@ -734,9 +755,10 @@ async function initOutreach(){
     allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
   ]);
   oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
-  oSites=sites.filter(r=>cEm(r.emails).length>0);
-  syncedSitesCount=oSites.length;
-  syncedEmailsCount=oSites.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+  const summary=getAgencySummary(sites);
+  oSites=summary.validRows;
+  syncedSitesCount=summary.sitesCount;
+  syncedEmailsCount=summary.emailsCount;
   oQueue=qRows;
   const prev=$("o-sender").value;
   $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
@@ -831,9 +853,10 @@ async function prepareOutreachGroups(){
     if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
   if($("o-load-btn"))$("o-load-btn").disabled=false;
-  oSites=oSites.filter(r=>cEm(r.emails).length>0);
-  syncedSitesCount=oSites.length;
-  syncedEmailsCount=oSites.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+  const summary=getAgencySummary(oSites);
+  oSites=summary.validRows;
+  syncedSitesCount=summary.sitesCount;
+  syncedEmailsCount=summary.emailsCount;
   updateOutreachStats();
   if(purgedDomains&&admin)await stats();
   if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible live domain baaqi nahi rahi.","wrn")}
