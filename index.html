@@ -160,6 +160,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
         <div class="col"><input id="qi" placeholder="Instant Filter Loaded Rows..." oninput="inst()"/></div>
         <div class="act">
           <button class="w" id="b-act" onclick="filterActiveEmails()">Active Emails Only</button>
+          <button class="d" id="b-clean-dns" onclick="cleanDeadDnsAndDomains()">Clean Dead DNS &amp; Domains</button>
           <button class="sec h" id="b-act-rst" onclick="resetActiveFilter()">Show All</button>
         </div>
         <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0 Emails | 0s</strong></div>
@@ -331,6 +332,35 @@ async function purgeDeadSiteRow(rowId,domainName){
   vRows=vRows.filter(r=>String(r.id)!==String(rowId));
 }
 
+async function cleanDeadDnsAndDomains(){
+  if(!admin)return toast("Admin Only");
+  if(!vRows.length)return toast("No Rows Loaded");
+  if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails from ${vRows.length} loaded rows?`))return;
+  $("b-clean-dns").disabled=true;
+  let removedEmails=0,deletedDomains=0;
+  const targetList=[...vRows];
+  for(let i=0;i<targetList.length;i++){
+    const r=targetList[i];
+    const cleanEms=cEm(r.emails).split(", ").filter(Boolean);
+    const liveEms=await filterLiveEmails(cleanEms);
+    removedEmails+=Math.max(0,cleanEms.length-liveEms.length);
+    if(!liveEms.length){
+      await purgeDeadSiteRow(r.id,r.domain);
+      deletedDomains++;
+    }else if(liveEms.join(", ")!==cleanEms.join(", ")){
+      const nextStr=liveEms.join(", ");
+      await sb.from("sites").update({emails:nextStr}).eq("id",r.id);
+      rows=rows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
+      vRows=vRows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
+    }
+    if((i+1)%25===0||i+1===targetList.length)$("b-clean-dns").innerText=`Cleaning ${i+1}/${targetList.length}...`;
+  }
+  $("b-clean-dns").disabled=false;
+  $("b-clean-dns").innerText="Clean Dead DNS & Domains";
+  render();await stats();
+  toast(`Removed ${removedEmails} Dead Emails & Deleted ${deletedDomains} Domains`);
+}
+
 function openEdit(id){
   const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
   if(!r)return toast("Record Not Found");
@@ -456,7 +486,7 @@ function tab(t){
 
 function applyAdminVis(){
   isHassan=checkHassan();
-  ["t-bulk","a-flt","k-as","k-ae","hm"].forEach(id=>$(id).classList.toggle("h",!admin));
+  ["t-bulk","a-flt","k-as","k-ae","hm","b-clean-dns"].forEach(id=>$(id).classList.toggle("h",!admin));
   $("t-zone").classList.toggle("h",!isHassan);
   $("t-out").classList.toggle("h",!canAccessOutreach());
 }
