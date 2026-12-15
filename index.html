@@ -254,6 +254,7 @@ const GROUP_PITCHES=[
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
+let syncedSitesCount=0, syncedEmailsCount=0;
 
 const $=id=>document.getElementById(id);
 const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -330,17 +331,24 @@ async function purgeDeadSiteRow(rowId,domainName){
   if(domainName)await sb.from("outreach_queue").delete().eq("domain",domainName);
   rows=rows.filter(r=>String(r.id)!==String(rowId));
   vRows=vRows.filter(r=>String(r.id)!==String(rowId));
+  oSites=oSites.filter(r=>String(r.id)!==String(rowId));
+}
+
+function applyUnifiedCountsToUI(){
+  if($("k-s"))$("k-s").innerText=syncedSitesCount.toLocaleString();
+  if($("k-e"))$("k-e").innerText=syncedEmailsCount.toLocaleString();
+  if($("o-tot"))$("o-tot").innerText=syncedEmailsCount.toLocaleString();
+  if($("o-tot-dom"))$("o-tot-dom").innerText=`${syncedSitesCount.toLocaleString()} Total Domains`;
 }
 
 async function cleanDeadDnsAndDomains(){
   if(!admin)return toast("Admin Only");
-  if(!vRows.length)return toast("No Rows Loaded");
-  if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails from ${vRows.length} loaded rows?`))return;
+  if(!confirm("Clean dead DNS emails and delete domains with 0 live emails across all sites?"))return;
   $("b-clean-dns").disabled=true;
+  const allSites=await allRows(()=>sb.from("sites").select("id,domain,emails").order("created_at",{ascending:false}));
   let removedEmails=0,deletedDomains=0;
-  const targetList=[...vRows];
-  for(let i=0;i<targetList.length;i++){
-    const r=targetList[i];
+  for(let i=0;i<allSites.length;i++){
+    const r=allSites[i];
     const cleanEms=cEm(r.emails).split(", ").filter(Boolean);
     const liveEms=await filterLiveEmails(cleanEms);
     removedEmails+=Math.max(0,cleanEms.length-liveEms.length);
@@ -353,11 +361,12 @@ async function cleanDeadDnsAndDomains(){
       rows=rows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
       vRows=vRows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
     }
-    if((i+1)%25===0||i+1===targetList.length)$("b-clean-dns").innerText=`Cleaning ${i+1}/${targetList.length}...`;
+    if((i+1)%50===0||i+1===allSites.length)$("b-clean-dns").innerText=`Cleaning ${i+1}/${allSites.length}...`;
   }
   $("b-clean-dns").disabled=false;
   $("b-clean-dns").innerText="Clean Dead DNS & Domains";
-  render();await stats();
+  await stats();
+  render();
   toast(`Removed ${removedEmails} Dead Emails & Deleted ${deletedDomains} Domains`);
 }
 
@@ -544,8 +553,9 @@ async function stats(){
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("emails"));
     const validRows=a.filter(r=>cEm(r.emails).length>0);
-    $("k-s").innerText=validRows.length.toLocaleString();
-    $("k-e").innerText=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0).toLocaleString();
+    syncedSitesCount=validRows.length;
+    syncedEmailsCount=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+    applyUnifiedCountsToUI();
   }
 }
 
@@ -725,6 +735,8 @@ async function initOutreach(){
   ]);
   oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   oSites=sites.filter(r=>cEm(r.emails).length>0);
+  syncedSitesCount=oSites.length;
+  syncedEmailsCount=oSites.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
   oQueue=qRows;
   const prev=$("o-sender").value;
   $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
@@ -733,10 +745,7 @@ async function initOutreach(){
 }
 
 function updateOutreachStats(){
-  let totalEmails=0;
-  oSites.forEach(r=>{totalEmails+=cEm(r.emails).split(", ").filter(Boolean).length});
-  $("o-tot").innerText=totalEmails.toLocaleString();
-  $("o-tot-dom").innerText=`${oSites.length.toLocaleString()} Total Domains`;
+  applyUnifiedCountsToUI();
   $("o-sent").innerText=oQueue.filter(r=>r.status==="sent").length.toLocaleString();
   $("o-pend").innerText=`${oQueue.filter(r=>r.status==="pending").length.toLocaleString()} Scheduled`;
   $("o-rep").innerText=oQueue.filter(r=>r.status==="replied").length.toLocaleString();
@@ -822,11 +831,11 @@ async function prepareOutreachGroups(){
     if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
   if($("o-load-btn"))$("o-load-btn").disabled=false;
-  if(purgedDomains){
-    oSites=oSites.filter(r=>cEm(r.emails).length>0);
-    updateOutreachStats();
-    if(admin)await stats();
-  }
+  oSites=oSites.filter(r=>cEm(r.emails).length>0);
+  syncedSitesCount=oSites.length;
+  syncedEmailsCount=oSites.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
+  updateOutreachStats();
+  if(purgedDomains&&admin)await stats();
   if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible live domain baaqi nahi rahi.","wrn")}
 
   const chosen=[];let total=0,skipped=0;
