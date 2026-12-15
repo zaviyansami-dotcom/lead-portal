@@ -200,7 +200,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
           <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
         </div>
         <div class="act" style="margin-top:10px">
-          <button onclick="prepareOutreachGroups()">Load Next Eligible Batch (Auto-Fills 4 Groups)</button>
+          <button id="o-load-btn" onclick="prepareOutreachGroups()">Load Next Eligible Batch (Auto-Fills 4 Groups)</button>
           <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
           <small id="o-batch-info" style="font-weight:700;color:var(--m)"></small>
         </div>
@@ -291,6 +291,45 @@ function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg
 function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
 function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
 function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+
+function loadDnsCache(){try{return new Map(Object.entries(JSON.parse(localStorage.getItem(DNS_KEY)||"{}")))}catch{return new Map()}}
+function saveDnsCache(cache){try{localStorage.setItem(DNS_KEY,JSON.stringify(Object.fromEntries(cache)))}catch{}}
+
+async function checkDnsFast(dom,cache){
+  const host=String(dom||"").trim().toLowerCase();
+  if(!host)return false;
+  if(cache.has(host))return cache.get(host);
+  for(const t of["MX","A"]){
+    try{
+      const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),1800);
+      const res=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${t}`,{signal:ctrl.signal});
+      clearTimeout(tm);
+      if(res.ok){const j=await res.json();if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(host,true);return true}}
+    }catch{}
+  }
+  cache.set(host,false);return false;
+}
+
+async function filterLiveEmails(emailList){
+  const list=[...new Set((emailList||[]).map(e=>String(e||"").trim().toLowerCase()).filter(e=>e&&!isJunkEmail(e)))];
+  if(!list.length)return[];
+  const cache=loadDnsCache();
+  const doms=[...new Set(list.map(e=>e.split("@")[1]).filter(Boolean))];
+  const todo=doms.filter(d=>!cache.has(d));
+  for(let i=0;i<todo.length;i+=100){
+    await Promise.all(todo.slice(i,i+100).map(d=>checkDnsFast(d,cache)));
+  }
+  if(todo.length)saveDnsCache(cache);
+  return list.filter(e=>cache.get(e.split("@")[1])===true);
+}
+
+async function purgeDeadSiteRow(rowId,domainName){
+  if(!rowId)return;
+  await sb.from("sites").delete().eq("id",rowId);
+  if(domainName)await sb.from("outreach_queue").delete().eq("domain",domainName);
+  rows=rows.filter(r=>String(r.id)!==String(rowId));
+  vRows=vRows.filter(r=>String(r.id)!==String(rowId));
+}
 
 function openEdit(id){
   const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
@@ -492,12 +531,17 @@ async function fetchDom(){
 }
 
 async function saveSite(){
-  cleanAdd();const domain=$("dom").value,emails=$("em").value,phones=$("ph").value;
-  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And Valid Email Required.");
+  cleanAdd();const domain=$("dom").value,rawEmails=$("em").value,phones=$("ph").value;
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!rawEmails)return msg("Valid Domain And Valid Email Required.");
   const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
   if(ex)return msg("Domain Already Exists.");
   const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
   if(!alive)return msg("Domain Is Offline.");
+  $("sv-btn").disabled=true;
+  const liveEmails=await filterLiveEmails(rawEmails.split(", "));
+  $("sv-btn").disabled=false;
+  if(!liveEmails.length)return msg("Email Domain Ka MX/DNS Band Hai — Koi Live Email Nahi Mila, Save Nahi Kiya Gaya.");
+  const emails=liveEmails.join(", ");
   const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
   $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
@@ -510,16 +554,20 @@ async function bulk(){
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
-  let ok=0;
+  $("bk-btn").disabled=true;
+  let ok=0,skipped=0;
   for(const r of raw){
-    const dom=cDom(r.domain||r.website),em=cEm(r.emails||r.email),ph=cPh(r.phones||r.phone);
-    if(!dom||!em||seen.has(dom))continue;
+    const dom=cDom(r.domain||r.website),ph=cPh(r.phones||r.phone);
+    const liveEms=await filterLiveEmails(cEm(r.emails||r.email).split(", "));
+    if(!dom||!liveEms.length||seen.has(dom)){skipped++;continue}
     const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
-    if(!alive)continue;
-    const{error}=await sb.from("sites").insert([{domain:dom,emails:em,phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
-    if(!error){ok++;seen.add(dom)}
+    if(!alive){skipped++;continue}
+    const{error}=await sb.from("sites").insert([{domain:dom,emails:liveEms.join(", "),phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
+    if(!error){ok++;seen.add(dom)}else skipped++;
+    if($("bp"))$("bp").innerText=`Saved: ${ok} | Skipped (Dead/Dup): ${skipped}`;
   }
-  msg(`Bulk Saved: ${ok}`,false);await stats();await loadMems();load();
+  $("bk-btn").disabled=false;
+  msg(`Bulk Saved: ${ok} (Dead/Duplicate Skipped: ${skipped})`,false);await stats();await loadMems();load();
 }
 
 async function chkDom(){
@@ -555,24 +603,11 @@ function inst(){
   page=1;render();
 }
 
-async function checkDnsFast(dom,cache){
-  if(cache.has(dom))return cache.get(dom);
-  for(const t of["MX","A"]){
-    try{
-      const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),1500);
-      const res=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(dom)}&type=${t}`,{signal:ctrl.signal});
-      clearTimeout(tm);
-      if(res.ok){const j=await res.json();if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(dom,true);return true}}
-    }catch{}
-  }
-  cache.set(dom,false);return false;
-}
-
 async function filterActiveEmails(){
   if(!vRows.length)return toast("No Rows Loaded");
   const ems=[...new Set(vRows.flatMap(r=>cEm(r.emails).split(", ").filter(Boolean)))];
   if(!ems.length)return toast("No Valid Emails");
-  let cache=new Map();try{cache=new Map(Object.entries(JSON.parse(localStorage.getItem(DNS_KEY)||"{}")))}catch{}
+  let cache=loadDnsCache();
   const doms=[...new Set(ems.map(e=>e.split("@")[1]).filter(Boolean))];
   const todo=doms.filter(d=>!cache.has(d));
   $("b-act").disabled=true;
@@ -581,7 +616,7 @@ async function filterActiveEmails(){
     $("b-act").innerText=`Checking ${Math.min(i+ch.length,todo.length)}/${todo.length}...`;
     await Promise.all(ch.map(d=>checkDnsFast(d,cache)));
   }
-  if(todo.length)try{localStorage.setItem(DNS_KEY,JSON.stringify(Object.fromEntries(cache)))}catch{}
+  if(todo.length)saveDnsCache(cache);
   activeSet=new Set(ems.filter(e=>cache.get(e.split("@")[1])===true));
   onlyActive=true;$("b-act").disabled=false;$("b-act").innerText=`Active (${activeSet.size})`;$("b-act-rst").classList.remove("h");
   inst();toast(`Active Emails: ${activeSet.size}`);
@@ -735,17 +770,34 @@ async function prepareOutreachGroups(){
   const maxAllowed=Math.max(0,w.cap-oQueue.filter(r=>r.sender_email===sender&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length);
   if(!maxAllowed)return oAlert(`Is Gmail (${sender}) ki ${schedDate} ki limit (${w.cap}) poori ho chuki hai.`,"err");
 
+  if($("o-load-btn"))$("o-load-btn").disabled=true;
   const sentSet=new Set(oQueue.filter(r=>r.sender_email===sender).map(r=>`${String(r.domain||"").trim().toLowerCase()}|${String(r.recipient_email||"").trim().toLowerCase()}`));
-  const candidates=[];
+  const candidates=[];let purgedDomains=0;
+
   for(const row of oSites){
     const dom=String(row.domain||"").trim();
     if(!dom||oBlacklist.has(cDom(dom)))continue;
-    const ems=cEm(row.emails).split(", ").filter(Boolean);
-    if(!ems.length)continue;
-    const freshEms=ems.filter(e=>!sentSet.has(`${dom.toLowerCase()}|${e.toLowerCase()}`));
+    const cleanEms=cEm(row.emails).split(", ").filter(Boolean);
+    const liveEms=await filterLiveEmails(cleanEms);
+    if(!liveEms.length){
+      if(row.id)await purgeDeadSiteRow(row.id,dom);
+      purgedDomains++;
+      continue;
+    }
+    if(liveEms.join(", ")!==cleanEms.join(", ")&&row.id){
+      await sb.from("sites").update({emails:liveEms.join(", ")}).eq("id",row.id);
+      row.emails=liveEms.join(", ");
+    }
+    const freshEms=liveEms.filter(e=>!sentSet.has(`${dom.toLowerCase()}|${e.toLowerCase()}`));
     if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
-  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Saare domains/emails pehle hi queue/send ho chuke hain.","wrn")}
+  if($("o-load-btn"))$("o-load-btn").disabled=false;
+  if(purgedDomains){
+    oSites=oSites.filter(r=>cEm(r.emails).length>0);
+    updateOutreachStats();
+    if(admin)await stats();
+  }
+  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible live domain baaqi nahi rahi.","wrn")}
 
   const chosen=[];let total=0,skipped=0;
   for(const item of candidates){if(total>=maxAllowed)break;if(total+item.emails.length<=maxAllowed){chosen.push(item);total+=item.emails.length}else skipped++}
@@ -757,7 +809,7 @@ async function prepareOutreachGroups(){
     const slice=allBatchEmails.slice(g*perGroup,(g+1)*perGroup);
     if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice});
   }
-  $("o-batch-info").innerText=`Selected: ${total} Emails (${chosen.length} Domains) Auto-Split Into ${oGroups.length} Group(s) | ${skipped} Skipped`;
+  $("o-batch-info").innerText=`Selected: ${total} Live Emails (${chosen.length} Domains) • ${oGroups.length} Group(s) | Dead Domains Removed: ${purgedDomains}`;
   renderGroupsEditor();
 }
 
