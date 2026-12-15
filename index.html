@@ -266,8 +266,8 @@ const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace
 const isJunkEmail=e=>{
   const s=String(e||"").trim().toLowerCase();
   if(!s||!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s))return true;
-  if(/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|bounces|autoresponder|daemon|exemple|example)@/.test(s))return true;
-  if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|guerrillamail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
+  if(/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|bounces|autoresponder|daemon|exemple|example|you|yourname|name|email|user|username|test)@/.test(s))return true;
+  if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|yourbusiness\.com|company\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|guerrillamail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
   if(/^[0-9a-f]{24,64}@/.test(s)||/@[0-9]+px/.test(s)||/@[23]x/.test(s)||/(^|\\)?u00(3e|3c|26)/.test(s))return true;
   if(/\.(avif|png|jpe?g|gif|svg|webp|ico|bmp|tiff|css|js|woff2?|ttf|eot|map|mp4|pdf)$/i.test(s))return true;
   return false;
@@ -474,8 +474,9 @@ async function stats(){
   renderZone(mine.length);
   if(admin){
     const a=await allRows(()=>sb.from("sites").select("emails"));
-    $("k-s").innerText=a.length.toLocaleString();
-    $("k-e").innerText=a.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0).toLocaleString();
+    const validRows=a.filter(r=>cEm(r.emails).length>0);
+    $("k-s").innerText=validRows.length.toLocaleString();
+    $("k-e").innerText=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0).toLocaleString();
   }
 }
 
@@ -525,7 +526,7 @@ async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
   if(!list.length)return load();
   let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
-  resetActiveFilter();rows=vRows=[...f];page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${f.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+  resetActiveFilter();rows=vRows=f.filter(r=>cEm(r.emails).length>0);page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${rows.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
 }
 
 async function load(){
@@ -536,7 +537,13 @@ async function load(){
     else q=q.gte("created_at",localYMD()+"T00:00:00.000Z");
     return q;
   });
-  rows=admin?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched):allFetched.filter(r=>sameMember(r.added_by,hnd()));
+  const scoped=admin?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched):allFetched.filter(r=>sameMember(r.added_by,hnd()));
+  const emptyIds=scoped.filter(r=>!cEm(r.emails)).map(r=>r.id);
+  if(admin&&emptyIds.length){
+    for(let i=0;i<emptyIds.length;i+=200)await sb.from("sites").delete().in("id",emptyIds.slice(i,i+200));
+    await stats();
+  }
+  rows=scoped.filter(r=>cEm(r.emails).length>0);
   vRows=[...rows];page=1;render();
 }
 
@@ -648,10 +655,12 @@ async function initOutreach(){
     sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
     sb.from("outreach_templates").select("*").order("created_at",{ascending:false}),
     sb.from("outreach_blacklist").select("*"),
-    allRows(()=>sb.from("sites").select("domain,emails,created_at").order("created_at",{ascending:true})),
+    allRows(()=>sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:true})),
     allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
   ]);
-  oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));oSites=sites;oQueue=qRows;
+  oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
+  oSites=sites.filter(r=>cEm(r.emails).length>0);
+  oQueue=qRows;
   const prev=$("o-sender").value;
   $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
   if(prev&&oSenders.some(s=>s.email===prev))$("o-sender").value=prev;
@@ -659,9 +668,10 @@ async function initOutreach(){
 }
 
 function updateOutreachStats(){
-  const doms=new Set(),ems=new Set();
-  oSites.forEach(r=>{const d=cDom(r.domain);if(d)doms.add(d);cEm(r.emails).split(", ").filter(Boolean).forEach(e=>ems.add(e))});
-  $("o-tot").innerText=ems.size.toLocaleString();$("o-tot-dom").innerText=`${doms.size.toLocaleString()} Total Domains`;
+  let totalEmails=0;
+  oSites.forEach(r=>{totalEmails+=cEm(r.emails).split(", ").filter(Boolean).length});
+  $("o-tot").innerText=totalEmails.toLocaleString();
+  $("o-tot-dom").innerText=`${oSites.length.toLocaleString()} Total Domains`;
   $("o-sent").innerText=oQueue.filter(r=>r.status==="sent").length.toLocaleString();
   $("o-pend").innerText=`${oQueue.filter(r=>r.status==="pending").length.toLocaleString()} Scheduled`;
   $("o-rep").innerText=oQueue.filter(r=>r.status==="replied").length.toLocaleString();
@@ -725,22 +735,17 @@ async function prepareOutreachGroups(){
   const maxAllowed=Math.max(0,w.cap-oQueue.filter(r=>r.sender_email===sender&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length);
   if(!maxAllowed)return oAlert(`Is Gmail (${sender}) ki ${schedDate} ki limit (${w.cap}) poori ho chuki hai.`,"err");
 
-  const domainMap=new Map();
+  const sentSet=new Set(oQueue.filter(r=>r.sender_email===sender).map(r=>`${String(r.domain||"").trim().toLowerCase()}|${String(r.recipient_email||"").trim().toLowerCase()}`));
+  const candidates=[];
   for(const row of oSites){
-    const dom=cDom(row.domain);if(!dom||oBlacklist.has(dom))continue;
-    const ems=cEm(row.emails).split(", ").filter(Boolean);if(!ems.length)continue;
-    if(!domainMap.has(dom))domainMap.set(dom,new Set());ems.forEach(e=>domainMap.get(dom).add(e));
+    const dom=String(row.domain||"").trim();
+    if(!dom||oBlacklist.has(cDom(dom)))continue;
+    const ems=cEm(row.emails).split(", ").filter(Boolean);
+    if(!ems.length)continue;
+    const freshEms=ems.filter(e=>!sentSet.has(`${dom.toLowerCase()}|${e.toLowerCase()}`));
+    if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
-  const bounced=new Set(oQueue.filter(r=>r.status==="bounced").map(r=>r.recipient_email.toLowerCase()));
-  const candidates=[];let blockedByReply=0;
-  for(const[dom,emSet]of domainMap.entries()){
-    const valid=[...emSet].filter(e=>!bounced.has(e));if(!valid.length)continue;
-    const hist=oQueue.filter(r=>r.sender_email===sender&&r.domain===dom);
-    if(mode==="new"){if(!hist.length)candidates.push({domain:dom,emails:valid})}
-    else{if(hist.some(r=>r.status==="replied")){blockedByReply++;continue}if(hist.some(r=>r.status==="sent")&&!hist.some(r=>r.status==="pending"))candidates.push({domain:dom,emails:valid})}
-  }
-  if(mode==="reminder"&&blockedByReply)oAlert(`Alert: ${blockedByReply} domain(s) par reply aa chuka hai, reminder lock hai.`,"wrn");
-  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible domain baaqi nahi rahi.","wrn")}
+  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Saare domains/emails pehle hi queue/send ho chuke hain.","wrn")}
 
   const chosen=[];let total=0,skipped=0;
   for(const item of candidates){if(total>=maxAllowed)break;if(total+item.emails.length<=maxAllowed){chosen.push(item);total+=item.emails.length}else skipped++}
