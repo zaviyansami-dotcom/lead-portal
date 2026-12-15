@@ -162,7 +162,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
           <button class="w" id="b-act" onclick="filterActiveEmails()">Active Emails Only</button>
           <button class="sec h" id="b-act-rst" onclick="resetActiveFilter()">Show All</button>
         </div>
-        <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0s</strong></div>
+        <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0 Emails | 0s</strong></div>
       </div>
       <div class="tw">
         <table>
@@ -597,7 +597,8 @@ function renderEmailChips(rowId,arr,cls=""){
 }
 
 function render(){
-  $("sum").innerText=`${vRows.length} Sites | ${dur(vRows.length)}`;
+  const totalEmails=vRows.reduce((s,r)=>s+(Array.isArray(r.emails)?r.emails.length:0),0);
+  $("sum").innerText=`${vRows.length} Sites | ${totalEmails} Emails | ${dur(vRows.length)}`;
   const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));if(page>totalPages)page=totalPages;
   const start=(page-1)*PER_PAGE,slice=vRows.slice(start,start+PER_PAGE);
   const chips=(arr,l,cls="")=>arr.length?arr.map(x=>`<span class="chip ${cls}" onclick="cp('${x}','${l}')">${x}</span>`).join(""):"-";
