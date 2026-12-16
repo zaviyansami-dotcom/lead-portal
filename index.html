@@ -60,11 +60,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 </div></div>
 
 <div id="m-gm" class="mod h"><div class="mbox">
-  <h3 style="margin:0 0 10px">Manage Gmail Outreach Accounts</h3>
-  <label>Gmail Address</label><input id="gm-em" placeholder="zaviyansami@gmail.com"/>
+  <h3 style="margin:0 0 10px">Manage Gmail Outreach Accounts (4+ Recommended)</h3>
+  <label>Gmail Address</label><input id="gm-em" placeholder="samikamal910@gmail.com"/>
   <label style="margin-top:8px">16-Digit Google App Password</label><input id="gm-pw" placeholder="xxxx xxxx xxxx xxxx"/>
   <label style="margin-top:8px">Sender Display Name (Optional)</label><input id="gm-nm" placeholder="Sami Kamal"/>
-  <label style="margin-top:8px">Warm-Up Start Date (Day 1 = 50/day For 7 Days)</label><input type="date" id="gm-dt"/>
+  <label style="margin-top:8px">Warm-Up Start Date (Wk1: 15 → Wk2: 30 → Wk3: 50 → Wk4: 75 → Wk5+: 85)</label><input type="date" id="gm-dt"/>
   <div class="act" style="margin-top:12px"><button class="ok" onclick="saveGmailSender()">Save Gmail Account</button><button class="sec" onclick="$('m-gm').classList.add('h')">Close</button></div>
   <div id="gm-list" style="margin-top:14px;max-height:180px;overflow:auto"></div>
 </div></div>
@@ -183,7 +183,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-out" class="panel h">
       <div class="top" style="margin-bottom:12px">
-        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">21-Day Warm-Up (Days 1–7: 50/day → 100 → 200 → 400) | 4 Auto-Templates | 60–90s Gap</div></div>
+        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | 4+ Gmail Rotation | Same-Day Domain Lock | 10-Day Reminder</div></div>
         <div class="act"><button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
       </div>
       <div class="kpis">
@@ -195,8 +195,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       <div id="o-alert" class="msg"></div>
       <div class="grp-card">
         <div class="row">
-          <div class="col"><label>Send From Gmail</label><select id="o-sender" onchange="onSenderChange()"></select></div>
-          <div class="col"><label>Campaign Type</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="new">New Outreach</option><option value="reminder">Send Reminder</option></select></div>
+          <div class="col"><label>Primary / Starting Gmail</label><select id="o-sender" onchange="onSenderChange()"></select></div>
+          <div class="col"><label>Campaign Mode</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="auto">Auto (10d Reminders First + New)</option><option value="new">New Outreach Only</option><option value="reminder">10-Day Reminders Only</option></select></div>
           <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
           <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
         </div>
@@ -208,7 +208,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
       <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
-        <button class="ok" id="o-go-btn" onclick="scheduleAllGroups()">Schedule &amp; Start Cloud Campaign (60–90s Gap)</button>
+        <button class="ok" id="o-go-btn" onclick="scheduleAllGroups()">Schedule &amp; Start Rotation (55–65s Gap)</button>
       </div>
       <div class="grp-card" style="margin-top:16px">
         <div class="row">
@@ -232,25 +232,55 @@ const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache
 const GROUP_PITCHES=[
   {
     title:"Guest Post Pitch - Group 1",
-    subject:"High-authority guest posts & quality backlinks for your brand",
-    body:"Hi there,\n\nI hope you're doing well.\n\nI’m Sami from Z&U Link Building Agency. We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches.\n\nWould you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I’ll share the sheet with you right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"{High-authority guest posts|Quality backlinks|Guest post placements} {for your brand|on niche sites|for SEO growth}",
+    body:"{Hi there|Hello|Hi team},\n\n{I hope you're doing well|Hope your week is going great|I trust you're doing well}.\n\n{I’m Sami from Z&U Link Building Agency|My name is Sami, reaching out from Z&U Link Building Agency|I’m with Z&U Link Building Agency}. {We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches|We assist brands and SEO teams in growing search visibility with genuine guest posts and contextual links across relevant niches}.\n\n{Would you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing?|Open to reviewing our current site sheet with DR/DA metrics, traffic, and rates?} {Just reply \"Yes\" and I’ll share the sheet with you right away|Reply \"Yes\" and I’ll send it right over}.\n\n{Best regards|Warm regards|Best},\nSami Kamal\nZ&U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 2",
-    subject:"Quality guest post placements & contextual backlinks",
-    body:"Hi Team,\n\nI hope you are having a great week.\n\nI’m Sami from Z&U Link Building Agency. We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches.\n\nWould you like to check our latest site list with DR/DA metrics, organic traffic, and rates? Just reply \"Yes\" and I’ll send over the sheet immediately.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"{Quality guest post placements|Contextual link opportunities|Niche guest posts} {for SEO|for your site|with real traffic}",
+    body:"{Hi Team|Hello there|Hi},\n\n{I hope you are having a great week|Hope things are going smoothly on your end|Hope you're having a productive week}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami with Z&U Link Building Agency|This is Sami from Z&U Link Building Agency}. {We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches|We partner with agencies and brands to build steady authority via real editorial guest posts and contextual links}.\n\n{Would you like to check our latest site list with DR/DA metrics, organic traffic, and rates?|Want to take a look at our updated list showing traffic, DR/DA, and pricing?} {Just reply \"Yes\" and I’ll send over the sheet immediately|Just reply \"Yes\" and I’ll share the details}.\n\n{Warm regards|Best regards|Cheers},\nSami Kamal\nZ&U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 3",
-    subject:"Boost your rankings with real high-DR/DA guest posts",
-    body:"Hello,\n\nI hope everything is going well on your end.\n\nMy name is Sami from Z&U Link Building Agency. We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches.\n\nIf you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I’ll share the sheet right away.\n\nWarm regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"{Boost your rankings with real high-DR/DA guest posts|Real guest post options & metrics|Authority backlinks for your domain}",
+    body:"{Hello|Hi there|Good day},\n\n{I hope everything is going well on your end|Hope you're doing well today|I hope your week is going nicely}.\n\n{My name is Sami from Z&U Link Building Agency|I’m Sami at Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency}. {We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches|We help brands and agencies scale organic rankings using real, niche-relevant guest posts and permanent links}.\n\n{If you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I’ll share the sheet right away|Happy to send our current list with DR/DA, traffic, and pricing if you reply \"Yes\"}.\n\n{Best regards|Warm regards|Thanks},\nSami Kamal\nZ&U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 4",
-    subject:"Updated high-authority guest post list & pricing",
-    body:"Hi there,\n\nHope you're doing great.\n\nI’m Sami from Z&U Link Building Agency. We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries.\n\nWould you be open to checking our current list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I’ll forward the sheet to you right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"{Updated high-authority guest post list & pricing|Fresh guest post inventory & rates|Niche backlink options & traffic stats}",
+    body:"{Hi there|Hello|Hi},\n\n{Hope you're doing great|I hope you're having a good week|Hope all is well with you}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency, a link-building team|I’m reaching out from Z&U Link Building Agency}. {We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries|We help companies and SEO agencies build strong search rankings through real guest posts and contextual placements}.\n\n{Would you be open to checking our current list of high-DR/DA websites with organic traffic and pricing?|Interested in checking our latest sheet with traffic stats, DR/DA, and rates?} {Just reply \"Yes\" and I’ll forward the sheet to you right away|Reply \"Yes\" and I’ll forward it right away}.\n\n{Warm regards|Best regards|Best},\nSami Kamal\nZ&U Link Building Agency"
   }
 ];
+
+function expandSpintax(text,seedNum=0){
+  let s=seedNum||1;
+  const pick=arr=>arr[(s++)%arr.length];
+  let out=String(text||"");
+  for(let guard=0;guard<25&&out.includes("{");guard++){
+    out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>pick(opts.split("|")));
+  }
+  return out;
+}
+
+function makeUniqueVariant(templateText,ctx){
+  let base=expandSpintax(templateText,ctx.seed);
+  const openers=[
+    `Quick note regarding ${ctx.domain} (${ctx.email}) — `,
+    `Sharing a brief note for ${ctx.domain} — `,
+    `Reaching out briefly about ${ctx.domain} — `,
+    `Just a quick note for ${ctx.domain} — `
+  ];
+  const closers=[
+    `\n\nRef: ${ctx.domain} #${ctx.idx}`,
+    `\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,
+    `\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,
+    `\n\nRef code: #${ctx.idx}`
+  ];
+  const o=openers[ctx.idx%openers.length];
+  const c=closers[ctx.idx%closers.length];
+  if(base.startsWith("Hi there,"))base=o+base.slice("Hi there,".length).trimStart();
+  return base+c;
+}
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
@@ -722,6 +752,7 @@ function xl(){
 }
 
 function oAlert(t,type="okm"){const e=$("o-alert");if(!t){e.style.display="none";return}e.innerText=t;e.className="msg "+type;e.style.display="block"}
+
 function getWarmupInfo(senderObj){
   const email=senderObj?.email||"";
   const senderLogs=oQueue.filter(r=>r.sender_email===email&&(r.status==="sent"||r.status==="pending"||r.status==="replied"||r.status==="bounced"));
@@ -729,7 +760,18 @@ function getWarmupInfo(senderObj){
   if(!senderLogs.length&&baseStr<localYMD())baseStr=localYMD();
   const baseMs=new Date(baseStr+"T00:00:00").getTime();
   const days=Math.max(1,Math.floor((Date.now()-baseMs)/86400000)+1);
-  return{days,cap:days<=7?50:days<=14?100:days<=21?200:400,startDate:baseStr};
+  const cap=days<=7?15:days<=14?30:days<=21?50:days<=28?75:85;
+  return{days,cap,startDate:baseStr};
+}
+
+function getOrderedSenders(){
+  const active=oSenders.filter(s=>s.active!==false);
+  const list=active.length?active:oSenders;
+  const sel=$("o-sender")?.value;
+  if(!sel)return list;
+  const idx=list.findIndex(s=>s.email===sel);
+  if(idx<=0)return list;
+  return[...list.slice(idx),...list.slice(0,idx)];
 }
 
 async function resetWarmupToToday(){
@@ -739,7 +781,7 @@ async function resetWarmupToToday(){
   const{error}=await sb.from("outreach_senders").update({warmup_start:todayStr}).eq("email",em);
   if(error)return oAlert(error.message,"err");
   await initOutreach();
-  oAlert(`Warm-Up Reset: ${em} aaj (${todayStr}) se Day 1 (7 din × 50 emails/day) par set ho gaya hai.`,"okm");
+  oAlert(`Warm-Up Reset: ${em} aaj (${todayStr}) se Wk 1 (15/day → 30 → 50 → 75 → 85/day) par set ho gaya hai.`,"okm");
 }
 
 async function initOutreach(){
@@ -815,26 +857,86 @@ async function sendDueNow(){
 }
 
 async function syncRepliesNow(){
-  const sender_email=$("o-sender").value;toast("Checking Inbox For Replies & Bounces...");
+  const sender_email=$("o-sender").value;toast("Checking Inbox For Human Replies & Bounces...");
   const r=await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})}).then(x=>x.json()).catch(()=>null);
-  await initOutreach();if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Replies, ${r.bouncesFound} Bounces.`,"okm");
+  await initOutreach();if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
+}
+
+function isHumanReplyRow(row){
+  if(!row||row.status!=="replied")return false;
+  const err=String(row.error_msg||"").toLowerCase();
+  if(/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(err))return false;
+  return true;
+}
+
+function findDue10DayReminders(schedDate,globalSeenEmails){
+  const tenDaysMs=10*86400000;
+  const nowMs=new Date(schedDate+"T23:59:59").getTime();
+  const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
+  const alreadyReminded=new Set(oQueue.filter(r=>r.is_reminder&&(r.status==="sent"||r.status==="pending")).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
+  const sentByDomain=new Map();
+  for(const r of oQueue){
+    if(r.status!=="sent"||r.is_reminder)continue;
+    const d=cDom(r.domain);
+    if(!d||oBlacklist.has(d)||repliedDomains.has(d))continue;
+    const sentMs=new Date(r.sent_at||r.created_at||0).getTime();
+    if(!sentMs||(nowMs-sentMs)<tenDaysMs)continue;
+    if(!sentByDomain.has(d))sentByDomain.set(d,[]);
+    sentByDomain.get(d).push(r);
+  }
+  const reminders=[];
+  for(const[dom,items]of sentByDomain.entries()){
+    for(const item of items){
+      const rec=String(item.recipient_email||"").trim().toLowerCase();
+      if(!rec||alreadyReminded.has(rec))continue;
+      const origSender=oSenders.find(s=>s.email===item.sender_email)?.email||item.sender_email;
+      const subj=String(item.subject||"").trim();
+      reminders.push({
+        domain:item.domain,
+        email:rec,
+        isReminder:true,
+        preferredSender:origSender,
+        parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post & backlink options"}`
+      });
+    }
+  }
+  return reminders;
 }
 
 async function prepareOutreachGroups(){
-  oAlert("");const sender=$("o-sender").value,mode=$("o-mode").value,sObj=oSenders.find(x=>x.email===sender);
-  if(!sObj)return oAlert("Pehle '+ Gmail Accounts' se Gmail account add karein.","err");
-  if(mode==="reminder"){
-    await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:sender})}).catch(()=>{});
+  oAlert("");
+  const mode=$("o-mode")?.value||"auto";
+  const orderedSenders=getOrderedSenders();
+  if(!orderedSenders.length)return oAlert("Pehle '+ Gmail Accounts' se kam az kam 4 Gmail accounts add karein.","err");
+  if(orderedSenders.length<4)oAlert(`Note: Abhi ${orderedSenders.length} Gmail account add hai; safe rotation ke liye kam az kam 4 Gmail accounts rakhein.`,"wrn");
+
+  if(mode!=="new"){
+    await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})}).catch(()=>{});
     oQueue=await allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}));
   }
-  const w=getWarmupInfo(sObj),schedDate=($("o-start").value||localYMD()).slice(0,10);
-  const maxAllowed=Math.max(0,w.cap-oQueue.filter(r=>r.sender_email===sender&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length);
-  if(!maxAllowed)return oAlert(`Is Gmail (${sender}) ki ${schedDate} ki limit (${w.cap}) poori ho chuki hai.`,"err");
+
+  const schedDate=($("o-start").value||localYMD()).slice(0,10);
+  const remainingBySender=new Map();
+  let totalRemainingCap=0;
+  for(const s of orderedSenders){
+    const w=getWarmupInfo(s);
+    const used=oQueue.filter(r=>r.sender_email===s.email&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length;
+    const rem=Math.max(0,w.cap-used);
+    remainingBySender.set(s.email,rem);
+    totalRemainingCap+=rem;
+  }
+  if(!totalRemainingCap)return oAlert(`Aaj (${schedDate}) ki saare Gmail accounts ki limit poori ho chuki hai.`,"err");
 
   if($("o-load-btn"))$("o-load-btn").disabled=true;
-  const sentSet=new Set(oQueue.filter(r=>r.sender_email===sender).map(r=>`${String(r.domain||"").trim().toLowerCase()}|${String(r.recipient_email||"").trim().toLowerCase()}`));
-  const candidates=[];let purgedDomains=0;
+  const globalSeen=new Set(oQueue.filter(r=>!r.is_reminder&&(r.status==="sent"||r.status==="pending"||r.status==="replied")).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
+  const domainAssignedSender=new Map();
+  for(const r of oQueue){
+    if((r.scheduled_at||"").startsWith(schedDate)&&r.domain&&r.sender_email){
+      domainAssignedSender.set(cDom(r.domain),r.sender_email);
+    }
+  }
 
+  const candidates=[];let purgedDomains=0;
   for(const row of oSites){
     const dom=String(row.domain||"").trim();
     if(!dom||oBlacklist.has(cDom(dom)))continue;
@@ -849,29 +951,111 @@ async function prepareOutreachGroups(){
       await sb.from("sites").update({emails:liveEms.join(", ")}).eq("id",row.id);
       row.emails=liveEms.join(", ");
     }
-    const freshEms=liveEms.filter(e=>!sentSet.has(`${dom.toLowerCase()}|${e.toLowerCase()}`));
+    const freshEms=liveEms.filter(e=>!globalSeen.has(e.toLowerCase()));
     if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
   if($("o-load-btn"))$("o-load-btn").disabled=false;
+
   const summary=getAgencySummary(oSites);
   oSites=summary.validRows;
   syncedSitesCount=summary.sitesCount;
   syncedEmailsCount=summary.emailsCount;
   updateOutreachStats();
   if(purgedDomains&&admin)await stats();
-  if(!candidates.length){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");return oAlert("Koi eligible live domain baaqi nahi rahi.","wrn")}
 
-  const chosen=[];let total=0,skipped=0;
-  for(const item of candidates){if(total>=maxAllowed)break;if(total+item.emails.length<=maxAllowed){chosen.push(item);total+=item.emails.length}else skipped++}
-  const allBatchEmails=chosen.flatMap(item=>item.emails.map(e=>({domain:item.domain,email:e})));
-  const groupCount=Math.min(4,allBatchEmails.length);
-  const perGroup=Math.ceil(allBatchEmails.length/groupCount);
+  const dueReminders=(mode==="new")?[]:findDue10DayReminders(schedDate,globalSeen);
+  const itemsToAssign=[];
+  let rrIdx=0;
+  let overflowDomains=0;
+
+  const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
+    const dKey=cDom(domStr);
+    const activeEms=emailList.filter(e=>!globalSeen.has(e.toLowerCase()));
+    if(!activeEms.length)return true;
+
+    let chosenSender=fixedSender||domainAssignedSender.get(dKey);
+    if(chosenSender){
+      const avail=remainingBySender.get(chosenSender)||0;
+      if(avail<activeEms.length){overflowDomains++;return false}
+      remainingBySender.set(chosenSender,avail-activeEms.length);
+      domainAssignedSender.set(dKey,chosenSender);
+    }else{
+      let placed=false;
+      for(let attempt=0;attempt<orderedSenders.length;attempt++){
+        const cand=orderedSenders[(rrIdx+attempt)%orderedSenders.length];
+        const avail=remainingBySender.get(cand.email)||0;
+        if(avail>=activeEms.length){
+          chosenSender=cand.email;
+          remainingBySender.set(chosenSender,avail-activeEms.length);
+          domainAssignedSender.set(dKey,chosenSender);
+          rrIdx=(rrIdx+attempt+1)%orderedSenders.length;
+          placed=true;
+          break;
+        }
+      }
+      if(!placed){overflowDomains++;return false}
+    }
+
+    for(const em of activeEms){
+      if(!isRem)globalSeen.add(em.toLowerCase());
+      itemsToAssign.push({
+        domain:domStr,
+        email:em,
+        sender_email:chosenSender,
+        is_reminder:Boolean(isRem),
+        parent_subject:parentSubj||""
+      });
+    }
+    return true;
+  };
+
+  if(mode!=="new"){
+    const remByDom=new Map();
+    for(const rm of dueReminders){
+      const dk=cDom(rm.domain);
+      if(!remByDom.has(dk))remByDom.set(dk,{domain:rm.domain,sender:rm.preferredSender,subj:rm.parentSubject,emails:[]});
+      remByDom.get(dk).emails.push(rm.email);
+    }
+    for(const grp of remByDom.values()){
+      tryAssignDomainBundle(grp.domain,grp.emails,true,grp.sender,grp.subj);
+    }
+  }
+
+  if(mode!=="reminder"){
+    for(const item of candidates){
+      tryAssignDomainBundle(item.domain,item.emails,false,"","");
+    }
+  }
+
+  if(!itemsToAssign.length){
+    $("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");
+    return oAlert("Aaj ki limit ya domain rule ke mutabiq koi naya domain fit nahi hua (overflow domains next day fresh limit mein jayenge).","wrn");
+  }
+
+  const interleaved=[];
+  const bySenderBuckets=orderedSenders.map(s=>itemsToAssign.filter(x=>x.sender_email===s.email));
+  let hasMore=true;
+  while(hasMore){
+    hasMore=false;
+    for(let i=0;i<bySenderBuckets.length;i++){
+      if(bySenderBuckets[i].length){
+        interleaved.push(bySenderBuckets[i].shift());
+        hasMore=true;
+      }
+    }
+  }
+
+  const groupCount=Math.min(4,interleaved.length);
+  const perGroup=Math.ceil(interleaved.length/groupCount);
   oGroups=[];
   for(let g=0;g<groupCount;g++){
-    const slice=allBatchEmails.slice(g*perGroup,(g+1)*perGroup);
+    const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);
     if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice});
   }
-  $("o-batch-info").innerText=`Selected: ${total} Live Emails (${chosen.length} Domains) • ${oGroups.length} Group(s) | Dead Domains Removed: ${purgedDomains}`;
+
+  const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
+  const newCount=itemsToAssign.length-remCount;
+  $("o-batch-info").innerText=`Ready: ${itemsToAssign.length} Emails (${remCount} Reminders, ${newCount} New) • ${oGroups.length} Groups • Deferred Overflow Domains: ${overflowDomains}`;
   renderGroupsEditor();
 }
 
@@ -880,10 +1064,11 @@ function renderGroupsEditor(){
   const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${t.title} — ${t.subject}</option>`).join("");
   $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
-    return `<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Auto-Filled</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject</label><input id="g-sub-${idx}" value="${preset.subject.replace(/"/g,'&quot;')}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${preset.title}"/></div></div><div style="margin-top:8px"><label>Email Body (Ready To Send)</label><textarea id="g-body-${idx}">${preset.body}</textarea></div></div>`;
+    return `<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Auto-Unique Spintax</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject (Spintax Supported)</label><input id="g-sub-${idx}" value="${preset.subject.replace(/"/g,'&quot;')}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${preset.title}"/></div></div><div style="margin-top:8px"><label>Email Body (Har Recipient Ke Liye Word-to-Word Unique Banegi)</label><textarea id="g-body-${idx}">${preset.body}</textarea></div></div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
 }
+
 function applySavedTemplate(idx,val){
   const allOptions=[...GROUP_PITCHES,...oTemplates];
   const t=allOptions[Number(val)];
@@ -891,16 +1076,10 @@ function applySavedTemplate(idx,val){
 }
 
 async function scheduleAllGroups(){
-  const sender=$("o-sender").value,mode=$("o-mode").value,batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`,startVal=$("o-start").value;
-  if(!sender||!startVal||!oGroups.length)return;
+  const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`,startVal=$("o-start").value;
+  if(!startVal||!oGroups.length)return;
   for(let i=0;i<oGroups.length;i++)if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
   $("o-go-btn").disabled=true;
-
-  const sObj=oSenders.find(x=>x.email===sender);
-  if(sObj&&!oQueue.some(r=>r.sender_email===sender)){
-    const schedDay=startVal.slice(0,10);
-    await sb.from("outreach_senders").update({warmup_start:schedDay}).eq("email",sender);
-  }
 
   for(let i=0;i<oGroups.length;i++){
     const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim(),title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
@@ -908,17 +1087,44 @@ async function scheduleAllGroups(){
       await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
     }
   }
-  let cursorMs=new Date(startVal).getTime();const payload=[];
+
+  let cursorMs=new Date(startVal).getTime();
+  const payload=[];
+  let seq=1;
   for(let i=0;i<oGroups.length;i++){
-    const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim();
+    const rawSub=$(`g-sub-${i}`).value.trim(),rawBody=$(`g-body-${i}`).value.trim();
     for(const item of oGroups[i].emails){
-      payload.push({sender_email:sender,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,subject:sub,body,is_reminder:mode==="reminder",scheduled_at:new Date(cursorMs).toISOString(),status:"pending"});
-      cursorMs+=60000+Math.floor(Math.random()*30001);
+      const seedBase=(seq*7919)+(i*101);
+      const finalSub=item.is_reminder&&item.parent_subject?item.parent_subject:expandSpintax(rawSub,seedBase);
+      const finalBody=item.is_reminder
+        ?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`
+        :makeUniqueVariant(rawBody,{domain:item.domain,email:item.email,idx:seq,seed:seedBase});
+
+      payload.push({
+        sender_email:item.sender_email,
+        domain:item.domain,
+        recipient_email:item.email,
+        batch_label:batchLabel,
+        group_no:i+1,
+        subject:finalSub,
+        body:finalBody,
+        is_reminder:Boolean(item.is_reminder),
+        scheduled_at:new Date(cursorMs).toISOString(),
+        status:"pending"
+      });
+      seq++;
+      cursorMs+=55000+Math.floor(Math.random()*10001);
     }
   }
-  for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
+
+  for(let i=0;i<payload.length;i+=200){
+    const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));
+    if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}
+  }
+
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} emails schedule ho gayi hain. System off ho ya on, har email 60–90s ke gap se khud chali jayegi.`,"okm");
+  await initOutreach();
+  oAlert(`Success! ${payload.length} unique emails schedule ho gayi hain — 55–65s gap, Gmail rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
@@ -927,7 +1133,8 @@ function renderOutreachLogs(){
   const list=oQueue.filter(r=>(!st||r.status===st)&&(!q||`${r.sender_email} ${r.domain} ${r.recipient_email} ${r.batch_label||""} ${r.status}`.toLowerCase().includes(q))).slice(0,150);
   $("o-tb").innerHTML=list.map(r=>{
     const safeEm=String(r.recipient_email||"").replace(/'/g,"\\'");
-    return `<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td><span class="chip" onclick="cp('${safeEm}','Email')">${r.recipient_email}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${r.id}','${safeEm}')">&times;</button></span></td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`;
+    const remTag=r.is_reminder?` <span class="badge b-lock">10d Reminder</span>`:"";
+    return `<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td><span class="chip" onclick="cp('${safeEm}','Email')">${r.recipient_email}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${r.id}','${safeEm}')">&times;</button></span></td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${remTag}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`;
   }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
