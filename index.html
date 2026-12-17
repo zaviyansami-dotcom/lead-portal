@@ -863,9 +863,9 @@ async function initOutreach(){
   const[snd,tpl,bl,sites,qRows]=await Promise.all([
     sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
     sb.from("outreach_templates").select("*").order("created_at",{ascending:false}),
-    sb.from("outreach_blacklist").select("*"),
+    sb.from("outreach_blacklist").select("domain"),
     allRows(()=>sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:true})),
-    allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
+    allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}))
   ]);
 
   oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
@@ -977,86 +977,162 @@ async function prepareOutreachGroups(){
   if(!orderedSenders.length)return oAlert("Pehle '+ Gmail Accounts' se kam az kam 4 Gmail accounts add karein.","err");
   if(orderedSenders.length<4)oAlert(`Note: Abhi ${orderedSenders.length} Gmail account add hai; safe rotation ke liye kam az kam 4 Gmail accounts rakhein.`,"wrn");
 
-  if(mode!=="new"){
-    await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})}).catch(()=>{});
-    oQueue=await allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}));
-  }
+  const btn=$("o-load-btn");
+  if(btn)btn.disabled=true;
+  if($("o-batch-info"))$("o-batch-info").innerText="Loading oldest eligible batch fast...";
 
-  const schedDate=($("o-start").value||localYMD()).slice(0,10), remainingBySender=new Map();
-  let totalRemainingCap=0;
-  for(const s of orderedSenders){
-    const w=getWarmupInfo(s), used=oQueue.filter(r=>r.sender_email===s.email&&["sent","pending"].includes(r.status)&&(r.scheduled_at||"").startsWith(schedDate)).length, rem=Math.max(0,w.cap-used);
-    remainingBySender.set(s.email,rem);totalRemainingCap+=rem;
-  }
-  if(!totalRemainingCap)return oAlert(`Aaj (${schedDate}) ki saare Gmail accounts ki limit poori ho chuki hai.`,"err");
+  try {
+    if(mode!=="new"){
+      await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})}).catch(()=>{});
+      oQueue=await allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}));
+    }
 
-  if($("o-load-btn"))$("o-load-btn").disabled=true;
-  const globalSeen=new Set(oQueue.filter(r=>!r.is_reminder&&["sent","pending","replied"].includes(r.status)).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
-  const domainAssignedSender=new Map();
-  for(const r of oQueue)if((r.scheduled_at||"").startsWith(schedDate)&&r.domain&&r.sender_email)domainAssignedSender.set(cDom(r.domain),r.sender_email);
+    const schedDate=($("o-start").value||localYMD()).slice(0,10), remainingBySender=new Map();
+    let totalRemainingCap=0;
+    for(const s of orderedSenders){
+      const w=getWarmupInfo(s);
+      const used=oQueue.filter(r=>r.sender_email===s.email&&["sent","pending"].includes(r.status)&&(r.scheduled_at||"").startsWith(schedDate)).length;
+      const rem=Math.max(0,w.cap-used);
+      remainingBySender.set(s.email,rem);
+      totalRemainingCap+=rem;
+    }
+    if(!totalRemainingCap){
+      if($("o-batch-info"))$("o-batch-info").innerText="";
+      return oAlert(`Aaj (${schedDate}) ki saare Gmail accounts ki limit poori ho chuki hai.`,"err");
+    }
 
-  const candidates=[];let purgedDomains=0;
-  for(const row of oSites){
-    const dom=String(row.domain||"").trim();if(!dom||oBlacklist.has(cDom(dom)))continue;
-    const cleanEms=splitEms(row.emails), liveEms=await filterLiveEmails(cleanEms);
-    if(!liveEms.length){if(row.id)await purgeDeadSiteRow(row.id,dom);purgedDomains++;continue}
-    if(liveEms.join(", ")!==cleanEms.join(", ")&&row.id){await sb.from("sites").update({emails:liveEms.join(", ")}).eq("id",row.id);row.emails=liveEms.join(", ")}
-    const freshEms=liveEms.filter(e=>!globalSeen.has(e.toLowerCase()));
-    if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
-  }
-  if($("o-load-btn"))$("o-load-btn").disabled=false;
+    const alreadyHandled=new Set(
+      oQueue
+        .filter(r=>!r.is_reminder&&["sent","pending","replied"].includes(r.status))
+        .map(r=>String(r.recipient_email||"").trim().toLowerCase())
+    );
 
-  const summary=getAgencySummary(oSites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;
-  updateOutreachStats();if(purgedDomains&&admin)await stats();
-
-  const itemsToAssign=[];let rrIdx=0, overflowDomains=0;
-  const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
-    const dKey=cDom(domStr), activeEms=emailList.filter(e=>!globalSeen.has(e.toLowerCase()));
-    if(!activeEms.length)return true;
-    let chosenSender=fixedSender||domainAssignedSender.get(dKey);
-    if(chosenSender){
-      const avail=remainingBySender.get(chosenSender)||0;
-      if(avail<activeEms.length){overflowDomains++;return false}
-      remainingBySender.set(chosenSender,avail-activeEms.length);domainAssignedSender.set(dKey,chosenSender);
-    }else{
-      let placed=false;
-      for(let attempt=0;attempt<orderedSenders.length;attempt++){
-        const cand=orderedSenders[(rrIdx+attempt)%orderedSenders.length], avail=remainingBySender.get(cand.email)||0;
-        if(avail>=activeEms.length){chosenSender=cand.email;remainingBySender.set(chosenSender,avail-activeEms.length);domainAssignedSender.set(dKey,chosenSender);rrIdx=(rrIdx+attempt+1)%orderedSenders.length;placed=true;break}
+    const domainAssignedSender=new Map();
+    for(const r of oQueue){
+      if((r.scheduled_at||"").startsWith(schedDate)&&r.domain&&r.sender_email){
+        domainAssignedSender.set(cDom(r.domain),r.sender_email);
       }
-      if(!placed){overflowDomains++;return false}
     }
-    for(const em of activeEms){if(!isRem)globalSeen.add(em.toLowerCase());itemsToAssign.push({domain:domStr,email:em,sender_email:chosenSender,is_reminder:Boolean(isRem),parent_subject:parentSubj||""})}
-    return true;
-  };
 
-  if(mode!=="new"){
-    const remByDom=new Map();
-    for(const rm of findDue10DayReminders(schedDate)){
-      const dk=cDom(rm.domain);
-      if(!remByDom.has(dk))remByDom.set(dk,{domain:rm.domain,sender:rm.preferredSender,subj:rm.parentSubject,emails:[]});
-      remByDom.get(dk).emails.push(rm.email);
+    // Oldest sites first (oSites is ordered ascending by created_at)
+    const shortlisted=[];
+    const maxNeededEmails=totalRemainingCap*2;
+    let collected=0;
+    for(const row of oSites){
+      const dom=String(row.domain||"").trim(), dKey=cDom(dom);
+      if(!dom||!dKey||oBlacklist.has(dKey))continue;
+      const ems=splitEms(row.emails).filter(e=>!alreadyHandled.has(e.toLowerCase()));
+      if(!ems.length)continue;
+      shortlisted.push({row,domain:dom,dKey,emails:ems});
+      collected+=ems.length;
+      if(collected>=maxNeededEmails)break;
     }
-    for(const grp of remByDom.values())tryAssignDomainBundle(grp.domain,grp.emails,true,grp.sender,grp.subj);
+
+    const cache=loadDnsCache();
+    const mailDomainsToCheck=[...new Set(
+      shortlisted.flatMap(x=>x.emails.map(e=>e.split("@")[1])).filter(d=>d&&!cache.has(d))
+    )];
+    if(mailDomainsToCheck.length){
+      await runPool(mailDomainsToCheck,30,d=>checkDnsFast(d,cache));
+      saveDnsCache(cache);
+    }
+
+    const candidates=[];
+    const dbUpdates=[];
+    for(const item of shortlisted){
+      const liveEms=item.emails.filter(e=>cache.get(e.split("@")[1])===true);
+      if(!liveEms.length)continue;
+      const allRowEms=splitEms(item.row.emails);
+      const allRowLive=allRowEms.filter(e=>cache.get(e.split("@")[1])===true);
+      if(allRowLive.length&&allRowLive.join(", ")!==allRowEms.join(", ")&&item.row.id){
+        item.row.emails=allRowLive.join(", ");
+        dbUpdates.push(sb.from("sites").update({emails:item.row.emails}).eq("id",item.row.id));
+      }
+      candidates.push({domain:item.domain,dKey:item.dKey,emails:liveEms});
+    }
+    if(dbUpdates.length)await Promise.all(dbUpdates);
+
+    const itemsToAssign=[];
+    let rrIdx=0, overflowDomains=0;
+
+    // Rule: All emails of same domain go via SAME Gmail and SAME day
+    const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
+      const dKey=cDom(domStr);
+      const activeEms=emailList.filter(e=>!alreadyHandled.has(e.toLowerCase()));
+      if(!activeEms.length)return true;
+      const needed=activeEms.length;
+      let chosenSender=fixedSender||domainAssignedSender.get(dKey);
+
+      if(chosenSender){
+        const avail=remainingBySender.get(chosenSender)||0;
+        if(avail<needed){overflowDomains++;return false}
+        remainingBySender.set(chosenSender,avail-needed);
+        domainAssignedSender.set(dKey,chosenSender);
+      }else{
+        let placed=false;
+        for(let attempt=0;attempt<orderedSenders.length;attempt++){
+          const cand=orderedSenders[(rrIdx+attempt)%orderedSenders.length];
+          const avail=remainingBySender.get(cand.email)||0;
+          if(avail>=needed){
+            chosenSender=cand.email;
+            remainingBySender.set(chosenSender,avail-needed);
+            domainAssignedSender.set(dKey,chosenSender);
+            rrIdx=(rrIdx+attempt+1)%orderedSenders.length;
+            placed=true;
+            break;
+          }
+        }
+        if(!placed){overflowDomains++;return false}
+      }
+
+      for(const em of activeEms){
+        if(!isRem)alreadyHandled.add(em.toLowerCase());
+        itemsToAssign.push({
+          domain:domStr,
+          email:em,
+          sender_email:chosenSender,
+          is_reminder:Boolean(isRem),
+          parent_subject:parentSubj||""
+        });
+      }
+      return true;
+    };
+
+    if(mode!=="new"){
+      const remByDom=new Map();
+      for(const rm of findDue10DayReminders(schedDate)){
+        const dk=cDom(rm.domain);
+        if(!remByDom.has(dk))remByDom.set(dk,{domain:rm.domain,sender:rm.preferredSender,subj:rm.parentSubject,emails:[]});
+        remByDom.get(dk).emails.push(rm.email);
+      }
+      for(const grp of remByDom.values())tryAssignDomainBundle(grp.domain,grp.emails,true,grp.sender,grp.subj);
+    }
+    if(mode!=="reminder"){
+      for(const item of candidates)tryAssignDomainBundle(item.domain,item.emails,false,"","");
+    }
+
+    if(!itemsToAssign.length){
+      $("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");
+      if($("o-batch-info"))$("o-batch-info").innerText="";
+      return oAlert("Aaj ki limit ya same-domain rule ke mutabiq koi domain poora fit nahi aaya (agla din try karein).","wrn");
+    }
+
+    const interleaved=[], buckets=orderedSenders.map(s=>itemsToAssign.filter(x=>x.sender_email===s.email));
+    let hasMore=true;
+    while(hasMore){hasMore=false;for(const b of buckets)if(b.length){interleaved.push(b.shift());hasMore=true}}
+
+    const groupCount=Math.min(4,interleaved.length), perGroup=Math.ceil(interleaved.length/groupCount);
+    oGroups=[];
+    for(let g=0;g<groupCount;g++){const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice})}
+
+    const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
+    if($("o-batch-info")){
+      $("o-batch-info").innerText=`Ready (Oldest First): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
+    }
+    renderGroupsEditor();
+  } finally {
+    if(btn)btn.disabled=false;
   }
-  if(mode!=="reminder")for(const item of candidates)tryAssignDomainBundle(item.domain,item.emails,false,"","");
-
-  if(!itemsToAssign.length){
-    $("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");
-    return oAlert("Aaj ki limit ya domain rule ke mutabiq koi naya domain fit nahi hua (overflow domains next day fresh limit mein jayenge).","wrn");
-  }
-
-  const interleaved=[], buckets=orderedSenders.map(s=>itemsToAssign.filter(x=>x.sender_email===s.email));
-  let hasMore=true;
-  while(hasMore){hasMore=false;for(const b of buckets)if(b.length){interleaved.push(b.shift());hasMore=true}}
-
-  const groupCount=Math.min(4,interleaved.length), perGroup=Math.ceil(interleaved.length/groupCount);
-  oGroups=[];
-  for(let g=0;g<groupCount;g++){const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice})}
-
-  const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
-  $("o-batch-info").innerText=`Ready: ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Overflow Domains: ${overflowDomains}`;
-  renderGroupsEditor();
 }
 
 function renderGroupsEditor(){
