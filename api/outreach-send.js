@@ -13,11 +13,17 @@ const cleanDom = (s) =>
     .replace(/^www\./i, "")
     .split(/[\/?#\s]/)[0];
 
+function daysBetweenYmd(startStr, endStr) {
+  const [sy, sm, sd] = String(startStr || "").split("-").map(Number);
+  const [ey, em, ed] = String(endStr || "").split("-").map(Number);
+  if (!sy || !sm || !sd || !ey || !em || !ed) return 1;
+  const startUtc = Date.UTC(sy, sm - 1, sd);
+  const endUtc = Date.UTC(ey, em - 1, ed);
+  return Math.max(1, Math.floor((endUtc - startUtc) / 86400000) + 1);
+}
+
 function getDailyCap(warmupStart, todayStr) {
-  const baseStr = warmupStart || todayStr;
-  const baseMs = new Date(`${baseStr}T00:00:00Z`).getTime();
-  const nowMs = new Date(`${todayStr}T00:00:00Z`).getTime();
-  const days = Math.max(1, Math.floor((nowMs - baseMs) / 86400000) + 1);
+  const days = daysBetweenYmd(warmupStart || todayStr, todayStr);
   if (days <= 7) return 15;
   if (days <= 14) return 30;
   if (days <= 21) return 50;
@@ -31,7 +37,7 @@ export default async function handler(req, res) {
     const nowIso = now.toISOString();
     const todayStr = nowIso.slice(0, 10);
 
-    // 1. Check global 55-second minimum gap between ANY two sent emails
+    // 1. Enforce 55-second minimum gap between ANY two sent emails
     const { data: lastGlobalSent } = await sb
       .from("outreach_queue")
       .select("sent_at, sender_email")
@@ -93,7 +99,6 @@ export default async function handler(req, res) {
     if (qErr) return res.status(500).json({ ok: false, error: qErr.message });
     if (!dueItems?.length) return res.status(200).json({ ok: true, sent: 0, reason: "No due emails." });
 
-    // Pick eligible item whose sender has cap remaining AND hasn't sent in last ~3 mins (when multiple senders exist)
     const lastSenderUsed = String(lastGlobalSent?.[0]?.sender_email || "").toLowerCase();
     const minPerSenderGapMs = senders.length >= 4 ? 175000 : (senders.length - 1) * 55000;
 
@@ -112,7 +117,6 @@ export default async function handler(req, res) {
       const used = sentCountBySender.get(sEm) || 0;
       if (used >= cap) continue;
 
-      // Enforce round-robin turn (do not repeat same sender back-to-back if other senders exist)
       if (senders.length > 1 && sEm === lastSenderUsed) continue;
       const sinceLastThisSender = now.getTime() - (lastSentBySender.get(sEm) || 0);
       if (sinceLastThisSender < minPerSenderGapMs) continue;
@@ -131,7 +135,7 @@ export default async function handler(req, res) {
 
     const { item, sObj } = chosen;
 
-    // 5. If this is a 10-day reminder, verify NO human reply on this domain & fetch original Message-ID
+    // 5. Verify no human reply on domain before sending 10-day reminder
     let threadHeaders = {};
     let finalSubject = item.subject;
 
