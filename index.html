@@ -394,7 +394,7 @@ function buildUniquePitch(baseSubject,baseBody,ctx){
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
 let rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set();
-let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];oGroupEdits=[];oGroupPage=1;
+let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[], oGroupEdits=[], oGroupPage=1;
 let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false, activeTab="add";
 
 const $=id=>document.getElementById(id);
@@ -1005,7 +1005,7 @@ function updateOutreachStats(){
 }
 
 function onSenderChange(clearGroups=true){
-  if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;oGroupEdits=[];oGroupPage=1}
+  if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1}
   const sel=$("o-sender").value, td=localYMD();
   const activeList=oSenders.filter(s=>s.active!==false);
   if(!activeList.length){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
@@ -1280,8 +1280,6 @@ async function prepareOutreachGroups(){
   }
 }
 
-let oGroupEdits=[];
-let oGroupPage=1;
 const O_GROUPS_PER_PAGE=20;
 
 function ensureGroupEdits(){
@@ -1385,7 +1383,7 @@ async function scheduleAllGroups(){
   }
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
-  $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;oGroupEdits=[];oGroupPage=1;
+  $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;
   await initOutreach();oAlert(`Success! ${payload.length} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 
