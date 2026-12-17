@@ -425,8 +425,6 @@ async function cleanDeadDnsAndDomains(){
   await stats();
   render();
   toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails & ${deletedDomains} Domains Removed`);
-}
-{
   if(!admin)return toast("Admin Only");
   if(!confirm("Clean dead DNS emails and delete domains with 0 live emails across all sites?"))return;
   $("b-clean-dns").disabled=true;
