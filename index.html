@@ -242,7 +242,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="act" style="margin-top:10px">
           <button id="o-load-btn" onclick="prepareOutreachGroups()">Load Next Eligible Batch (Auto-Fills 4 Groups)</button>
           <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
-          <small id="o-batch-info" style="font-weight:700;color:var(--m)"></small>
+          <small id="o-batch-info" style="font-weight:700;color:var(--p)"></small>
         </div>
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
@@ -331,6 +331,12 @@ const rate=dt=>new Date(dt).getTime()>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 const checkHassan=()=>hnd()==="hassan"||(u?.email||"").toLowerCase()===HASSAN;
 
+async function fetchWithTimeout(url,options={},timeoutMs=3500){
+  const ctrl=new AbortController(), tm=setTimeout(()=>ctrl.abort(),timeoutMs);
+  try{return await fetch(url,{...options,signal:ctrl.signal})}
+  finally{clearTimeout(tm)}
+}
+
 async function runPool(items,concurrency,worker){
   const results=[];let idx=0;
   const run=async()=>{while(idx<items.length){const cur=idx++;results[cur]=await worker(items[cur],cur)}};
@@ -372,9 +378,7 @@ async function checkDnsFast(dom,cache){
   if(cache.has(host))return cache.get(host);
   for(const t of["MX","A"]){
     try{
-      const ctrl=new AbortController(), tm=setTimeout(()=>ctrl.abort(),1800);
-      const res=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${t}`,{signal:ctrl.signal});
-      clearTimeout(tm);
+      const res=await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${t}`,{},1500);
       if(res.ok){const j=await res.json();if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(host,true);return true}}
     }catch{}
   }
@@ -932,17 +936,19 @@ async function sendDueNow(){
   if(!canAccessOutreach())return;
   $("b-send-now").disabled=true;toast("Triggering Due Outreach Sender...");
   try{
-    const r=await fetch("/api/outreach-send").then(x=>x.json());
+    const r=await fetchWithTimeout("/api/outreach-send",{},15000).then(x=>x.json());
     await initOutreach();
     oAlert(r?.ok?`Sender Ran: ${r.sent||0} email(s) processed.`:(r?.error||"Backend /api/outreach-send not reachable."),r?.ok?"okm":"err");
-  }catch{oAlert("Backend /api/outreach-send not configured yet.","err")}
+  }catch{oAlert("Backend /api/outreach-send timeout or not configured yet.","err")}
   $("b-send-now").disabled=false;
 }
 
 async function syncRepliesNow(){
   const sender_email=$("o-sender").value;toast("Checking Inbox For Human Replies & Bounces...");
-  const r=await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})}).then(x=>x.json()).catch(()=>null);
-  await initOutreach();if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
+  const r=await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})},15000).then(x=>x.json()).catch(()=>null);
+  await initOutreach();
+  if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
+  else oAlert("Reply check timed out or failed — Gmail IMAP app password check karein.","wrn");
 }
 
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
@@ -979,11 +985,12 @@ async function prepareOutreachGroups(){
 
   const btn=$("o-load-btn");
   if(btn)btn.disabled=true;
-  if($("o-batch-info"))$("o-batch-info").innerText="Loading oldest eligible batch fast...";
+  if($("o-batch-info"))$("o-batch-info").innerText="Loading oldest eligible batch...";
 
   try {
-    if(mode!=="new"){
-      await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})}).catch(()=>{});
+    // FIX: Never hang indefinitely on IMAP reply check! Only quick timeout on reminder mode.
+    if(mode==="reminder"){
+      await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})},4000).catch(()=>null);
       oQueue=await allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}));
     }
 
@@ -1033,6 +1040,7 @@ async function prepareOutreachGroups(){
       shortlisted.flatMap(x=>x.emails.map(e=>e.split("@")[1])).filter(d=>d&&!cache.has(d))
     )];
     if(mailDomainsToCheck.length){
+      if($("o-batch-info"))$("o-batch-info").innerText=`Checking ${mailDomainsToCheck.length} mail DNS domains...`;
       await runPool(mailDomainsToCheck,30,d=>checkDnsFast(d,cache));
       saveDnsCache(cache);
     }
@@ -1050,7 +1058,7 @@ async function prepareOutreachGroups(){
       }
       candidates.push({domain:item.domain,dKey:item.dKey,emails:liveEms});
     }
-    if(dbUpdates.length)await Promise.all(dbUpdates);
+    if(dbUpdates.length)Promise.all(dbUpdates).catch(()=>{});
 
     const itemsToAssign=[];
     let rrIdx=0, overflowDomains=0;
@@ -1130,6 +1138,9 @@ async function prepareOutreachGroups(){
       $("o-batch-info").innerText=`Ready (Oldest First): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
+  } catch (err) {
+    oAlert("Load Error: " + (err?.message || err), "err");
+    if($("o-batch-info"))$("o-batch-info").innerText="";
   } finally {
     if(btn)btn.disabled=false;
   }
