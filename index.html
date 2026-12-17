@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Z&amp;U Link Building Agency</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef2ff;--card:#fff;--s:#f8fafc;--ink:#0f172a;--m:#64748b;--l:#e2e8f0;--p:#4f46e5;--ok:#059669;--w:#d97706;--d:#dc2626}
 [data-theme="dark"]{--bg:#0b1120;--card:#0f172a;--s:#1e293b;--ink:#f1f5f9;--m:#94a3b8;--l:#334155;--p:#6366f1;--ok:#34d399;--w:#fbbf24;--d:#ef4444}
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
-.box{max-width:1200px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
+.box{max-width:1240px;margin:auto;background:var(--card);border:1px solid var(--l);border-radius:16px;padding:20px;box-shadow:0 6px 24px rgba(15,23,42,.05)}
 .top,.row,.act,.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .top{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--l)}
-.col{flex:1;min-width:190px}label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
+.col{flex:1;min-width:190px}
+label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:4px}
 input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:9px;background:var(--s);color:var(--ink);font-family:inherit;font-size:13px}
 textarea{min-height:110px;resize:vertical}
-button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p)}
+button{border:0;border-radius:9px;padding:9px 14px;font-weight:700;cursor:pointer;color:#fff;background:var(--p);transition:opacity .15s}
+button:hover:not(:disabled){opacity:.92}
 button:disabled{opacity:.45;cursor:not-allowed}
 .sec{background:#64748b}.ok{background:var(--ok)}.w{background:var(--w)}.d{background:var(--d)}
 .pill{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:var(--s);color:var(--p);border:1px solid var(--l)}
@@ -26,16 +30,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .msg{padding:10px 12px;border-radius:9px;margin-bottom:12px;display:none;font-size:13px;font-weight:700;white-space:pre-line}
 .err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.okm{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}.wrn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
 .tw{overflow-x:auto;border:1px solid var(--l);border-radius:10px;background:var(--card);margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;margin:2px;border-radius:6px;background:var(--s);border:1px solid var(--l);font-size:12px;cursor:pointer}
 .chip.act-ok{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;font-weight:700}
 .chip-x{border:0;background:none;color:var(--d);font-weight:800;padding:0 2px;font-size:13px;line-height:1;cursor:pointer}
 .pg{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:12px}
-.mbox{background:var(--card);max-width:460px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
+.mbox{background:var(--card);max-width:480px;width:100%;border-radius:14px;padding:18px;border:1px solid var(--l)}
 .toast{position:fixed;bottom:16px;right:16px;background:#0f172a;color:#fff;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:700;z-index:100}
 .grp-card{background:var(--card);border:1px solid var(--l);border-radius:11px;padding:12px;margin-top:10px}
-.badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.badge{padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;display:inline-block}
 .b-sent{background:#dcfce7;color:#166534}.b-pend{background:#e0e7ff;color:#3730a3}.b-rep{background:#fef3c7;color:#92400e}.b-bnc{background:#fee2e2;color:#991b1b}.b-lock{background:#f1f5f9;color:#475569}
 .track{width:100%;height:14px;background:var(--l);border-radius:99px;overflow:hidden;margin:8px 0}.fill{height:100%;width:0;transition:width .3s}
 .h{display:none!important}
@@ -46,7 +51,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <h3 style="margin:0 0 10px">Admin: Login As Any Member</h3>
   <label>Select Member</label><select id="sw-sel" onchange="$('sw-in').value=this.value"></select>
   <label style="margin-top:8px">Or Type Name</label><input id="sw-in" placeholder="E.g. Hassan"/>
-  <div class="act" style="margin-top:12px"><button onclick="switchMember()">Switch Now</button><button class="w" onclick="switchMember('')">Back To Admin</button><button class="sec" onclick="$('m-sw').classList.add('h')">Close</button></div>
+  <div class="act" style="margin-top:12px">
+    <button onclick="switchMember()">Switch Now</button>
+    <button class="w" onclick="switchMember('')">Back To Admin</button>
+    <button class="sec" onclick="hideMod('m-sw')">Close</button>
+  </div>
 </div></div>
 
 <div id="m-ed" class="mod h"><div class="mbox">
@@ -54,9 +63,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <input type="hidden" id="ed-id"/>
   <div id="ed-mem-wrap"><label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/></div>
   <label style="margin-top:8px">Domain</label><input id="ed-dom" onblur="this.value=cDom(this.value)"/>
-  <label style="margin-top:8px">Emails (Junk &amp; Bogas Auto-Cleaned)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
+  <label style="margin-top:8px">Emails (Junk &amp; Bogus Auto-Cleaned)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
   <label style="margin-top:8px">Contacts</label><input id="ed-ph" onblur="this.value=cPh(this.value)"/>
-  <div class="act" style="margin-top:12px"><button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button><button class="sec" onclick="closeEdit()">Cancel</button></div>
+  <div class="act" style="margin-top:12px">
+    <button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button>
+    <button class="sec" onclick="hideMod('m-ed')">Cancel</button>
+  </div>
 </div></div>
 
 <div id="m-gm" class="mod h"><div class="mbox">
@@ -65,7 +77,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <label style="margin-top:8px">16-Digit Google App Password</label><input id="gm-pw" placeholder="xxxx xxxx xxxx xxxx"/>
   <label style="margin-top:8px">Sender Display Name (Optional)</label><input id="gm-nm" placeholder="Sami Kamal"/>
   <label style="margin-top:8px">Warm-Up Start Date (Wk1: 15 → Wk2: 30 → Wk3: 50 → Wk4: 75 → Wk5+: 85)</label><input type="date" id="gm-dt"/>
-  <div class="act" style="margin-top:12px"><button class="ok" onclick="saveGmailSender()">Save Gmail Account</button><button class="sec" onclick="$('m-gm').classList.add('h')">Close</button></div>
+  <div class="act" style="margin-top:12px">
+    <button class="ok" onclick="saveGmailSender()">Save Gmail Account</button>
+    <button class="sec" onclick="hideMod('m-gm')">Close</button>
+  </div>
   <div id="gm-list" style="margin-top:14px;max-height:180px;overflow:auto"></div>
 </div></div>
 
@@ -73,7 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <h3 style="margin:0 0 10px">Global Domain Blacklist (Unsubscribed)</h3>
   <div class="row"><div class="col"><input id="bl-dom" placeholder="example.com"/></div><button class="d" onclick="addBlacklist()">Block Domain</button></div>
   <div id="bl-list" style="margin-top:12px;max-height:220px;overflow:auto"></div>
-  <div class="act" style="margin-top:12px"><button class="sec" onclick="$('m-bl').classList.add('h')">Close</button></div>
+  <div class="act" style="margin-top:12px"><button class="sec" onclick="hideMod('m-bl')">Close</button></div>
 </div></div>
 
 <div id="m-dns" class="mod h"><div class="mbox">
@@ -85,7 +100,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   </div>
   <div class="act" style="margin-top:14px">
     <button class="d" id="b-dns-run" onclick="runCleanDeadDns()">Clean Now</button>
-    <button class="sec" onclick="closeDnsModal()">Cancel</button>
+    <button class="sec" onclick="hideMod('m-dns')">Cancel</button>
   </div>
 </div></div>
 
@@ -94,8 +109,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
     <div id="a-msg" class="msg err" style="margin-top:10px"></div>
     <div class="row" style="margin-top:12px">
-      <div class="col"><label>Email</label><input type="email" id="l-em"/></div>
-      <div class="col"><label>Password</label><input type="password" id="l-pw" onkeydown="if(event.key==='Enter')login()"/></div>
+      <div class="col"><label>Email</label><input type="email" id="l-em" autocomplete="username"/></div>
+      <div class="col"><label>Password</label><input type="password" id="l-pw" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"/></div>
       <div class="col"><label>Admin Master Key (Bypass Lock)</label><input type="password" id="l-adm" placeholder="Optional" onkeydown="if(event.key==='Enter')login()"/></div>
     </div>
     <button onclick="login()" style="margin-top:10px">Sign In</button>
@@ -103,7 +118,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
   <div id="app" class="h">
     <div class="top">
-      <div><strong>Z&amp;U Link Building Agency</strong> <span class="pill" id="u-pill"></span> <span class="pill h" id="v-pill"></span></div>
+      <div>
+        <strong>Z&amp;U Link Building Agency</strong>
+        <span class="pill" id="u-pill"></span>
+        <span class="pill h" id="v-pill"></span>
+      </div>
       <div class="act">
         <button class="w h" id="b-sw" onclick="openSw()">Login As Member</button>
         <button class="sec h" id="b-back" onclick="switchMember('')">Back To Admin</button>
@@ -132,7 +151,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
     <div id="s-add" class="panel">
       <div class="row">
         <div class="col"><label>Domain (Tab Auto-Fetch)</label><input id="dom" oninput="clrAdd()" onkeydown="onDomKey(event)" onblur="cleanAdd()"/></div>
-        <div class="col"><label>Emails (Junk / Bogas Auto-Removed)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
+        <div class="col"><label>Emails (Junk / Bogus Auto-Removed)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
       <div class="act" style="margin-top:10px"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
@@ -196,8 +215,16 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 
     <div id="s-out" class="panel h">
       <div class="top" style="margin-bottom:12px">
-        <div><strong>Qamar Guest Post Outreach System</strong><div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | 4+ Gmail Rotation | Same-Day Domain Lock | 10-Day Reminder</div></div>
-        <div class="act"><button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button><button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button><button class="d" onclick="openBlacklistModal()">Global Blacklist</button><button class="w" onclick="syncRepliesNow()">Check Replies Now</button></div>
+        <div>
+          <strong>Qamar Guest Post Outreach System</strong>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | 4+ Gmail Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
+        </div>
+        <div class="act">
+          <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
+          <button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button>
+          <button class="d" onclick="openBlacklistModal()">Global Blacklist</button>
+          <button class="w" onclick="syncRepliesNow()">Check Replies Now</button>
+        </div>
       </div>
       <div class="kpis">
         <div class="kpi"><small>Total Valid Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
@@ -236,109 +263,136 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
 </div>
 
 <script>
-const SB_URL="https://fziiiorjyrekfvlwwntr.supabase.co", SB_KEY="sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P";
+const SB_URL="https://fziiiorjyrekfvlwwntr.supabase.co";
+const SB_KEY="sb_publishable_IJ-wcgEm6y7Fp5l04yu5Ow_V7xK6Y5P";
 const sb=supabase.createClient(SB_URL,SB_KEY);
+
 const ADMIN="sami@zaviyanteam.com", QAMAR="qamar@zaviyanteam.com", HASSAN="hassan@zaviyanteam.com";
-const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85, DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
+const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85;
+const DEC_8_START=new Date("2026-12-08T00:00:00+05:00").getTime();
 const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache_v1";
 
 const GROUP_PITCHES=[
-  {
-    title:"Guest Post Pitch - Group 1",
-    subject:"{High-authority guest posts|Quality backlinks|Guest post placements} {for your brand|on niche sites|for SEO growth}",
-    body:"{Hi there|Hello|Hi team},\n\n{I hope you're doing well|Hope your week is going great|I trust you're doing well}.\n\n{I’m Sami from Z&U Link Building Agency|My name is Sami, reaching out from Z&U Link Building Agency|I’m with Z&U Link Building Agency}. {We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches|We assist brands and SEO teams in growing search visibility with genuine guest posts and contextual links across relevant niches}.\n\n{Would you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing?|Open to reviewing our current site sheet with DR/DA metrics, traffic, and rates?} {Just reply \"Yes\" and I’ll share the sheet with you right away|Reply \"Yes\" and I’ll send it right over}.\n\n{Best regards|Warm regards|Best},\nSami Kamal\nZ&U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 2",
-    subject:"{Quality guest post placements|Contextual link opportunities|Niche guest posts} {for SEO|for your site|with real traffic}",
-    body:"{Hi Team|Hello there|Hi},\n\n{I hope you are having a great week|Hope things are going smoothly on your end|Hope you're having a productive week}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami with Z&U Link Building Agency|This is Sami from Z&U Link Building Agency}. {We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches|We partner with agencies and brands to build steady authority via real editorial guest posts and contextual links}.\n\n{Would you like to check our latest site list with DR/DA metrics, organic traffic, and rates?|Want to take a look at our updated list showing traffic, DR/DA, and pricing?} {Just reply \"Yes\" and I’ll send over the sheet immediately|Just reply \"Yes\" and I’ll share the details}.\n\n{Warm regards|Best regards|Cheers},\nSami Kamal\nZ&U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 3",
-    subject:"{Boost your rankings with real high-DR/DA guest posts|Real guest post options & metrics|Authority backlinks for your domain}",
-    body:"{Hello|Hi there|Good day},\n\n{I hope everything is going well on your end|Hope you're doing well today|I hope your week is going nicely}.\n\n{My name is Sami from Z&U Link Building Agency|I’m Sami at Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency}. {We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches|We help brands and agencies scale organic rankings using real, niche-relevant guest posts and permanent links}.\n\n{If you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I’ll share the sheet right away|Happy to send our current list with DR/DA, traffic, and pricing if you reply \"Yes\"}.\n\n{Best regards|Warm regards|Thanks},\nSami Kamal\nZ&U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 4",
-    subject:"{Updated high-authority guest post list & pricing|Fresh guest post inventory & rates|Niche backlink options & traffic stats}",
-    body:"{Hi there|Hello|Hi},\n\n{Hope you're doing great|I hope you're having a good week|Hope all is well with you}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency, a link-building team|I’m reaching out from Z&U Link Building Agency}. {We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries|We help companies and SEO agencies build strong search rankings through real guest posts and contextual placements}.\n\n{Would you be open to checking our current list of high-DR/DA websites with organic traffic and pricing?|Interested in checking our latest sheet with traffic stats, DR/DA, and rates?} {Just reply \"Yes\" and I’ll forward the sheet to you right away|Reply \"Yes\" and I’ll forward it right away}.\n\n{Warm regards|Best regards|Best},\nSami Kamal\nZ&U Link Building Agency"
-  }
+  {title:"Guest Post Pitch - Group 1",subject:"{High-authority guest posts|Quality backlinks|Guest post placements} {for your brand|on niche sites|for SEO growth}",body:"{Hi there|Hello|Hi team},\n\n{I hope you're doing well|Hope your week is going great|I trust you're doing well}.\n\n{I’m Sami from Z&U Link Building Agency|My name is Sami, reaching out from Z&U Link Building Agency|I’m with Z&U Link Building Agency}. {We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches|We assist brands and SEO teams in growing search visibility with genuine guest posts and contextual links across relevant niches}.\n\n{Would you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing?|Open to reviewing our current site sheet with DR/DA metrics, traffic, and rates?} {Just reply \"Yes\" and I’ll share the sheet with you right away|Reply \"Yes\" and I’ll send it right over}.\n\n{Best regards|Warm regards|Best},\nSami Kamal\nZ&U Link Building Agency"},
+  {title:"Guest Post Pitch - Group 2",subject:"{Quality guest post placements|Contextual link opportunities|Niche guest posts} {for SEO|for your site|with real traffic}",body:"{Hi Team|Hello there|Hi},\n\n{I hope you are having a great week|Hope things are going smoothly on your end|Hope you're having a productive week}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami with Z&U Link Building Agency|This is Sami from Z&U Link Building Agency}. {We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches|We partner with agencies and brands to build steady authority via real editorial guest posts and contextual links}.\n\n{Would you like to check our latest site list with DR/DA metrics, organic traffic, and rates?|Want to take a look at our updated list showing traffic, DR/DA, and pricing?} {Just reply \"Yes\" and I’ll send over the sheet immediately|Just reply \"Yes\" and I’ll share the details}.\n\n{Warm regards|Best regards|Cheers},\nSami Kamal\nZ&U Link Building Agency"},
+  {title:"Guest Post Pitch - Group 3",subject:"{Boost your rankings with real high-DR/DA guest posts|Real guest post options & metrics|Authority backlinks for your domain}",body:"{Hello|Hi there|Good day},\n\n{I hope everything is going well on your end|Hope you're doing well today|I hope your week is going nicely}.\n\n{My name is Sami from Z&U Link Building Agency|I’m Sami at Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency}. {We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches|We help brands and agencies scale organic rankings using real, niche-relevant guest posts and permanent links}.\n\n{If you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I’ll share the sheet right away|Happy to send our current list with DR/DA, traffic, and pricing if you reply \"Yes\"}.\n\n{Best regards|Warm regards|Thanks},\nSami Kamal\nZ&U Link Building Agency"},
+  {title:"Guest Post Pitch - Group 4",subject:"{Updated high-authority guest post list & pricing|Fresh guest post inventory & rates|Niche backlink options & traffic stats}",body:"{Hi there|Hello|Hi},\n\n{Hope you're doing great|I hope you're having a good week|Hope all is well with you}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency, a link-building team|I’m reaching out from Z&U Link Building Agency}. {We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries|We help companies and SEO agencies build strong search rankings through real guest posts and contextual placements}.\n\n{Would you be open to checking our current list of high-DR/DA websites with organic traffic and pricing?|Interested in checking our latest sheet with traffic stats, DR/DA, and rates?} {Just reply \"Yes\" and I’ll forward the sheet to you right away|Reply \"Yes\" and I’ll forward it right away}.\n\n{Warm regards|Best regards|Best},\nSami Kamal\nZ&U Link Building Agency"}
 ];
 
-function expandSpintax(text,seedNum=0){
-  let s=seedNum||1;
-  const pick=arr=>arr[(s++)%arr.length];
-  let out=String(text||"");
-  for(let guard=0;guard<25&&out.includes("{");guard++){
-    out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>pick(opts.split("|")));
-  }
+function expandSpintax(text,seed=1){
+  let s=seed||1, out=String(text||"");
+  for(let g=0;g<25&&out.includes("{");g++)out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>opts.split("|")[(s++)%opts.split("|").length]);
   return out;
 }
 
 function makeUniqueVariant(templateText,ctx){
-  let base=expandSpintax(templateText,ctx.seed);
-  const openers=[
-    `Quick note regarding ${ctx.domain} (${ctx.email}) — `,
-    `Sharing a brief note for ${ctx.domain} — `,
-    `Reaching out briefly about ${ctx.domain} — `,
-    `Just a quick note for ${ctx.domain} — `
-  ];
-  const closers=[
-    `\n\nRef: ${ctx.domain} #${ctx.idx}`,
-    `\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,
-    `\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,
-    `\n\nRef code: #${ctx.idx}`
-  ];
-  const o=openers[ctx.idx%openers.length];
-  const c=closers[ctx.idx%closers.length];
-  if(base.startsWith("Hi there,"))base=o+base.slice("Hi there,".length).trimStart();
-  return base+c;
+  const base=expandSpintax(templateText,ctx.seed);
+  const openers=[`Quick note regarding ${ctx.domain} (${ctx.email}) — `,`Sharing a brief note for ${ctx.domain} — `,`Reaching out briefly about ${ctx.domain} — `,`Just a quick note for ${ctx.domain} — `];
+  const closers=[`\n\nRef: ${ctx.domain} #${ctx.idx}`,`\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,`\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,`\n\nRef code: #${ctx.idx}`];
+  const o=openers[ctx.idx%openers.length], c=closers[ctx.idx%closers.length];
+  return (base.startsWith("Hi there,")?o+base.slice(9).trimStart():base)+c;
 }
 
-let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false, rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
-let onlyActive=false, activeSet=new Set(), oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
-let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false;
+let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
+let rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
+let onlyActive=false, activeSet=new Set();
+let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
+let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false, activeTab="add";
 
 const $=id=>document.getElementById(id);
+const hideMod=id=>$(id)?.classList.add("h");
+const escHtml=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const escJs=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
+const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
+const disp=()=>canonName(hnd());
 const canEditRow=r=>admin||sameMember(r?.added_by,hnd());
 const canAccessOutreach=()=>realAdmin||isQamar;
 const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
+const checkSiteAlive=d=>fetch(`/api/check-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
+
 const isJunkEmail=e=>{
   const s=String(e||"").trim().toLowerCase();
   if(!s||!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s))return true;
   if(/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|bounces|autoresponder|daemon|exemple|example|you|yourname|name|email|user|username|test)@/.test(s))return true;
-  if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|yourbusiness\.com|company\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|guerrillamail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
+  if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|yourbusiness\.com|company\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
   if(/^[0-9a-f]{24,64}@/.test(s)||/@[0-9]+px/.test(s)||/@[23]x/.test(s)||/(^|\\)?u00(3e|3c|26)/.test(s))return true;
   if(/\.(avif|png|jpe?g|gif|svg|webp|ico|bmp|tiff|css|js|woff2?|ttf|eot|map|mp4|pdf)$/i.test(s))return true;
   return false;
 };
+
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[])
   .map(e=>e.trim().toLowerCase().replace(/\.+$/,"")).filter(e=>!isJunkEmail(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
+const splitEms=s=>cEm(s).split(", ").filter(Boolean);
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
-const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
-const disp=()=>canonName(hnd());
 const curRateFor=(atMs=Date.now())=>atMs>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
 const rate=dt=>new Date(dt).getTime()>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
 const fmtRs=v=>Number(v||0).toFixed(2).replace(/\.00$/,"");
 const checkHassan=()=>hnd()==="hassan"||(u?.email||"").toLowerCase()===HASSAN;
 
-function toast(m){const d=document.createElement("div");d.className="toast";d.innerText=capWords(m);document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
-function cp(t,l){if(t&&t!=="-"){navigator.clipboard?.writeText(t);toast(`Copied ${l}: ${t}`)}}
-function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;localStorage.setItem("zu_th",n)}
-document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
-function msg(t,err=true){const e=$("msg");e.innerText=fmtMsg(t);e.className="msg "+(err?"err":"okm");e.style.display="block"}
-function clrAdd(){if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";$("em").value=$("ph").value="";$("msg").style.display="none"}
-function cleanAdd(){$("dom").value=cDom($("dom").value);$("em").value=cEm($("em").value);$("ph").value=cPh($("ph").value)}
-function onDomKey(e){if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}}
+async function runPool(items,concurrency,worker){
+  const results=[];
+  let idx=0;
+  const run=async()=>{while(idx<items.length){const cur=idx++;results[cur]=await worker(items[cur],cur)}};
+  await Promise.all(Array.from({length:Math.min(concurrency,items.length)},run));
+  return results;
+}
 
-function loadDnsCache(){try{return new Map(Object.entries(JSON.parse(localStorage.getItem(DNS_KEY)||"{}")))}catch{return new Map()}}
-function saveDnsCache(cache){try{localStorage.setItem(DNS_KEY,JSON.stringify(Object.fromEntries(cache)))}catch{}}
+function toast(m){
+  const d=document.createElement("div");
+  d.className="toast";
+  d.innerText=capWords(m);
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2400);
+}
+
+function cp(t,l){
+  if(t&&t!=="-"){navigator.clipboard?.writeText(t).catch(()=>{});toast(`Copied ${l}: ${t}`)}
+}
+
+function theme(){
+  const n=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=n;
+  localStorage.setItem("zu_th",n);
+}
+document.documentElement.dataset.theme=localStorage.getItem("zu_th")||"light";
+
+function msg(t,err=true){
+  const e=$("msg");
+  e.innerText=fmtMsg(t);
+  e.className="msg "+(err?"err":"okm");
+  e.style.display="block";
+}
+
+function clrAdd(){
+  if(cDom($("dom").value)!==lastDom)$("f-hint").innerText="";
+  $("em").value=$("ph").value="";
+  $("msg").style.display="none";
+}
+
+function cleanAdd(){
+  $("dom").value=cDom($("dom").value);
+  $("em").value=cEm($("em").value);
+  $("ph").value=cPh($("ph").value);
+}
+
+function onDomKey(e){
+  if(e.key==="Tab"){e.preventDefault();fetchDom();$("em").focus()}
+}
+
+function loadDnsCache(){
+  try{return new Map(Object.entries(JSON.parse(localStorage.getItem(DNS_KEY)||"{}")))}
+  catch{return new Map()}
+}
+
+function saveDnsCache(cache){
+  try{localStorage.setItem(DNS_KEY,JSON.stringify(Object.fromEntries(cache)))}catch{}
+}
 
 async function checkDnsFast(dom,cache){
   const host=String(dom||"").trim().toLowerCase();
@@ -346,42 +400,51 @@ async function checkDnsFast(dom,cache){
   if(cache.has(host))return cache.get(host);
   for(const t of["MX","A"]){
     try{
-      const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),1800);
+      const ctrl=new AbortController(), tm=setTimeout(()=>ctrl.abort(),1800);
       const res=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${t}`,{signal:ctrl.signal});
       clearTimeout(tm);
-      if(res.ok){const j=await res.json();if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(host,true);return true}}
+      if(res.ok){
+        const j=await res.json();
+        if(Array.isArray(j.Answer)&&j.Answer.length){cache.set(host,true);return true}
+      }
     }catch{}
   }
-  cache.set(host,false);return false;
+  cache.set(host,false);
+  return false;
 }
 
 async function filterLiveEmails(emailList){
   const list=[...new Set((emailList||[]).map(e=>String(e||"").trim().toLowerCase()).filter(e=>e&&!isJunkEmail(e)))];
   if(!list.length)return[];
   const cache=loadDnsCache();
-  const doms=[...new Set(list.map(e=>e.split("@")[1]).filter(Boolean))];
-  const todo=doms.filter(d=>!cache.has(d));
-  for(let i=0;i<todo.length;i+=100){
-    await Promise.all(todo.slice(i,i+100).map(d=>checkDnsFast(d,cache)));
-  }
-  if(todo.length)saveDnsCache(cache);
+  const todo=[...new Set(list.map(e=>e.split("@")[1]).filter(d=>d&&!cache.has(d)))];
+  if(todo.length){await runPool(todo,25,d=>checkDnsFast(d,cache));saveDnsCache(cache)}
   return list.filter(e=>cache.get(e.split("@")[1])===true);
+}
+
+function syncRowState(id,patchOrRemove){
+  if(patchOrRemove===null){
+    rows=rows.filter(r=>String(r.id)!==String(id));
+    vRows=vRows.filter(r=>String(r.id)!==String(id));
+    oSites=oSites.filter(r=>String(r.id)!==String(id));
+    return;
+  }
+  const mapFn=r=>String(r.id)===String(id)?{...r,...patchOrRemove}:r;
+  rows=rows.map(mapFn);
+  vRows=vRows.map(mapFn);
 }
 
 async function purgeDeadSiteRow(rowId,domainName){
   if(!rowId)return;
   await sb.from("sites").delete().eq("id",rowId);
   if(domainName)await sb.from("outreach_queue").delete().eq("domain",domainName);
-  rows=rows.filter(r=>String(r.id)!==String(rowId));
-  vRows=vRows.filter(r=>String(r.id)!==String(rowId));
-  oSites=oSites.filter(r=>String(r.id)!==String(rowId));
+  syncRowState(rowId,null);
 }
 
 function getAgencySummary(list){
-  const validRows=(list||[]).filter(r=>cEm(r.emails).length>0);
-  const sitesCount=validRows.length;
-  const emailsCount=validRows.reduce((s,r)=>s+cEm(r.emails).split(", ").filter(Boolean).length,0);
-  return{validRows,sitesCount,emailsCount};
+  const validRows=(list||[]).filter(r=>splitEms(r.emails).length>0);
+  const emailsCount=validRows.reduce((s,r)=>s+splitEms(r.emails).length,0);
+  return{validRows,sitesCount:validRows.length,emailsCount};
 }
 
 function applyUnifiedCountsToUI(){
@@ -398,22 +461,16 @@ function cleanDeadDnsAndDomains(){
   $("m-dns").classList.remove("h");
 }
 
-function closeDnsModal(){
-  $("m-dns").classList.add("h");
-}
-
 async function runCleanDeadDns(){
   if(!admin)return toast("Admin Only");
-  const fromVal=$("dns-from")?.value||"";
-  const toVal=$("dns-to")?.value||"";
-  const rangeLabel=(fromVal||toVal)
-    ? `(${fromVal||"Start"} to ${toVal||"Today"})`
-    : "(ALL DATES)";
-
+  const fromVal=$("dns-from")?.value||"", toVal=$("dns-to")?.value||"";
+  const rangeLabel=(fromVal||toVal)?`(${fromVal||"Start"} to ${toVal||"Today"})`:"(ALL DATES)";
   if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails for ${rangeLabel}?`))return;
 
-  closeDnsModal();
+  hideMod("m-dns");
+  $("b-dns-run").disabled=true;
   $("b-clean-dns").disabled=true;
+
   const allSites=await allRows(()=>{
     let q=sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:false});
     if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");
@@ -422,15 +479,14 @@ async function runCleanDeadDns(){
   });
 
   if(!allSites.length){
-    $("b-clean-dns").disabled=false;
+    $("b-dns-run").disabled=$("b-clean-dns").disabled=false;
     $("b-clean-dns").innerText="Clean Dead DNS & Domains";
     return toast(`No Sites Found For ${rangeLabel}`);
   }
 
-  let removedEmails=0,deletedDomains=0;
-  for(let i=0;i<allSites.length;i++){
-    const r=allSites[i];
-    const cleanEms=cEm(r.emails).split(", ").filter(Boolean);
+  let removedEmails=0, deletedDomains=0, doneCount=0;
+  await runPool(allSites,10,async r=>{
+    const cleanEms=splitEms(r.emails);
     const liveEms=await filterLiveEmails(cleanEms);
     removedEmails+=Math.max(0,cleanEms.length-liveEms.length);
     if(!liveEms.length){
@@ -439,47 +495,60 @@ async function runCleanDeadDns(){
     }else if(liveEms.join(", ")!==cleanEms.join(", ")){
       const nextStr=liveEms.join(", ");
       await sb.from("sites").update({emails:nextStr}).eq("id",r.id);
-      rows=rows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
-      vRows=vRows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
+      syncRowState(r.id,{emails:nextStr});
     }
-    if((i+1)%50===0||i+1===allSites.length)$("b-clean-dns").innerText=`Cleaning ${i+1}/${allSites.length}...`;
-  }
+    if(++doneCount%25===0||doneCount===allSites.length)$("b-clean-dns").innerText=`Cleaning ${doneCount}/${allSites.length}...`;
+  });
 
-  $("b-clean-dns").disabled=false;
+  $("b-dns-run").disabled=$("b-clean-dns").disabled=false;
   $("b-clean-dns").innerText="Clean Dead DNS & Domains";
   await stats();
   render();
   toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails & ${deletedDomains} Domains Removed`);
 }
 
+function findRowById(id){
+  return rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+}
+
 function openEdit(id){
-  const r=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  const r=findRowById(id);
   if(!r)return toast("Record Not Found");
   if(!canEditRow(r))return toast("You Can Only Edit Your Own Sites");
-  $("ed-id").value=r.id;$("ed-title").innerText=admin?"Admin: Edit Site Record":"Edit Your Site";
-  $("ed-mem-wrap").classList.toggle("h",!admin);$("ed-mem").value=admin?canonName(r.added_by||""):disp();
-  $("ed-dom").value=cDom(r.domain||"");$("ed-em").value=cEm(r.emails||"");$("ed-ph").value=cPh(r.phones||"");
+  $("ed-id").value=r.id;
+  $("ed-title").innerText=admin?"Admin: Edit Site Record":"Edit Your Site";
+  $("ed-mem-wrap").classList.toggle("h",!admin);
+  $("ed-mem").value=admin?canonName(r.added_by||""):disp();
+  $("ed-dom").value=cDom(r.domain||"");
+  $("ed-em").value=cEm(r.emails||"");
+  $("ed-ph").value=cPh(r.phones||"");
   $("m-ed").classList.remove("h");
 }
-function closeEdit(){$("m-ed").classList.add("h")}
 
 async function saveEdit(){
-  const id=$("ed-id").value,orig=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  const id=$("ed-id").value, orig=findRowById(id);
   if(!id||!orig||!canEditRow(orig))return msg("Not Authorized.");
-  const added_by=admin?canonName($("ed-mem").value||orig.added_by||""):disp(),domain=cDom($("ed-dom").value),emails=cEm($("ed-em").value),phones=cPh($("ed-ph").value);
+  const added_by=admin?canonName($("ed-mem").value||orig.added_by||""):disp();
+  const domain=cDom($("ed-dom").value), emails=cEm($("ed-em").value), phones=cPh($("ed-ph").value);
   if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!emails)return msg("Valid Domain And Valid Email Required.");
+
   $("ed-sv").disabled=true;
   const{data,error}=await sb.from("sites").update({added_by,domain,emails,phones}).eq("id",id).select().single();
-  $("ed-sv").disabled=false;if(error)return msg(error.message);
-  const up=data||{id,added_by,domain,emails,phones};
-  rows=rows.map(r=>String(r.id)===String(id)?{...r,...up}:r);vRows=vRows.map(r=>String(r.id)===String(id)?{...r,...up}:r);
-  closeEdit();render();await stats();if(admin)await loadMems();toast(`Updated ${domain}`);
+  $("ed-sv").disabled=false;
+  if(error)return msg(error.message);
+
+  syncRowState(id,data||{added_by,domain,emails,phones});
+  hideMod("m-ed");
+  render();
+  await stats();
+  if(admin)await loadMems();
+  toast(`Updated ${domain}`);
 }
 
 async function removeSingleEmail(id,targetEmail){
-  const orig=rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
+  const orig=findRowById(id);
   if(!orig||!canEditRow(orig))return toast("Not Authorized");
-  const remaining=cEm(orig.emails).split(", ").filter(e=>e&&e.toLowerCase()!==String(targetEmail).toLowerCase());
+  const remaining=splitEms(orig.emails).filter(e=>e.toLowerCase()!==String(targetEmail).toLowerCase());
   if(!remaining.length){
     if(!admin)return toast("At Least One Valid Email Must Remain");
     if(!confirm(`Remove last email (${targetEmail}) and delete row for ${orig.domain}?`))return;
@@ -488,23 +557,40 @@ async function removeSingleEmail(id,targetEmail){
   const nextEmails=remaining.join(", ");
   const{error}=await sb.from("sites").update({emails:nextEmails}).eq("id",id);
   if(error)return msg(error.message);
-  rows=rows.map(r=>String(r.id)===String(id)?{...r,emails:nextEmails}:r);
-  vRows=vRows.map(r=>String(r.id)===String(id)?{...r,emails:nextEmails}:r);
-  render();if(admin)await stats();toast(`Removed ${targetEmail}`);
+  syncRowState(id,{emails:nextEmails});
+  render();
+  if(admin)await stats();
+  toast(`Removed ${targetEmail}`);
 }
 
 async function removeQueueItem(id,emailAddr){
-  if(!canAccessOutreach())return;
-  if(!confirm(`Remove ${emailAddr} from outreach queue?`))return;
+  if(!canAccessOutreach()||!confirm(`Remove ${emailAddr} from outreach queue?`))return;
   const{error}=await sb.from("outreach_queue").delete().eq("id",id);
   if(error)return oAlert(error.message,"err");
   oQueue=oQueue.filter(r=>String(r.id)!==String(id));
-  updateOutreachStats();renderOutreachLogs();
+  updateOutreachStats();
+  renderOutreachLogs();
   toast(`Removed ${emailAddr}`);
 }
 
-function goPage(p){page=Math.min(Math.max(1,p),Math.max(1,Math.ceil(vRows.length/PER_PAGE)));render();$("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"})}
-async function allRows(fn){let out=[],f=0;while(true){const{data,error}=await fn().range(f,f+999);if(error||!data?.length)break;out.push(...data);if(data.length<1000)break;f+=1000}return out}
+function goPage(p){
+  page=Math.min(Math.max(1,p),Math.max(1,Math.ceil(vRows.length/PER_PAGE)));
+  render();
+  $("s-hist")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function allRows(fn){
+  let out=[], f=0;
+  while(true){
+    const{data,error}=await fn().range(f,f+999);
+    if(error){console.error(error);break}
+    if(!data?.length)break;
+    out.push(...data);
+    if(data.length<1000)break;
+    f+=1000;
+  }
+  return out;
+}
 
 async function verifyMasterKey(pw){
   if(!pw)return false;
@@ -521,12 +607,23 @@ async function lock(usr,isNew,masterBypass=false){
   if(em===ADMIN||em===QAMAR)return true;
   if(masterBypass)sessionStorage.setItem(`zu_adm_${usr.id}`,"1");
   if(sessionStorage.getItem(`zu_adm_${usr.id}`)==="1")return true;
-  const k=`zu_t_${usr.id}`;let t=localStorage.getItem(k);
+
+  const k=`zu_t_${usr.id}`;
+  let t=localStorage.getItem(k);
   const{data,error}=await sb.from("active_sessions").select("session_token,last_seen").eq("user_id",usr.id).maybeSingle();
   if(error)return true;
-  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){await sb.auth.signOut();localStorage.removeItem(k);alert(capWords("This Account Is Already Logged In On Another System."));return false}
-  if(isNew||!t){t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);localStorage.setItem(k,t)}
+  if(data?.session_token&&data.session_token!==t&&(Date.now()-new Date(data.last_seen).getTime())<STALE){
+    await sb.auth.signOut();
+    localStorage.removeItem(k);
+    alert(capWords("This Account Is Already Logged In On Another System."));
+    return false;
+  }
+  if(isNew||!t){
+    t=crypto.randomUUID?crypto.randomUUID():"tok_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+    localStorage.setItem(k,t);
+  }
   await sb.from("active_sessions").upsert({user_id:usr.id,email:usr.email,session_token:t,last_seen:new Date().toISOString()},{onConflict:"user_id"});
+
   if(hb)clearInterval(hb);
   hb=setInterval(async()=>{
     if(sessionStorage.getItem(`zu_adm_${usr.id}`)==="1")return;
@@ -537,11 +634,13 @@ async function lock(usr,isNew,masterBypass=false){
   return true;
 }
 
-sb.auth.getSession().then(async({data})=>{if(data?.session&&await lock(data.session.user,false,false))init(data.session.user)});
+sb.auth.getSession().then(async({data})=>{
+  if(data?.session&&await lock(data.session.user,false,false))init(data.session.user);
+});
 
 async function login(){
   $("a-msg").style.display="none";
-  const em=$("l-em").value.trim(),masterPw=($("l-adm")?.value||"").trim();
+  const em=$("l-em").value.trim(), masterPw=($("l-adm")?.value||"").trim();
   let bypass=false;
   if(masterPw&&em.toLowerCase()!==ADMIN){
     bypass=await verifyMasterKey(masterPw);
@@ -554,87 +653,132 @@ async function login(){
 
 async function logout(){
   if(hb)clearInterval(hb);
-  if(u){sessionStorage.removeItem(`zu_adm_${u.id}`);localStorage.removeItem(`zu_i_${u.id}`);const k=`zu_t_${u.id}`,t=localStorage.getItem(k);if(t)await sb.from("active_sessions").delete().eq("user_id",u.id).eq("session_token",t);localStorage.removeItem(k)}
-  await sb.auth.signOut();location.reload();
+  if(u){
+    sessionStorage.removeItem(`zu_adm_${u.id}`);
+    localStorage.removeItem(`zu_i_${u.id}`);
+    const k=`zu_t_${u.id}`, t=localStorage.getItem(k);
+    if(t)await sb.from("active_sessions").delete().eq("user_id",u.id).eq("session_token",t);
+    localStorage.removeItem(k);
+  }
+  await sb.auth.signOut();
+  location.reload();
 }
 
-function openSw(){$("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems.filter(m=>m.toLowerCase()!=="sami").map(m=>`<option value="${m}">${canonName(m)}</option>`).join("");$("sw-in").value=imp||"";$("m-sw").classList.remove("h")}
+function openSw(){
+  $("sw-sel").innerHTML='<option value="">-- Choose --</option>'+mems
+    .filter(m=>m.toLowerCase()!=="sami")
+    .map(m=>`<option value="${escHtml(m)}">${escHtml(canonName(m))}</option>`).join("");
+  $("sw-in").value=imp||"";
+  $("m-sw").classList.remove("h");
+}
+
 async function switchMember(val){
   const raw=canonName((val!==undefined?val:$("sw-in").value).split("@")[0]).toLowerCase();
   imp=(raw&&raw!=="sami")?raw:"";
-  if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);else localStorage.removeItem(`zu_i_${u.id}`);
-  $("m-sw").classList.add("h");toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");await init(u);
+  if(imp)localStorage.setItem(`zu_i_${u.id}`,imp);
+  else localStorage.removeItem(`zu_i_${u.id}`);
+  hideMod("m-sw");
+  toast(imp?`Switched To ${canonName(imp)}`:"Back To Admin");
+  await init(u);
 }
 
 function tab(t){
-  if(t==="bulk"&&!admin)t="add";
-  if(t==="zone"&&!isHassan)t="add";
-  if(t==="out"&&!canAccessOutreach())t="add";
-  ["add","bulk","zone","hist","out"].forEach(k=>{$("s-"+k).classList.toggle("h",k!==t);$("t-"+k).classList.toggle("on",k===t)});
+  if((t==="bulk"&&!admin)||(t==="zone"&&!isHassan)||(t==="out"&&!canAccessOutreach()))t="add";
+  activeTab=t;
+  ["add","bulk","zone","hist","out"].forEach(k=>{
+    $("s-"+k).classList.toggle("h",k!==t);
+    $("t-"+k).classList.toggle("on",k===t);
+  });
   $("main-kpis").classList.toggle("h",t==="out");
   if(t==="out")initOutreach();
 }
 
 function applyAdminVis(){
   isHassan=checkHassan();
-  ["t-bulk","a-flt","k-as","k-ae","hm","b-clean-dns"].forEach(id=>$(id).classList.toggle("h",!admin));
-  $("t-zone").classList.toggle("h",!isHassan);
-  $("t-out").classList.toggle("h",!canAccessOutreach());
+  ["t-bulk","a-flt","k-as","k-ae","hm","b-clean-dns"].forEach(id=>$(id)?.classList.toggle("h",!admin));
+  $("t-zone")?.classList.toggle("h",!isHassan);
+  $("t-out")?.classList.toggle("h",!canAccessOutreach());
 }
 
 function renderZone(monthCount){
   if(!isHassan)return;
-  const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),daysInMo=new Date(y,mo+1,0).getDate(),dayNow=now.getDate();
-  let totalWd=0,doneWd=0,remWd=0;
-  for(let d=1;d<=daysInMo;d++){if(new Date(y,mo,d).getDay()!==0){totalWd++;if(d<=dayNow)doneWd++;else remWd++}}
+  const now=new Date(), y=now.getFullYear(), mo=now.getMonth(), daysInMo=new Date(y,mo+1,0).getDate(), dayNow=now.getDate();
+  let totalWd=0, doneWd=0, remWd=0;
+  for(let d=1;d<=daysInMo;d++){
+    if(new Date(y,mo,d).getDay()!==0){totalWd++;if(d<=dayNow)doneWd++;else remWd++}
+  }
   const exp=Math.round((TARGET_10K/Math.max(1,totalWd))*Math.max(1,doneWd));
   const pacePct=(monthCount/Math.max(1,exp))*100;
   const remSites=Math.max(0,TARGET_10K-monthCount);
   const reqPace=Math.ceil(remSites/Math.max(1,remWd+(now.getDay()!==0?1:0)));
   const col=pacePct>=80?"#16a34a":pacePct>=50?"#eab308":pacePct>=25?"#f97316":"#dc2626";
+
   $("z-title").innerText=`Monthly Target (${capWords(now.toLocaleDateString("en-GB",{month:"long",year:"numeric"}))}): 10,000 Sites (Sundays Off)`;
-  $("z-badge").innerText=`${pacePct.toFixed(1)}% Pace`;$("z-badge").style.color=col;
-  $("z-done").innerText=`Completed: ${monthCount.toLocaleString()} Sites`;$("z-rem").innerText=`Remaining: ${remSites.toLocaleString()} Sites`;
-  $("z-bar").style.width=`${Math.min(100,Math.max(2,pacePct))}%`;$("z-bar").style.background=col;
-  $("z-exp").innerText=`Expected By Day ${dayNow}: ~${exp.toLocaleString()}`;$("z-days").innerText=`Working Days: ${doneWd} / ${totalWd}`;$("z-pace").innerText=`Required Pace: ~${reqPace}/Day`;
-  $("z-adv").innerText=monthCount>=exp?`On Track (${(monthCount-exp).toLocaleString()} Sites Ahead).`:`Behind Pace By ${(exp-monthCount).toLocaleString()} Sites — Aim For ~${reqPace}/Working Day.`;
+  $("z-badge").innerText=`${pacePct.toFixed(1)}% Pace`;
+  $("z-badge").style.color=col;
+  $("z-done").innerText=`Completed: ${monthCount.toLocaleString()} Sites`;
+  $("z-rem").innerText=`Remaining: ${remSites.toLocaleString()} Sites`;
+  $("z-bar").style.width=`${Math.min(100,Math.max(2,pacePct))}%`;
+  $("z-bar").style.background=col;
+  $("z-exp").innerText=`Expected By Day ${dayNow}: ~${exp.toLocaleString()}`;
+  $("z-days").innerText=`Working Days: ${doneWd} / ${totalWd}`;
+  $("z-pace").innerText=`Required Pace: ~${reqPace}/Day`;
+  $("z-adv").innerText=monthCount>=exp
+    ?`On Track (${(monthCount-exp).toLocaleString()} Sites Ahead).`
+    :`Behind Pace By ${(exp-monthCount).toLocaleString()} Sites — Aim For ~${reqPace}/Working Day.`;
 }
 
 async function init(usr){
-  u=usr;const em=(u.email||"").trim().toLowerCase();
-  realAdmin=em===ADMIN;isQamar=em===QAMAR;
+  u=usr;
+  const em=(u.email||"").trim().toLowerCase();
+  realAdmin=em===ADMIN;
+  isQamar=em===QAMAR;
   if(!imp&&realAdmin)imp=canonName(localStorage.getItem(`zu_i_${u.id}`)||"").toLowerCase();
   admin=realAdmin&&!imp;
-  $("auth").classList.add("h");$("app").classList.remove("h");$("u-pill").innerText=disp();
-  $("b-sw").classList.toggle("h",!realAdmin);$("b-back").classList.toggle("h",!(realAdmin&&imp));
-  $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
-  applyAdminVis();$("bm").value=disp();
+
+  $("auth").classList.add("h");
+  $("app").classList.remove("h");
+  $("u-pill").innerText=disp();
+  $("b-sw").classList.toggle("h",!realAdmin);
+  $("b-back").classList.toggle("h",!(realAdmin&&imp));
+  $("v-pill").classList.toggle("h",!(realAdmin&&imp));
+  $("v-pill").innerText=`Viewing As: ${disp()}`;
+  applyAdminVis();
+  $("bm").value=disp();
   if(admin)await loadMems();
-  tab(isQamar?"out":"add");await stats();load();
+  tab(isQamar?"out":"add");
+  await stats();
+  await load();
 }
 
 async function loadMems(){
   const a=await allRows(()=>sb.from("sites").select("added_by"));
   mems=[...new Set(a.map(r=>canonName(r.added_by)).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
-  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${m}">${m}</option>`).join("");
+  $("qm").innerHTML='<option value="">All Members</option>'+mems.map(m=>`<option value="${escHtml(m)}">${escHtml(m)}</option>`).join("");
 }
 
 async function stats(){
   applyAdminVis();
-  const n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,"0"),d=String(n.getDate()).padStart(2,"0");
-  const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(),te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
-  const ms=new Date(y,n.getMonth(),1).toISOString(),me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
-  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
+  const n=new Date(), y=n.getFullYear(), m=String(n.getMonth()+1).padStart(2,"0"), d=String(n.getDate()).padStart(2,"0");
+  const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(), te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
+  const ms=new Date(y,n.getMonth(),1).toISOString(), me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
+
+  $("l-td").innerText=`Today (${d}/${m}/${y})`;
+  $("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
+
   const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
   const mine=moRows.filter(r=>sameMember(r.added_by,hnd()));
   const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at),0))}`;
   const tdL=mine.filter(r=>r.created_at>=ts&&r.created_at<=te);
-  $("k-td").innerText=sum(tdL);$("k-td-t").innerText=dur(tdL.length);
-  $("k-mo").innerText=sum(mine);$("k-mo-t").innerText=dur(mine.length);
+
+  $("k-td").innerText=sum(tdL);
+  $("k-td-t").innerText=dur(tdL.length);
+  $("k-mo").innerText=sum(mine);
+  $("k-mo-t").innerText=dur(mine.length);
   renderZone(mine.length);
+
   if(admin){
-    const a=await allRows(()=>sb.from("sites").select("emails"));
-    const s=getAgencySummary(a);
+    const s=getAgencySummary(await allRows(()=>sb.from("sites").select("emails")));
     syncedSitesCount=s.sitesCount;
     syncedEmailsCount=s.emailsCount;
     applyUnifiedCountsToUI();
@@ -642,8 +786,11 @@ async function stats(){
 }
 
 async function fetchDom(){
-  cleanAdd();const d=$("dom").value;if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
-  lastDom=d;$("f-hint").innerText="Fetching...";
+  cleanAdd();
+  const d=$("dom").value;
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return;
+  lastDom=d;
+  $("f-hint").innerText="Fetching...";
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
   if(r?.ok){
@@ -653,122 +800,162 @@ async function fetchDom(){
 }
 
 async function saveSite(){
-  cleanAdd();const domain=$("dom").value,rawEmails=$("em").value,phones=$("ph").value;
+  cleanAdd();
+  const domain=$("dom").value, rawEmails=$("em").value, phones=$("ph").value;
   if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)||!rawEmails)return msg("Valid Domain And Valid Email Required.");
-  const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
-  if(ex)return msg("Domain Already Exists.");
-  const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(domain)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
-  if(!alive)return msg("Domain Is Offline.");
+
   $("sv-btn").disabled=true;
+  const{data:ex}=await sb.rpc("check_domain_exists",{check_domain:domain});
+  if(ex){$("sv-btn").disabled=false;return msg("Domain Already Exists.")}
+  if(!await checkSiteAlive(domain)){$("sv-btn").disabled=false;return msg("Domain Is Offline.")}
+
   const liveEmails=await filterLiveEmails(rawEmails.split(", "));
+  if(!liveEmails.length){$("sv-btn").disabled=false;return msg("Email Domain Ka MX/DNS Band Hai — Koi Live Email Nahi Mila, Save Nahi Kiya Gaya.")}
+
+  const{error}=await sb.from("sites").insert([{domain,emails:liveEmails.join(", "),phones,added_by:disp()}]);
   $("sv-btn").disabled=false;
-  if(!liveEmails.length)return msg("Email Domain Ka MX/DNS Band Hai — Koi Live Email Nahi Mila, Save Nahi Kiya Gaya.");
-  const emails=liveEmails.join(", ");
-  const{error}=await sb.from("sites").insert([{domain,emails,phones,added_by:disp()}]);
   if(error)return msg(error.message);
-  $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";lastDom="";
-  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);await stats();if(admin)await loadMems();load();
+
+  $("dom").value=$("em").value=$("ph").value=$("f-hint").innerText="";
+  lastDom="";
+  msg(`Saved Under ${disp()} (Rs. ${curRateFor()}).`,false);
+  await stats();
+  if(admin)await loadMems();
+  await load();
 }
 
 async function bulk(){
-  if(!admin)return;const f=$("bf").files[0];if(!f)return msg("Select File First.");
-  const dm=canonName($("bm").value||disp()),dt=($("bd").value||localYMD())+"T12:00:00.000Z";
+  if(!admin)return;
+  const f=$("bf").files[0];
+  if(!f)return msg("Select File First.");
+
+  const dm=canonName($("bm").value||disp()), dt=($("bd").value||localYMD())+"T12:00:00.000Z";
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
   const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
-  const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>r.domain.toLowerCase()));
+  const seen=new Set((await allRows(()=>sb.from("sites").select("domain"))).map(r=>String(r.domain||"").toLowerCase()));
+
   $("bk-btn").disabled=true;
-  let ok=0,skipped=0;
+  let ok=0, skipped=0;
   for(const r of raw){
-    const dom=cDom(r.domain||r.website),ph=cPh(r.phones||r.phone);
-    const liveEms=await filterLiveEmails(cEm(r.emails||r.email).split(", "));
-    if(!dom||!liveEms.length||seen.has(dom)){skipped++;continue}
-    const alive=await fetch(`/api/check-site?domain=${encodeURIComponent(dom)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
-    if(!alive){skipped++;continue}
+    const dom=cDom(r.domain||r.website), ph=cPh(r.phones||r.phone);
+    const liveEms=await filterLiveEmails(splitEms(r.emails||r.email));
+    if(!dom||!liveEms.length||seen.has(dom)||!await checkSiteAlive(dom)){skipped++;continue}
+    seen.add(dom);
     const{error}=await sb.from("sites").insert([{domain:dom,emails:liveEms.join(", "),phones:ph,added_by:canonName(r.added_by||r.member||dm),created_at:dt}]);
-    if(!error){ok++;seen.add(dom)}else skipped++;
+    if(!error)ok++;else skipped++;
     if($("bp"))$("bp").innerText=`Saved: ${ok} | Skipped (Dead/Dup): ${skipped}`;
   }
   $("bk-btn").disabled=false;
-  msg(`Bulk Saved: ${ok} (Dead/Duplicate Skipped: ${skipped})`,false);await stats();await loadMems();load();
+  msg(`Bulk Saved: ${ok} (Dead/Duplicate Skipped: ${skipped})`,false);
+  await stats();
+  await loadMems();
+  await load();
 }
 
 async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;\n]+/).map(cDom).filter(Boolean))];
   if(!list.length)return resetFiltersAndLoad();
-  let f=[];for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);if(data?.length)f.push(...data)}
-  resetActiveFilter();isFilteredView=true;rows=vRows=f.filter(r=>cEm(r.emails).length>0);page=1;$("d-res").innerText=`Checked ${list.length} Domain(S) — ${rows.length} Found.`;$("d-res").className="msg okm";$("d-res").style.display="block";render();
+  const uniqueMap=new Map();
+  for(const d of list){
+    const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);
+    for(const item of(data||[]))uniqueMap.set(String(item.id),item);
+  }
+  resetActiveFilter();
+  isFilteredView=true;
+  rows=vRows=[...uniqueMap.values()].filter(r=>splitEms(r.emails).length>0);
+  page=1;
+  $("d-res").innerText=`Checked ${list.length} Domain(S) — ${rows.length} Found.`;
+  $("d-res").className="msg okm";
+  $("d-res").style.display="block";
+  render();
 }
 
 function resetFiltersAndLoad(){
-  if($("qd"))$("qd").value="";
-  if($("qm"))$("qm").value="";
-  if($("qf"))$("qf").value="";
-  if($("qt"))$("qt").value="";
-  if($("qi"))$("qi").value="";
+  ["qd","qm","qf","qt","qi"].forEach(id=>{if($(id))$(id).value=""});
   if($("d-res"))$("d-res").style.display="none";
   load();
 }
 
 async function load(){
-  resetActiveFilter();const selMem=$("qm")?.value||"",fromVal=$("qf")?.value||"",toVal=$("qt")?.value||"";
+  resetActiveFilter();
+  const selMem=$("qm")?.value||"", fromVal=$("qf")?.value||"", toVal=$("qt")?.value||"";
   isFilteredView=Boolean(admin&&(selMem||fromVal||toVal));
+
   const allFetched=await allRows(()=>{
     let q=sb.from("sites").select("*").order("created_at",{ascending:false});
-    if(admin){if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z")}
-    else q=q.gte("created_at",localYMD()+"T00:00:00.000Z");
+    if(admin){
+      if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");
+      if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z");
+    }else{
+      q=q.gte("created_at",localYMD()+"T00:00:00.000Z");
+    }
     return q;
   });
+
   const scoped=admin?(selMem?allFetched.filter(r=>sameMember(r.added_by,selMem)):allFetched):allFetched.filter(r=>sameMember(r.added_by,hnd()));
   const emptyIds=scoped.filter(r=>!cEm(r.emails)).map(r=>r.id);
   if(admin&&emptyIds.length){
     for(let i=0;i<emptyIds.length;i+=200)await sb.from("sites").delete().in("id",emptyIds.slice(i,i+200));
     await stats();
   }
-  rows=scoped.filter(r=>cEm(r.emails).length>0);
-  vRows=[...rows];page=1;render();
+  rows=scoped.filter(r=>splitEms(r.emails).length>0);
+  vRows=[...rows];
+  page=1;
+  render();
 }
 
-function getRowEmails(r){const list=cEm(r.emails).split(", ").filter(Boolean);return onlyActive?list.filter(e=>activeSet.has(e)):list}
+const getRowEmails=r=>splitEms(r.emails).filter(e=>!onlyActive||activeSet.has(e));
+
 function inst(){
-  const q=$("qi").value.trim().toLowerCase();
-  let base=onlyActive?rows.filter(r=>getRowEmails(r).length>0):[...rows];
+  const q=($("qi")?.value||"").trim().toLowerCase();
+  const base=onlyActive?rows.filter(r=>getRowEmails(r).length>0):[...rows];
   vRows=!q?base:base.filter(r=>`${r.domain} ${getRowEmails(r).join(", ")} ${r.phones} ${canonName(r.added_by)}`.toLowerCase().includes(q));
-  page=1;render();
+  page=1;
+  render();
 }
 
 async function filterActiveEmails(){
   if(!vRows.length)return toast("No Rows Loaded");
-  const ems=[...new Set(vRows.flatMap(r=>cEm(r.emails).split(", ").filter(Boolean)))];
+  const ems=[...new Set(vRows.flatMap(r=>splitEms(r.emails)))];
   if(!ems.length)return toast("No Valid Emails");
-  let cache=loadDnsCache();
-  const doms=[...new Set(ems.map(e=>e.split("@")[1]).filter(Boolean))];
-  const todo=doms.filter(d=>!cache.has(d));
+
+  const cache=loadDnsCache();
+  const todo=[...new Set(ems.map(e=>e.split("@")[1]).filter(d=>d&&!cache.has(d)))];
   $("b-act").disabled=true;
-  for(let i=0;i<todo.length;i+=150){
-    const ch=todo.slice(i,i+150);
-    $("b-act").innerText=`Checking ${Math.min(i+ch.length,todo.length)}/${todo.length}...`;
-    await Promise.all(ch.map(d=>checkDnsFast(d,cache)));
-  }
+  let done=0;
+  await runPool(todo,25,async d=>{
+    await checkDnsFast(d,cache);
+    if(++done%25===0||done===todo.length)$("b-act").innerText=`Checking ${done}/${todo.length}...`;
+  });
   if(todo.length)saveDnsCache(cache);
+
   activeSet=new Set(ems.filter(e=>cache.get(e.split("@")[1])===true));
-  onlyActive=true;$("b-act").disabled=false;$("b-act").innerText=`Active (${activeSet.size})`;$("b-act-rst").classList.remove("h");
-  inst();toast(`Active Emails: ${activeSet.size}`);
+  onlyActive=true;
+  $("b-act").disabled=false;
+  $("b-act").innerText=`Active (${activeSet.size})`;
+  $("b-act-rst").classList.remove("h");
+  inst();
+  toast(`Active Emails: ${activeSet.size}`);
 }
 
 function resetActiveFilter(){
-  onlyActive=false;activeSet.clear();
+  onlyActive=false;
+  activeSet.clear();
   if($("b-act")){$("b-act").innerText="Active Emails Only";$("b-act").disabled=false}
   if($("b-act-rst"))$("b-act-rst").classList.add("h");
 }
 
-async function del(id){if(!admin||!confirm("Delete?"))return;await sb.from("sites").delete().eq("id",id);rows=rows.filter(r=>r.id!==id);vRows=vRows.filter(r=>r.id!==id);render();stats()}
+async function del(id){
+  if(!admin||!confirm("Delete?"))return;
+  await sb.from("sites").delete().eq("id",id);
+  syncRowState(id,null);
+  render();
+  stats();
+}
 
 function renderEmailChips(rowId,arr,cls=""){
   if(!arr.length)return"-";
-  return arr.map(x=>{
-    const safe=String(x).replace(/'/g,"\\'");
-    return `<span class="chip ${cls}" onclick="cp('${safe}','Email')">${x}<button type="button" class="chip-x" title="Remove Email" onclick="event.stopPropagation();removeSingleEmail('${rowId}','${safe}')">&times;</button></span>`;
-  }).join("");
+  return arr.map(x=>`<span class="chip ${cls}" onclick="cp('${escJs(x)}','Email')">${escHtml(x)}<button type="button" class="chip-x" title="Remove Email" onclick="event.stopPropagation();removeSingleEmail('${escJs(rowId)}','${escJs(x)}')">&times;</button></span>`).join("");
 }
 
 function render(){
@@ -777,34 +964,55 @@ function render(){
   const dispSites=showSyncedAll?syncedSitesCount:vRows.length;
   const dispEmails=showSyncedAll?syncedEmailsCount:vRows.reduce((s,r)=>s+getRowEmails(r).length,0);
   $("sum").innerText=`${dispSites.toLocaleString()} Sites | ${dispEmails.toLocaleString()} Emails | ${dur(dispSites)}`;
-  const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));if(page>totalPages)page=totalPages;
-  const start=(page-1)*PER_PAGE,slice=vRows.slice(start,start+PER_PAGE);
-  const chips=(arr,l,cls="")=>arr.length?arr.map(x=>`<span class="chip ${cls}" onclick="cp('${x}','${l}')">${x}</span>`).join(""):"-";
+
+  const totalPages=Math.max(1,Math.ceil(vRows.length/PER_PAGE));
+  if(page>totalPages)page=totalPages;
+  const start=(page-1)*PER_PAGE, slice=vRows.slice(start,start+PER_PAGE);
+
+  const chips=(arr,l)=>arr.length?arr.map(x=>`<span class="chip" onclick="cp('${escJs(x)}','${escJs(l)}')">${escHtml(x)}</span>`).join(""):"-";
+
   $("tb").innerHTML=slice.map((r,i)=>{
     const allowEdit=canEditRow(r);
-    const actBtns=allowEdit?`<div class="act"><button class="w" onclick="openEdit('${r.id}')">Edit</button>${admin?`<button class="d" onclick="del('${r.id}')">Del</button>`:""}</div>`:`<span style="color:var(--m);font-size:12px">-</span>`;
-    return `<tr><td>${start+i+1}</td><td>${new Date(r.created_at).toLocaleString("en-GB")}</td>${admin?`<td>${canonName(r.added_by)}</td>`:""}<td><span class="chip" onclick="cp('${r.domain}','Domain')">${r.domain}</span></td><td>${renderEmailChips(r.id,getRowEmails(r),onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
+    const actBtns=allowEdit
+      ?`<div class="act"><button class="w" onclick="openEdit('${escJs(r.id)}')">Edit</button>${admin?`<button class="d" onclick="del('${escJs(r.id)}')">Del</button>`:""}</div>`
+      :`<span style="color:var(--m);font-size:12px">-</span>`;
+    return `<tr>
+      <td>${start+i+1}</td>
+      <td>${escHtml(new Date(r.created_at).toLocaleString("en-GB"))}</td>
+      ${admin?`<td>${escHtml(canonName(r.added_by))}</td>`:""}
+      <td><span class="chip" onclick="cp('${escJs(r.domain)}','Domain')">${escHtml(r.domain)}</span></td>
+      <td>${renderEmailChips(r.id,getRowEmails(r),onlyActive?"act-ok":"")}</td>
+      <td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td>
+      <td>${actBtns}</td>
+    </tr>`;
   }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
+
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
   $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (${PER_PAGE} Per Page)`:"Showing 0 Records";
-  $("pg-prev").disabled=page<=1;$("pg-next").disabled=page>=totalPages;
+  $("pg-prev").disabled=page<=1;
+  $("pg-next").disabled=page>=totalPages;
 }
 
 function xl(){
   if(!admin||!vRows.length)return;
   const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:getRowEmails(r).join(", "),Contacts:cPh(r.phones)})));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${localYMD()}.xlsx`);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Sites");
+  XLSX.writeFile(wb,`ZU_${localYMD()}.xlsx`);
 }
 
-function oAlert(t,type="okm"){const e=$("o-alert");if(!t){e.style.display="none";return}e.innerText=t;e.className="msg "+type;e.style.display="block"}
+function oAlert(t,type="okm"){
+  const e=$("o-alert");
+  if(!t){e.style.display="none";return}
+  e.innerText=t;e.className="msg "+type;e.style.display="block";
+}
 
 function getWarmupInfo(senderObj){
   const email=senderObj?.email||"";
-  const senderLogs=oQueue.filter(r=>r.sender_email===email&&(r.status==="sent"||r.status==="pending"||r.status==="replied"||r.status==="bounced"));
+  const hasLogs=oQueue.some(r=>r.sender_email===email&&["sent","pending","replied","bounced"].includes(r.status));
   let baseStr=senderObj?.warmup_start||localYMD();
-  if(!senderLogs.length&&baseStr<localYMD())baseStr=localYMD();
-  const baseMs=new Date(baseStr+"T00:00:00").getTime();
-  const days=Math.max(1,Math.floor((Date.now()-baseMs)/86400000)+1);
+  if(!hasLogs&&baseStr<localYMD())baseStr=localYMD();
+  const days=Math.max(1,Math.floor((Date.now()-new Date(baseStr+"T00:00:00").getTime())/86400000)+1);
   const cap=days<=7?15:days<=14?30:days<=21?50:days<=28?75:85;
   return{days,cap,startDate:baseStr};
 }
@@ -812,11 +1020,8 @@ function getWarmupInfo(senderObj){
 function getOrderedSenders(){
   const active=oSenders.filter(s=>s.active!==false);
   const list=active.length?active:oSenders;
-  const sel=$("o-sender")?.value;
-  if(!sel)return list;
-  const idx=list.findIndex(s=>s.email===sel);
-  if(idx<=0)return list;
-  return[...list.slice(idx),...list.slice(0,idx)];
+  const sel=$("o-sender")?.value, idx=list.findIndex(s=>s.email===sel);
+  return idx>0?[...list.slice(idx),...list.slice(0,idx)]:list;
 }
 
 async function resetWarmupToToday(){
@@ -834,6 +1039,7 @@ async function initOutreach(){
   const now=new Date();now.setMinutes(now.getMinutes()+2);
   if(!$("o-start").value)$("o-start").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
   if(!$("o-blabel").value)$("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")}`;
+
   const[snd,tpl,bl,sites,qRows]=await Promise.all([
     sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
     sb.from("outreach_templates").select("*").order("created_at",{ascending:false}),
@@ -841,16 +1047,20 @@ async function initOutreach(){
     allRows(()=>sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:true})),
     allRows(()=>sb.from("outreach_queue").select("*").order("created_at",{ascending:false}))
   ]);
-  oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
+
+  oSenders=snd.data||[];oTemplates=tpl.data||[];
+  oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   const summary=getAgencySummary(sites);
-  oSites=summary.validRows;
-  syncedSitesCount=summary.sitesCount;
-  syncedEmailsCount=summary.emailsCount;
+  oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;
   oQueue=qRows;
+
   const prev=$("o-sender").value;
-  $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${s.email}">${s.email} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
+  $("o-sender").innerHTML=oSenders.length
+    ?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${escHtml(s.email)}">${escHtml(s.email)} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join("")
+    :`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
   if(prev&&oSenders.some(s=>s.email===prev))$("o-sender").value=prev;
-  updateOutreachStats();renderOutreachLogs();
+  updateOutreachStats();
+  renderOutreachLogs();
 }
 
 function updateOutreachStats(){
@@ -864,28 +1074,53 @@ function updateOutreachStats(){
 
 function onSenderChange(clearGroups=true){
   if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[]}
-  const em=$("o-sender").value,s=oSenders.find(x=>x.email===em);
+  const em=$("o-sender").value, s=oSenders.find(x=>x.email===em);
   if(!s){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
-  const w=getWarmupInfo(s),td=localYMD();
+  const w=getWarmupInfo(s), td=localYMD();
   const used=oQueue.filter(r=>r.sender_email===em&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
-  $("o-cap").innerText=`${used} / ${w.cap}`;$("o-day").innerText=`Warm-Up Day ${w.days} (${Math.max(0,w.cap-used)} Remaining Today)`;
+  $("o-cap").innerText=`${used} / ${w.cap}`;
+  $("o-day").innerText=`Warm-Up Day ${w.days} (${Math.max(0,w.cap-used)} Remaining Today)`;
 }
 
 function openGmailModal(){$("gm-dt").value=localYMD();renderGmailList();$("m-gm").classList.remove("h")}
-function renderGmailList(){$("gm-list").innerHTML=oSenders.map(s=>{const w=getWarmupInfo(s);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid var(--l);font-size:12px"><div><strong>${s.email}</strong><br><small>Start: ${w.startDate} (Day ${w.days}, Max ${w.cap}/day)</small></div><button class="d" style="padding:5px 9px" onclick="delGmailSender('${s.id}')">Remove</button></div>`}).join("")||"<small>No Gmail accounts added yet.</small>"}
+
+function renderGmailList(){
+  $("gm-list").innerHTML=oSenders.map(s=>{const w=getWarmupInfo(s);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px;border-bottom:1px solid var(--l);font-size:12px"><div><strong>${escHtml(s.email)}</strong><br><small>Start: ${escHtml(w.startDate)} (Day ${w.days}, Max ${w.cap}/day)</small></div><button class="d" style="padding:5px 9px" onclick="delGmailSender('${escJs(s.id)}')">Remove</button></div>`}).join("")||"<small>No Gmail accounts added yet.</small>";
+}
+
 async function saveGmailSender(){
-  const email=$("gm-em").value.trim().toLowerCase(),app_password=$("gm-pw").value.trim(),sender_name=$("gm-nm").value.trim(),warmup_start=$("gm-dt").value||localYMD();
+  const email=$("gm-em").value.trim().toLowerCase(), app_password=$("gm-pw").value.trim(), sender_name=$("gm-nm").value.trim(), warmup_start=$("gm-dt").value||localYMD();
   if(!email.includes("@")||!app_password)return toast("Gmail & 16-Digit App Password Required");
   const{error}=await sb.from("outreach_senders").upsert({email,app_password,sender_name,warmup_start,active:true},{onConflict:"email"});
   if(error)return toast(error.message);
-  $("gm-em").value=$("gm-pw").value=$("gm-nm").value="";toast("Gmail Saved");await initOutreach();renderGmailList();
+  $("gm-em").value=$("gm-pw").value=$("gm-nm").value="";
+  toast("Gmail Saved");await initOutreach();renderGmailList();
 }
-async function delGmailSender(id){if(!confirm("Remove this Gmail sender?"))return;await sb.from("outreach_senders").delete().eq("id",id);await initOutreach();renderGmailList()}
+
+async function delGmailSender(id){
+  if(!confirm("Remove this Gmail sender?"))return;
+  await sb.from("outreach_senders").delete().eq("id",id);
+  await initOutreach();renderGmailList();
+}
 
 function openBlacklistModal(){renderBlacklist();$("m-bl").classList.remove("h")}
-function renderBlacklist(){const arr=[...oBlacklist];$("bl-list").innerHTML=arr.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--l);font-size:12px"><span>${d}</span><button class="sec" style="padding:4px 8px" onclick="remBlacklist('${d}')">Unblock</button></div>`).join("")||"<small>No blacklisted domains.</small>"}
-async function addBlacklist(domArg){const d=cDom(domArg||$("bl-dom").value);if(!d)return;await sb.from("outreach_blacklist").upsert({domain:d,reason:"Unsubscribed"},{onConflict:"domain"});$("bl-dom").value="";oBlacklist.add(d);renderBlacklist();toast(`Blacklisted ${d}`)}
-async function remBlacklist(d){await sb.from("outreach_blacklist").delete().eq("domain",d);oBlacklist.delete(d);renderBlacklist()}
+
+function renderBlacklist(){
+  const arr=[...oBlacklist];
+  $("bl-list").innerHTML=arr.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--l);font-size:12px"><span>${escHtml(d)}</span><button class="sec" style="padding:4px 8px" onclick="remBlacklist('${escJs(d)}')">Unblock</button></div>`).join("")||"<small>No blacklisted domains.</small>";
+}
+
+async function addBlacklist(domArg){
+  const d=cDom(domArg||$("bl-dom").value);
+  if(!d)return;
+  await sb.from("outreach_blacklist").upsert({domain:d,reason:"Unsubscribed"},{onConflict:"domain"});
+  $("bl-dom").value="";oBlacklist.add(d);renderBlacklist();toast(`Blacklisted ${d}`);
+}
+
+async function remBlacklist(d){
+  await sb.from("outreach_blacklist").delete().eq("domain",d);
+  oBlacklist.delete(d);renderBlacklist();
+}
 
 async function sendDueNow(){
   if(!canAccessOutreach())return;
@@ -893,56 +1128,42 @@ async function sendDueNow(){
   try{
     const r=await fetch("/api/outreach-send").then(x=>x.json());
     await initOutreach();
-    if(r?.ok)oAlert(`Sender Ran: ${r.sent||0} email(s) processed.`,"okm");
-    else oAlert(r?.error||"Backend /api/outreach-send not reachable.","err");
-  }catch{
-    oAlert("Backend /api/outreach-send not configured yet.","err");
-  }
+    oAlert(r?.ok?`Sender Ran: ${r.sent||0} email(s) processed.`:(r?.error||"Backend /api/outreach-send not reachable."),r?.ok?"okm":"err");
+  }catch{oAlert("Backend /api/outreach-send not configured yet.","err")}
   $("b-send-now").disabled=false;
 }
 
 async function syncRepliesNow(){
-  const sender_email=$("o-sender").value;toast("Checking Inbox For Human Replies & Bounces...");
+  const sender_email=$("o-sender").value;
+  toast("Checking Inbox For Human Replies & Bounces...");
   const r=await fetch("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})}).then(x=>x.json()).catch(()=>null);
-  await initOutreach();if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
+  await initOutreach();
+  if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
 }
 
-function isHumanReplyRow(row){
-  if(!row||row.status!=="replied")return false;
-  const err=String(row.error_msg||"").toLowerCase();
-  if(/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(err))return false;
-  return true;
-}
+const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
 
-function findDue10DayReminders(schedDate,globalSeenEmails){
-  const tenDaysMs=10*86400000;
-  const nowMs=new Date(schedDate+"T23:59:59").getTime();
+function findDue10DayReminders(schedDate){
+  const tenDaysMs=10*86400000, nowMs=new Date(schedDate+"T23:59:59").getTime();
   const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
-  const alreadyReminded=new Set(oQueue.filter(r=>r.is_reminder&&(r.status==="sent"||r.status==="pending")).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
+  const alreadyReminded=new Set(oQueue.filter(r=>r.is_reminder&&["sent","pending"].includes(r.status)).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
   const sentByDomain=new Map();
+
   for(const r of oQueue){
     if(r.status!=="sent"||r.is_reminder)continue;
-    const d=cDom(r.domain);
-    if(!d||oBlacklist.has(d)||repliedDomains.has(d))continue;
-    const sentMs=new Date(r.sent_at||r.created_at||0).getTime();
-    if(!sentMs||(nowMs-sentMs)<tenDaysMs)continue;
+    const d=cDom(r.domain), sentMs=new Date(r.sent_at||r.created_at||0).getTime();
+    if(!d||oBlacklist.has(d)||repliedDomains.has(d)||!sentMs||(nowMs-sentMs)<tenDaysMs)continue;
     if(!sentByDomain.has(d))sentByDomain.set(d,[]);
     sentByDomain.get(d).push(r);
   }
+
   const reminders=[];
-  for(const[dom,items]of sentByDomain.entries()){
+  for(const items of sentByDomain.values()){
     for(const item of items){
       const rec=String(item.recipient_email||"").trim().toLowerCase();
       if(!rec||alreadyReminded.has(rec))continue;
-      const origSender=oSenders.find(s=>s.email===item.sender_email)?.email||item.sender_email;
       const subj=String(item.subject||"").trim();
-      reminders.push({
-        domain:item.domain,
-        email:rec,
-        isReminder:true,
-        preferredSender:origSender,
-        parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post & backlink options"}`
-      });
+      reminders.push({domain:item.domain,email:rec,isReminder:true,preferredSender:item.sender_email,parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post & backlink options"}`});
     }
   }
   return reminders;
@@ -950,8 +1171,7 @@ function findDue10DayReminders(schedDate,globalSeenEmails){
 
 async function prepareOutreachGroups(){
   oAlert("");
-  const mode=$("o-mode")?.value||"auto";
-  const orderedSenders=getOrderedSenders();
+  const mode=$("o-mode")?.value||"auto", orderedSenders=getOrderedSenders();
   if(!orderedSenders.length)return oAlert("Pehle '+ Gmail Accounts' se kam az kam 4 Gmail accounts add karein.","err");
   if(orderedSenders.length<4)oAlert(`Note: Abhi ${orderedSenders.length} Gmail account add hai; safe rotation ke liye kam az kam 4 Gmail accounts rakhein.`,"wrn");
 
@@ -965,7 +1185,7 @@ async function prepareOutreachGroups(){
   let totalRemainingCap=0;
   for(const s of orderedSenders){
     const w=getWarmupInfo(s);
-    const used=oQueue.filter(r=>r.sender_email===s.email&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(schedDate)).length;
+    const used=oQueue.filter(r=>r.sender_email===s.email&&["sent","pending"].includes(r.status)&&(r.scheduled_at||"").startsWith(schedDate)).length;
     const rem=Math.max(0,w.cap-used);
     remainingBySender.set(s.email,rem);
     totalRemainingCap+=rem;
@@ -973,51 +1193,35 @@ async function prepareOutreachGroups(){
   if(!totalRemainingCap)return oAlert(`Aaj (${schedDate}) ki saare Gmail accounts ki limit poori ho chuki hai.`,"err");
 
   if($("o-load-btn"))$("o-load-btn").disabled=true;
-  const globalSeen=new Set(oQueue.filter(r=>!r.is_reminder&&(r.status==="sent"||r.status==="pending"||r.status==="replied")).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
+  const globalSeen=new Set(oQueue.filter(r=>!r.is_reminder&&["sent","pending","replied"].includes(r.status)).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
   const domainAssignedSender=new Map();
   for(const r of oQueue){
-    if((r.scheduled_at||"").startsWith(schedDate)&&r.domain&&r.sender_email){
-      domainAssignedSender.set(cDom(r.domain),r.sender_email);
-    }
+    if((r.scheduled_at||"").startsWith(schedDate)&&r.domain&&r.sender_email)domainAssignedSender.set(cDom(r.domain),r.sender_email);
   }
 
-  const candidates=[];let purgedDomains=0;
+  const candidates=[];
+  let purgedDomains=0;
   for(const row of oSites){
     const dom=String(row.domain||"").trim();
     if(!dom||oBlacklist.has(cDom(dom)))continue;
-    const cleanEms=cEm(row.emails).split(", ").filter(Boolean);
-    const liveEms=await filterLiveEmails(cleanEms);
-    if(!liveEms.length){
-      if(row.id)await purgeDeadSiteRow(row.id,dom);
-      purgedDomains++;
-      continue;
-    }
-    if(liveEms.join(", ")!==cleanEms.join(", ")&&row.id){
-      await sb.from("sites").update({emails:liveEms.join(", ")}).eq("id",row.id);
-      row.emails=liveEms.join(", ");
-    }
+    const cleanEms=splitEms(row.emails), liveEms=await filterLiveEmails(cleanEms);
+    if(!liveEms.length){if(row.id)await purgeDeadSiteRow(row.id,dom);purgedDomains++;continue}
+    if(liveEms.join(", ")!==cleanEms.join(", ")&&row.id){await sb.from("sites").update({emails:liveEms.join(", ")}).eq("id",row.id);row.emails=liveEms.join(", ")}
     const freshEms=liveEms.filter(e=>!globalSeen.has(e.toLowerCase()));
     if(freshEms.length)candidates.push({domain:dom,emails:freshEms});
   }
   if($("o-load-btn"))$("o-load-btn").disabled=false;
 
   const summary=getAgencySummary(oSites);
-  oSites=summary.validRows;
-  syncedSitesCount=summary.sitesCount;
-  syncedEmailsCount=summary.emailsCount;
+  oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;
   updateOutreachStats();
   if(purgedDomains&&admin)await stats();
 
-  const dueReminders=(mode==="new")?[]:findDue10DayReminders(schedDate,globalSeen);
   const itemsToAssign=[];
-  let rrIdx=0;
-  let overflowDomains=0;
-
+  let rrIdx=0, overflowDomains=0;
   const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
-    const dKey=cDom(domStr);
-    const activeEms=emailList.filter(e=>!globalSeen.has(e.toLowerCase()));
+    const dKey=cDom(domStr), activeEms=emailList.filter(e=>!globalSeen.has(e.toLowerCase()));
     if(!activeEms.length)return true;
-
     let chosenSender=fixedSender||domainAssignedSender.get(dKey);
     if(chosenSender){
       const avail=remainingBySender.get(chosenSender)||0;
@@ -1027,49 +1231,32 @@ async function prepareOutreachGroups(){
     }else{
       let placed=false;
       for(let attempt=0;attempt<orderedSenders.length;attempt++){
-        const cand=orderedSenders[(rrIdx+attempt)%orderedSenders.length];
-        const avail=remainingBySender.get(cand.email)||0;
+        const cand=orderedSenders[(rrIdx+attempt)%orderedSenders.length], avail=remainingBySender.get(cand.email)||0;
         if(avail>=activeEms.length){
-          chosenSender=cand.email;
-          remainingBySender.set(chosenSender,avail-activeEms.length);
-          domainAssignedSender.set(dKey,chosenSender);
-          rrIdx=(rrIdx+attempt+1)%orderedSenders.length;
-          placed=true;
-          break;
+          chosenSender=cand.email;remainingBySender.set(chosenSender,avail-activeEms.length);
+          domainAssignedSender.set(dKey,chosenSender);rrIdx=(rrIdx+attempt+1)%orderedSenders.length;placed=true;break;
         }
       }
       if(!placed){overflowDomains++;return false}
     }
-
     for(const em of activeEms){
       if(!isRem)globalSeen.add(em.toLowerCase());
-      itemsToAssign.push({
-        domain:domStr,
-        email:em,
-        sender_email:chosenSender,
-        is_reminder:Boolean(isRem),
-        parent_subject:parentSubj||""
-      });
+      itemsToAssign.push({domain:domStr,email:em,sender_email:chosenSender,is_reminder:Boolean(isRem),parent_subject:parentSubj||""});
     }
     return true;
   };
 
   if(mode!=="new"){
     const remByDom=new Map();
-    for(const rm of dueReminders){
+    for(const rm of findDue10DayReminders(schedDate)){
       const dk=cDom(rm.domain);
       if(!remByDom.has(dk))remByDom.set(dk,{domain:rm.domain,sender:rm.preferredSender,subj:rm.parentSubject,emails:[]});
       remByDom.get(dk).emails.push(rm.email);
     }
-    for(const grp of remByDom.values()){
-      tryAssignDomainBundle(grp.domain,grp.emails,true,grp.sender,grp.subj);
-    }
+    for(const grp of remByDom.values())tryAssignDomainBundle(grp.domain,grp.emails,true,grp.sender,grp.subj);
   }
-
   if(mode!=="reminder"){
-    for(const item of candidates){
-      tryAssignDomainBundle(item.domain,item.emails,false,"","");
-    }
+    for(const item of candidates)tryAssignDomainBundle(item.domain,item.emails,false,"","");
   }
 
   if(!itemsToAssign.length){
@@ -1077,85 +1264,65 @@ async function prepareOutreachGroups(){
     return oAlert("Aaj ki limit ya domain rule ke mutabiq koi naya domain fit nahi hua (overflow domains next day fresh limit mein jayenge).","wrn");
   }
 
-  const interleaved=[];
-  const bySenderBuckets=orderedSenders.map(s=>itemsToAssign.filter(x=>x.sender_email===s.email));
+  const interleaved=[], buckets=orderedSenders.map(s=>itemsToAssign.filter(x=>x.sender_email===s.email));
   let hasMore=true;
-  while(hasMore){
-    hasMore=false;
-    for(let i=0;i<bySenderBuckets.length;i++){
-      if(bySenderBuckets[i].length){
-        interleaved.push(bySenderBuckets[i].shift());
-        hasMore=true;
-      }
-    }
-  }
+  while(hasMore){hasMore=false;for(const b of buckets)if(b.length){interleaved.push(b.shift());hasMore=true}}
 
-  const groupCount=Math.min(4,interleaved.length);
-  const perGroup=Math.ceil(interleaved.length/groupCount);
+  const groupCount=Math.min(4,interleaved.length), perGroup=Math.ceil(interleaved.length/groupCount);
   oGroups=[];
-  for(let g=0;g<groupCount;g++){
-    const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);
-    if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice});
-  }
+  for(let g=0;g<groupCount;g++){const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice})}
 
   const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
-  const newCount=itemsToAssign.length-remCount;
-  $("o-batch-info").innerText=`Ready: ${itemsToAssign.length} Emails (${remCount} Reminders, ${newCount} New) • ${oGroups.length} Groups • Deferred Overflow Domains: ${overflowDomains}`;
+  $("o-batch-info").innerText=`Ready: ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Overflow Domains: ${overflowDomains}`;
   renderGroupsEditor();
 }
 
 function renderGroupsEditor(){
   const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${t.title} — ${t.subject}</option>`).join("");
+  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(t.subject)}</option>`).join("");
   $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
-    return `<div class="grp-card"><div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Auto-Unique Spintax</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div><div class="row" style="margin-top:8px"><div class="col"><label>Subject (Spintax Supported)</label><input id="g-sub-${idx}" value="${preset.subject.replace(/"/g,'&quot;')}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${preset.title}"/></div></div><div style="margin-top:8px"><label>Email Body (Har Recipient Ke Liye Word-to-Word Unique Banegi)</label><textarea id="g-body-${idx}">${preset.body}</textarea></div></div>`;
+    return `<div class="grp-card">
+      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Auto-Unique Spintax</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
+      <div class="row" style="margin-top:8px"><div class="col"><label>Subject (Spintax Supported)</label><input id="g-sub-${idx}" value="${escHtml(preset.subject)}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
+      <div style="margin-top:8px"><label>Email Body (Har Recipient Ke Liye Word-to-Word Unique Banegi)</label><textarea id="g-body-${idx}">${escHtml(preset.body)}</textarea></div>
+    </div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
 }
 
 function applySavedTemplate(idx,val){
-  const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const t=allOptions[Number(val)];
+  const t=[...GROUP_PITCHES,...oTemplates][Number(val)];
   if(t){$(`g-sub-${idx}`).value=t.subject;$(`g-body-${idx}`).value=t.body}
 }
 
 async function scheduleAllGroups(){
-  const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`,startVal=$("o-start").value;
+  const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`, startVal=$("o-start").value;
   if(!startVal||!oGroups.length)return;
-  for(let i=0;i<oGroups.length;i++)if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
-  $("o-go-btn").disabled=true;
-
   for(let i=0;i<oGroups.length;i++){
-    const sub=$(`g-sub-${i}`).value.trim(),body=$(`g-body-${i}`).value.trim(),title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
-    if(!oTemplates.some(t=>t.subject===sub&&t.body===body)&&!GROUP_PITCHES.some(t=>t.subject===sub&&t.body===body)){
-      await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
-    }
+    if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
+  }
+
+  $("o-go-btn").disabled=true;
+  for(let i=0;i<oGroups.length;i++){
+    const sub=$(`g-sub-${i}`).value.trim(), body=$(`g-body-${i}`).value.trim(), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
+    if(![...oTemplates,...GROUP_PITCHES].some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
   }
 
   let cursorMs=new Date(startVal).getTime();
+  if(Number.isNaN(cursorMs))cursorMs=Date.now()+60000;
+
   const payload=[];
   let seq=1;
   for(let i=0;i<oGroups.length;i++){
-    const rawSub=$(`g-sub-${i}`).value.trim(),rawBody=$(`g-body-${i}`).value.trim();
+    const rawSub=$(`g-sub-${i}`).value.trim(), rawBody=$(`g-body-${i}`).value.trim();
     for(const item of oGroups[i].emails){
       const seedBase=(seq*7919)+(i*101);
-      const finalSub=item.is_reminder&&item.parent_subject?item.parent_subject:expandSpintax(rawSub,seedBase);
-      const finalBody=item.is_reminder
-        ?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`
-        :makeUniqueVariant(rawBody,{domain:item.domain,email:item.email,idx:seq,seed:seedBase});
-
       payload.push({
-        sender_email:item.sender_email,
-        domain:item.domain,
-        recipient_email:item.email,
-        batch_label:batchLabel,
-        group_no:i+1,
-        subject:finalSub,
-        body:finalBody,
-        is_reminder:Boolean(item.is_reminder),
-        scheduled_at:new Date(cursorMs).toISOString(),
-        status:"pending"
+        sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
+        subject:item.is_reminder&&item.parent_subject?item.parent_subject:expandSpintax(rawSub,seedBase),
+        body:item.is_reminder?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`:makeUniqueVariant(rawBody,{domain:item.domain,email:item.email,idx:seq,seed:seedBase}),
+        is_reminder:Boolean(item.is_reminder),scheduled_at:new Date(cursorMs).toISOString(),status:"pending"
       });
       seq++;
       cursorMs+=55000+Math.floor(Math.random()*10001);
@@ -1173,19 +1340,35 @@ async function scheduleAllGroups(){
 }
 
 function renderOutreachLogs(){
-  const q=($("o-q")?.value||"").trim().toLowerCase(),st=$("o-st-flt")?.value||"";
-  const badge=s=>s==="sent"?'<span class="badge b-sent">Sent</span>':s==="replied"?'<span class="badge b-rep">Replied</span>':s==="bounced"?'<span class="badge b-bnc">Bounced</span>':s==="locked"?'<span class="badge b-lock">Locked</span>':'<span class="badge b-pend">Scheduled</span>';
+  const q=($("o-q")?.value||"").trim().toLowerCase(), st=$("o-st-flt")?.value||"";
+  const badge=s=>({sent:'<span class="badge b-sent">Sent</span>',replied:'<span class="badge b-rep">Replied</span>',bounced:'<span class="badge b-bnc">Bounced</span>',locked:'<span class="badge b-lock">Locked</span>'}[s]||'<span class="badge b-pend">Scheduled</span>');
   const list=oQueue.filter(r=>(!st||r.status===st)&&(!q||`${r.sender_email} ${r.domain} ${r.recipient_email} ${r.batch_label||""} ${r.status}`.toLowerCase().includes(q))).slice(0,150);
+
   $("o-tb").innerHTML=list.map(r=>{
-    const safeEm=String(r.recipient_email||"").replace(/'/g,"\\'");
-    const remTag=r.is_reminder?` <span class="badge b-lock">10d Reminder</span>`:"";
-    return `<tr><td>${r.sender_email}</td><td><strong>${r.domain}</strong></td><td><span class="chip" onclick="cp('${safeEm}','Email')">${r.recipient_email}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${r.id}','${safeEm}')">&times;</button></span></td><td>${r.batch_label||"-"} (G${r.group_no||1})</td><td>${badge(r.status)}${remTag}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${r.error_msg}</div>`:""}</td><td>${new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB")}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${r.id}','${r.domain}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${r.domain}')">Blacklist</button></div></td></tr>`;
+    const safeEmJs=escJs(r.recipient_email), safeDomJs=escJs(r.domain);
+    return `<tr>
+      <td>${escHtml(r.sender_email)}</td>
+      <td><strong>${escHtml(r.domain)}</strong></td>
+      <td><span class="chip" onclick="cp('${safeEmJs}','Email')">${escHtml(r.recipient_email)}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${escJs(r.id)}','${safeEmJs}')">&times;</button></span></td>
+      <td>${escHtml(r.batch_label||"-")} (G${escHtml(r.group_no||1)})</td>
+      <td>${badge(r.status)}${r.is_reminder?' <span class="badge b-lock">10d Reminder</span>':""}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${escHtml(r.error_msg)}</div>`:""}</td>
+      <td>${escHtml(new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB"))}</td>
+      <td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${escJs(r.id)}','${safeDomJs}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${safeDomJs}')">Blacklist</button></div></td>
+    </tr>`;
   }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
-async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
+async function markManualReply(id,domain){
+  await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);
+  toast(`Marked Replied (${domain})`);
+  await initOutreach();
+}
 
-setInterval(()=>{if(canAccessOutreach()&&oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date()))fetch("/api/outreach-send").then(r=>r.json()).then(j=>{if(j?.sent>0)initOutreach()}).catch(()=>{})},30000);
+setInterval(()=>{
+  if(canAccessOutreach()&&activeTab==="out"&&oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date())){
+    fetch("/api/outreach-send").then(r=>r.json()).then(j=>{if(j?.sent>0)initOutreach()}).catch(()=>{});
+  }
+},30000);
 </script>
 </body>
 </html>
