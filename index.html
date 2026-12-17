@@ -271,22 +271,61 @@ const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85, DEC_8_START=new Date("2026-12-08T0
 const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache_v1";
 
 const GROUP_PITCHES=[
-  {title:"Guest Post Pitch - Group 1",subject:"{High-authority guest posts|Quality backlinks|Guest post placements} {for your brand|on niche sites|for SEO growth}",body:"{Hi there|Hello|Hi team},\n\n{I hope you're doing well|Hope your week is going great|I trust you're doing well}.\n\n{I’m Sami from Z&U Link Building Agency|My name is Sami, reaching out from Z&U Link Building Agency|I’m with Z&U Link Building Agency}. {We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches|We assist brands and SEO teams in growing search visibility with genuine guest posts and contextual links across relevant niches}.\n\n{Would you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing?|Open to reviewing our current site sheet with DR/DA metrics, traffic, and rates?} {Just reply \"Yes\" and I’ll share the sheet with you right away|Reply \"Yes\" and I’ll send it right over}.\n\n{Best regards|Warm regards|Best},\nSami Kamal\nZ&U Link Building Agency"},
-  {title:"Guest Post Pitch - Group 2",subject:"{Quality guest post placements|Contextual link opportunities|Niche guest posts} {for SEO|for your site|with real traffic}",body:"{Hi Team|Hello there|Hi},\n\n{I hope you are having a great week|Hope things are going smoothly on your end|Hope you're having a productive week}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami with Z&U Link Building Agency|This is Sami from Z&U Link Building Agency}. {We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches|We partner with agencies and brands to build steady authority via real editorial guest posts and contextual links}.\n\n{Would you like to check our latest site list with DR/DA metrics, organic traffic, and rates?|Want to take a look at our updated list showing traffic, DR/DA, and pricing?} {Just reply \"Yes\" and I’ll send over the sheet immediately|Just reply \"Yes\" and I’ll share the details}.\n\n{Warm regards|Best regards|Cheers},\nSami Kamal\nZ&U Link Building Agency"},
-  {title:"Guest Post Pitch - Group 3",subject:"{Boost your rankings with real high-DR/DA guest posts|Real guest post options & metrics|Authority backlinks for your domain}",body:"{Hello|Hi there|Good day},\n\n{I hope everything is going well on your end|Hope you're doing well today|I hope your week is going nicely}.\n\n{My name is Sami from Z&U Link Building Agency|I’m Sami at Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency}. {We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches|We help brands and agencies scale organic rankings using real, niche-relevant guest posts and permanent links}.\n\n{If you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I’ll share the sheet right away|Happy to send our current list with DR/DA, traffic, and pricing if you reply \"Yes\"}.\n\n{Best regards|Warm regards|Thanks},\nSami Kamal\nZ&U Link Building Agency"},
-  {title:"Guest Post Pitch - Group 4",subject:"{Updated high-authority guest post list & pricing|Fresh guest post inventory & rates|Niche backlink options & traffic stats}",body:"{Hi there|Hello|Hi},\n\n{Hope you're doing great|I hope you're having a good week|Hope all is well with you}.\n\n{I’m Sami from Z&U Link Building Agency|I’m Sami from Z&U Link Building Agency, a link-building team|I’m reaching out from Z&U Link Building Agency}. {We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries|We help companies and SEO agencies build strong search rankings through real guest posts and contextual placements}.\n\n{Would you be open to checking our current list of high-DR/DA websites with organic traffic and pricing?|Interested in checking our latest sheet with traffic stats, DR/DA, and rates?} {Just reply \"Yes\" and I’ll forward the sheet to you right away|Reply \"Yes\" and I’ll forward it right away}.\n\n{Warm regards|Best regards|Best},\nSami Kamal\nZ&U Link Building Agency"}
+  {
+    title:"Guest Post Pitch - Group 1",
+    subject:"High-authority guest posts for your brand",
+    body:"Hi there,\n\nI hope you're doing well.\n\nI'm Sami from Z&U Link Building Agency. We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches.\n\nWould you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I'll share the sheet with you right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+  },
+  {
+    title:"Guest Post Pitch - Group 2",
+    subject:"Quality guest post placements for SEO",
+    body:"Hi Team,\n\nI hope you are having a great week.\n\nI'm Sami from Z&U Link Building Agency. We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches.\n\nWould you like to check our latest site list with DR/DA metrics, organic traffic, and rates? Just reply \"Yes\" and I'll send over the sheet immediately.\n\nWarm regards,\nSami Kamal\nZ&U Link Building Agency"
+  },
+  {
+    title:"Guest Post Pitch - Group 3",
+    subject:"Boost your rankings with real high-DR/DA guest posts",
+    body:"Hello,\n\nI hope everything is going well on your end.\n\nMy name is Sami from Z&U Link Building Agency. We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches.\n\nIf you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I'll share the sheet right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+  },
+  {
+    title:"Guest Post Pitch - Group 4",
+    subject:"Updated high-authority guest post list & pricing",
+    body:"Hi there,\n\nHope you're doing great.\n\nI'm Sami from Z&U Link Building Agency. We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries.\n\nWould you be open to checking our current list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I'll forward the sheet to you right away.\n\nWarm regards,\nSami Kamal\nZ&U Link Building Agency"
+  }
 ];
+
+function cleanTemplateText(text){
+  let out=String(text||"");
+  for(let g=0;g<25&&out.includes("{")&&out.includes("}");g++){
+    out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>String(opts.split("|")[0]||"").trim());
+  }
+  return out.replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n").trim();
+}
 
 function expandSpintax(text,seed=1){
   let s=seed||1, out=String(text||"");
-  for(let g=0;g<25&&out.includes("{");g++)out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>opts.split("|")[(s++)%opts.split("|").length]);
-  return out;
+  for(let g=0;g<25&&out.includes("{")&&out.includes("}");g++){
+    out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>{
+      const parts=opts.split("|").map(x=>x.trim()).filter(Boolean);
+      return parts.length?parts[(s++)%parts.length]:"";
+    });
+  }
+  return out.replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n").trim();
 }
 
 function makeUniqueVariant(templateText,ctx){
   const base=expandSpintax(templateText,ctx.seed);
-  const openers=[`Quick note regarding ${ctx.domain} (${ctx.email}) — `,`Sharing a brief note for ${ctx.domain} — `,`Reaching out briefly about ${ctx.domain} — `,`Just a quick note for ${ctx.domain} — `];
-  const closers=[`\n\nRef: ${ctx.domain} #${ctx.idx}`,`\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,`\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,`\n\nRef code: #${ctx.idx}`];
+  const openers=[
+    `Quick note regarding ${ctx.domain} — `,
+    `Sharing a brief note for ${ctx.domain} — `,
+    `Reaching out briefly about ${ctx.domain} — `,
+    `Just a quick note for ${ctx.domain} — `
+  ];
+  const closers=[
+    `\n\nRef: ${ctx.domain} #${ctx.idx}`,
+    `\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,
+    `\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,
+    `\n\nRef code: #${ctx.idx}`
+  ];
   return (base.startsWith("Hi there,")?openers[ctx.idx%openers.length]+base.slice(9).trimStart():base)+closers[ctx.idx%closers.length];
 }
 
@@ -872,7 +911,9 @@ async function initOutreach(){
     allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}))
   ]);
 
-  oSenders=snd.data||[];oTemplates=tpl.data||[];oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
+  oSenders=snd.data||[];
+  oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanTemplateText(t.subject),body:cleanTemplateText(t.body)}));
+  oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows;
 
   const prev=$("o-sender").value;
@@ -988,7 +1029,6 @@ async function prepareOutreachGroups(){
   if($("o-batch-info"))$("o-batch-info").innerText="Loading oldest eligible batch...";
 
   try {
-    // FIX: Never hang indefinitely on IMAP reply check! Only quick timeout on reminder mode.
     if(mode==="reminder"){
       await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})},4000).catch(()=>null);
       oQueue=await allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}));
@@ -1148,19 +1188,25 @@ async function prepareOutreachGroups(){
 
 function renderGroupsEditor(){
   const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(t.subject)}</option>`).join("");
+  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(cleanTemplateText(t.subject))}</option>`).join("");
   $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
     return `<div class="grp-card">
-      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Auto-Unique Spintax</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
-      <div class="row" style="margin-top:8px"><div class="col"><label>Subject (Spintax Supported)</label><input id="g-sub-${idx}" value="${escHtml(preset.subject)}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
-      <div style="margin-top:8px"><label>Email Body (Har Recipient Ke Liye Word-to-Word Unique Banegi)</label><textarea id="g-body-${idx}">${escHtml(preset.body)}</textarea></div>
+      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Clean Text</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
+      <div class="row" style="margin-top:8px"><div class="col"><label>Subject</label><input id="g-sub-${idx}" value="${escHtml(cleanTemplateText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
+      <div style="margin-top:8px"><label>Email Body</label><textarea id="g-body-${idx}">${escHtml(cleanTemplateText(preset.body))}</textarea></div>
     </div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
 }
 
-function applySavedTemplate(idx,val){const t=[...GROUP_PITCHES,...oTemplates][Number(val)];if(t){$(`g-sub-${idx}`).value=t.subject;$(`g-body-${idx}`).value=t.body}}
+function applySavedTemplate(idx,val){
+  const t=[...GROUP_PITCHES,...oTemplates][Number(val)];
+  if(t){
+    $(`g-sub-${idx}`).value=cleanTemplateText(t.subject);
+    $(`g-body-${idx}`).value=cleanTemplateText(t.body);
+  }
+}
 
 async function scheduleAllGroups(){
   const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`, startVal=$("o-start").value;
@@ -1169,14 +1215,14 @@ async function scheduleAllGroups(){
 
   $("o-go-btn").disabled=true;
   for(let i=0;i<oGroups.length;i++){
-    const sub=$(`g-sub-${i}`).value.trim(), body=$(`g-body-${i}`).value.trim(), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
+    const sub=cleanTemplateText($(`g-sub-${i}`).value), body=cleanTemplateText($(`g-body-${i}`).value), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
     if(![...oTemplates,...GROUP_PITCHES].some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
   }
 
   let cursorMs=new Date(startVal).getTime();if(Number.isNaN(cursorMs))cursorMs=Date.now()+60000;
   const payload=[];let seq=1;
   for(let i=0;i<oGroups.length;i++){
-    const rawSub=$(`g-sub-${i}`).value.trim(), rawBody=$(`g-body-${i}`).value.trim();
+    const rawSub=cleanTemplateText($(`g-sub-${i}`).value), rawBody=cleanTemplateText($(`g-body-${i}`).value);
     for(const item of oGroups[i].emails){
       const seedBase=(seq*7919)+(i*101);
       payload.push({
@@ -1191,7 +1237,7 @@ async function scheduleAllGroups(){
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} unique emails schedule ho gayi hain — 55–65s gap, Gmail rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} clean emails schedule ho gayi hain — 55–65s gap, Gmail rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
