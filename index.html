@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Z&amp;U Link Building Agency</title>
+<title>Z and U Link Building Agency</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -62,7 +62,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
   <input type="hidden" id="ed-id"/>
   <div id="ed-mem-wrap"><label>Member</label><input id="ed-mem" placeholder="E.g. Hassan"/></div>
   <label style="margin-top:8px">Domain</label><input id="ed-dom" onblur="this.value=cDom(this.value)"/>
-  <label style="margin-top:8px">Emails (Junk &amp; Bogus Auto-Cleaned)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
+  <label style="margin-top:8px">Emails (Junk and Bogus Auto-Cleaned)</label><input id="ed-em" onblur="this.value=cEm(this.value)"/>
   <label style="margin-top:8px">Contacts</label><input id="ed-ph" onblur="this.value=cPh(this.value)"/>
   <div class="act" style="margin-top:12px">
     <button class="ok" id="ed-sv" onclick="saveEdit()">Save Changes</button>
@@ -75,7 +75,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
   <label>Gmail Address</label><input id="gm-em" placeholder="samikamal910@gmail.com"/>
   <label style="margin-top:8px">16-Digit Google App Password</label><input id="gm-pw" placeholder="xxxx xxxx xxxx xxxx"/>
   <label style="margin-top:8px">Sender Display Name (Optional)</label><input id="gm-nm" placeholder="Sami Kamal"/>
-  <label style="margin-top:8px">Warm-Up Start Date (Wk1: 15 → Wk2: 30 → Wk3: 50 → Wk4: 75 → Wk5+: 85)</label><input type="date" id="gm-dt"/>
+  <label style="margin-top:8px">Warm-Up Start Date (Wk1: 15 -&gt; Wk2: 30 -&gt; Wk3: 50 -&gt; Wk4: 75 -&gt; Wk5+: 85)</label><input type="date" id="gm-dt"/>
   <div class="act" style="margin-top:12px">
     <button class="ok" onclick="saveGmailSender()">Save Gmail Account</button>
     <button class="sec" onclick="hideMod('m-gm')">Close</button>
@@ -91,7 +91,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
 </div></div>
 
 <div id="m-dns" class="mod h"><div class="mbox">
-  <h3>Clean Dead DNS &amp; Domains (Custom Date)</h3>
+  <h3>Clean Dead DNS and Domains (Custom Date)</h3>
   <small style="display:block;color:var(--m);margin-bottom:10px">Apni marzi ki From / To date dein. Dono khali chhodne par All Dates clean hongi.</small>
   <div class="row">
     <div class="col"><label>From Date</label><input type="date" id="dns-from"/></div>
@@ -105,7 +105,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
 
 <div class="box">
   <div id="auth">
-    <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
+    <div class="top"><strong>Z and U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
     <div id="a-msg" class="msg err" style="margin-top:10px"></div>
     <div class="row" style="margin-top:12px">
       <div class="col"><label>Email</label><input type="email" id="l-em" autocomplete="username"/></div>
@@ -118,7 +118,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
   <div id="app" class="h">
     <div class="top">
       <div>
-        <strong>Z&amp;U Link Building Agency</strong>
+        <strong>Z and U Link Building Agency</strong>
         <span class="pill" id="u-pill"></span>
         <span class="pill h" id="v-pill"></span>
       </div>
@@ -140,8 +140,8 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
     <div class="nav">
       <button class="on" id="t-add" onclick="tab('add')">Add Site</button>
       <button class="h" id="t-bulk" onclick="tab('bulk')">Bulk Upload</button>
-      <button class="h" id="t-zone" onclick="tab('zone')">10k Target &amp; Zone</button>
-      <button id="t-hist" onclick="tab('hist')">Search &amp; History</button>
+      <button class="h" id="t-zone" onclick="tab('zone')">10k Target and Zone</button>
+      <button id="t-hist" onclick="tab('hist')">Search and History</button>
       <button class="h" id="t-out" onclick="tab('out')">Qamar Outreach</button>
     </div>
 
@@ -153,7 +153,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="col"><label>Emails (Junk / Bogus Auto-Removed)</label><input id="em" onblur="cleanAdd()" onpaste="setTimeout(cleanAdd,20)"/></div>
         <div class="col"><label>Contacts</label><input id="ph" onblur="cleanAdd()"/></div>
       </div>
-      <div class="act" style="margin-top:10px"><button id="sv-btn" onclick="saveSite()">Verify &amp; Save</button><small id="f-hint"></small></div>
+      <div class="act" style="margin-top:10px"><button id="sv-btn" onclick="saveSite()">Verify and Save</button><small id="f-hint"></small></div>
     </div>
 
     <div id="s-bulk" class="panel h">
@@ -162,7 +162,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="col"><label>Default Member</label><input id="bm"/></div>
         <div class="col"><label>Date</label><input type="date" id="bd"/></div>
       </div>
-      <div class="act" style="margin-top:10px"><button class="ok" id="bk-btn" onclick="bulk()">Verify &amp; Bulk Save</button><small id="bp"></small></div>
+      <div class="act" style="margin-top:10px"><button class="ok" id="bk-btn" onclick="bulk()">Verify and Bulk Save</button><small id="bp"></small></div>
     </div>
 
     <div id="s-zone" class="panel h">
@@ -191,7 +191,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="col"><input id="qi" placeholder="Instant Filter Loaded Rows..." oninput="inst()"/></div>
         <div class="act">
           <button class="w" id="b-act" onclick="filterActiveEmails()">Active Emails Only</button>
-          <button class="d" id="b-clean-dns" onclick="cleanDeadDnsAndDomains()">Clean Dead DNS &amp; Domains</button>
+          <button class="d" id="b-clean-dns" onclick="cleanDeadDnsAndDomains()">Clean Dead DNS and Domains</button>
           <button class="sec h" id="b-act-rst" onclick="resetActiveFilter()">Show All</button>
         </div>
         <div class="col" style="text-align:right"><strong id="sum">0 Sites | 0 Emails | 0s</strong></div>
@@ -216,7 +216,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
@@ -237,21 +237,21 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
           <div class="col"><label>Gmail Selection (Auto By Quota)</label><select id="o-sender" onchange="onSenderChange()"></select></div>
           <div class="col"><label>Campaign Mode</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="auto">Auto (10d Reminders First + New)</option><option value="new">New Outreach Only</option><option value="reminder">10-Day Reminders Only</option></select></div>
           <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
-          <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
+          <div class="col"><label>Start Date and Time</label><input type="datetime-local" id="o-start"/></div>
         </div>
         <div class="act" style="margin-top:10px">
-          <button id="o-load-btn" onclick="prepareOutreachGroups()">Load Next Eligible Batch (Auto-Fills 4 Groups)</button>
+          <button id="o-load-btn" onclick="prepareOutreachGroups()">Load Next Eligible Batch (1 Group Per Email)</button>
           <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
           <small id="o-batch-info" style="font-weight:700;color:var(--p)"></small>
         </div>
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
       <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
-        <button class="ok" id="o-go-btn" onclick="scheduleAllGroups()">Schedule &amp; Start Rotation (55–65s Gap)</button>
+        <button class="ok" id="o-go-btn" onclick="scheduleAllGroups()">Schedule and Start Rotation (55-65s Gap)</button>
       </div>
       <div class="grp-card" style="margin-top:16px">
         <div class="row">
-          <div class="col"><strong>Outreach Logs &amp; Replies</strong></div>
+          <div class="col"><strong>Outreach Logs and Replies</strong></div>
           <div class="col"><input id="o-q" placeholder="Filter by domain, email, or status..." oninput="renderOutreachLogs()"/></div>
           <div class="col" style="max-width:180px"><select id="o-st-flt" onchange="renderOutreachLogs()"><option value="">All Statuses</option><option value="sent">Sent</option><option value="pending">Scheduled</option><option value="replied">Replied</option><option value="bounced">Bounced</option><option value="locked">Locked</option></select></div>
         </div>
@@ -394,7 +394,7 @@ function buildUniquePitch(baseSubject,baseBody,ctx){
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
 let rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
 let onlyActive=false, activeSet=new Set();
-let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];
+let oSenders=[], oTemplates=[], oBlacklist=new Set(), oQueue=[], oSites=[], oGroups=[];oGroupEdits=[];oGroupPage=1;
 let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false, activeTab="add";
 
 const $=id=>document.getElementById(id);
@@ -544,7 +544,7 @@ async function runCleanDeadDns(){
   });
 
   if(!allSites.length){
-    $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS & Domains";
+    $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS and Domains";
     return toast(`No Sites Found For ${rangeLabel}`);
   }
 
@@ -557,9 +557,9 @@ async function runCleanDeadDns(){
     if(++doneCount%25===0||doneCount===allSites.length)$("b-clean-dns").innerText=`Cleaning ${doneCount}/${allSites.length}...`;
   });
 
-  $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS & Domains";
+  $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS and Domains";
   await stats();render();
-  toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails & ${deletedDomains} Domains Removed`);
+  toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails and ${deletedDomains} Domains Removed`);
 }
 
 const findRowById=id=>rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
@@ -923,7 +923,7 @@ function render(){
   }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
 
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
-  $("pg-info").innerText=vRows.length?`Showing ${start+1}–${start+slice.length} Of ${vRows.length} (${PER_PAGE} Per Page)`:"Showing 0 Records";
+  $("pg-info").innerText=vRows.length?`Showing ${start+1}-${start+slice.length} Of ${vRows.length} (${PER_PAGE} Per Page)`:"Showing 0 Records";
   $("pg-prev").disabled=page<=1;$("pg-next").disabled=page>=totalPages;
 }
 
@@ -964,7 +964,7 @@ async function resetWarmupToToday(){
     if(error)return oAlert(error.message,"err");
   }
   await initOutreach();
-  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day → 30 → 50 → 75 → 85/day) par set ho gaye hain.`,"okm");
+  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) par set ho gaye hain.`,"okm");
 }
 
 async function initOutreach(){
@@ -989,7 +989,7 @@ async function initOutreach(){
   const prev=$("o-sender").value;
   const activeList=oSenders.filter(s=>s.active!==false);
   const autoOption=activeList.length?`<option value="__AUTO__">Auto By Quota (${activeList.length} Active Gmails)</option>`:"";
-  $("o-sender").innerHTML=oSenders.length?(autoOption+oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${escHtml(s.email)}">${escHtml(s.email)} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join("")):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
+  $("o-sender").innerHTML=oSenders.length?(autoOption+oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${escHtml(s.email)}">${escHtml(s.email)} (Day ${w.days} - Max ${w.cap}/day)</option>`}).join("")):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
   if(prev&&(prev==="__AUTO__"||oSenders.some(s=>s.email===prev)))$("o-sender").value=prev;
   else if(activeList.length)$("o-sender").value="__AUTO__";
   updateOutreachStats();renderOutreachLogs();
@@ -1005,7 +1005,7 @@ function updateOutreachStats(){
 }
 
 function onSenderChange(clearGroups=true){
-  if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[]}
+  if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;oGroupEdits=[];oGroupPage=1}
   const sel=$("o-sender").value, td=localYMD();
   const activeList=oSenders.filter(s=>s.active!==false);
   if(!activeList.length){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
@@ -1020,7 +1020,7 @@ function onSenderChange(clearGroups=true){
       parts.push(`${s.email.split("@")[0]}: ${Math.max(0,w.cap-used)}/${w.cap}`);
     }
     $("o-cap").innerText=`${totalUsed} / ${totalCap}`;
-    $("o-day").innerText=`Auto Quota (${activeList.length} Gmails) • Left: ${parts.join(" | ")}`;
+    $("o-day").innerText=`Auto Quota (${activeList.length} Gmails) - Left: ${parts.join(" | ")}`;
     return;
   }
 
@@ -1039,7 +1039,7 @@ function renderGmailList(){
 
 async function saveGmailSender(){
   const email=$("gm-em").value.trim().toLowerCase(), app_password=$("gm-pw").value.trim(), sender_name=$("gm-nm").value.trim(), warmup_start=$("gm-dt").value||localYMD();
-  if(!email.includes("@")||!app_password)return toast("Gmail & 16-Digit App Password Required");
+  if(!email.includes("@")||!app_password)return toast("Gmail and 16-Digit App Password Required");
   const{error}=await sb.from("outreach_senders").upsert({email,app_password,sender_name,warmup_start,active:true},{onConflict:"email"});
   if(error)return toast(error.message);
   $("gm-em").value=$("gm-pw").value=$("gm-nm").value="";toast("Gmail Saved");await initOutreach();renderGmailList();
@@ -1076,7 +1076,7 @@ async function sendDueNow(){
 }
 
 async function syncRepliesNow(){
-  const sender_email=getOrderedSenders()[0]?.email||"";toast("Checking Inbox For Human Replies & Bounces...");
+  const sender_email=getOrderedSenders()[0]?.email||"";toast("Checking Inbox For Human Replies and Bounces...");
   const r=await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})},15000).then(x=>x.json()).catch(()=>null);
   await initOutreach();
   if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
@@ -1258,13 +1258,18 @@ async function prepareOutreachGroups(){
     let hasMore=true;
     while(hasMore){hasMore=false;for(const b of buckets)if(b.length){interleaved.push(b.shift());hasMore=true}}
 
-    const groupCount=Math.min(4,interleaved.length), perGroup=Math.ceil(interleaved.length/groupCount);
-    oGroups=[];
-    for(let g=0;g<groupCount;g++){const slice=interleaved.slice(g*perGroup,(g+1)*perGroup);if(slice.length)oGroups.push({domains:[...new Set(slice.map(x=>x.domain))],emails:slice})}
+    oGroups=interleaved.map((item,idx)=>({
+      idx,
+      domain:item.domain,
+      email:item.email,
+      sender_email:item.sender_email,
+      domains:[item.domain],
+      emails:[item]
+    }))
 
     const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
     if($("o-batch-info")){
-      $("o-batch-info").innerText=`Ready (Auto Quota • Unique Pitch Per Email): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
+      $("o-batch-info").innerText=`Ready (Auto Quota - Unique Pitch Per Email): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) - ${oGroups.length} Groups - Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
   } catch (err) {
@@ -1275,15 +1280,62 @@ async function prepareOutreachGroups(){
   }
 }
 
-function renderGroupsEditor(){
-  const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(cleanPitchText(t.subject))}</option>`).join("");
-  $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
+let oGroupEdits=[];
+let oGroupPage=1;
+const O_GROUPS_PER_PAGE=20;
+
+function ensureGroupEdits(){
+  if(oGroupEdits.length===oGroups.length&&oGroupEdits.length>0)return;
+  oGroupEdits=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
+    const item=g.emails[0]||{domain:"your site",email:""};
+    const built=buildUniquePitch(preset.subject,preset.body,{domain:item.domain,email:item.email,idx:idx+1});
+    return {
+      title:`Email #${idx+1} - ${item.email||item.domain}`,
+      subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
+      body:item.is_reminder?cleanPitchText(`Hi there,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency`):built.body
+    };
+  });
+}
+
+function goGroupPage(p){
+  const totalP=Math.max(1,Math.ceil(oGroups.length/O_GROUPS_PER_PAGE));
+  oGroupPage=Math.min(Math.max(1,p),totalP);
+  renderGroupsEditor();
+}
+
+function renderGroupsEditor(){
+  ensureGroupEdits();
+  const allOptions=[...GROUP_PITCHES,...oTemplates];
+  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} - ${escHtml(cleanPitchText(t.subject))}</option>`).join("");
+  const totalP=Math.max(1,Math.ceil(oGroups.length/O_GROUPS_PER_PAGE));
+  if(oGroupPage>totalP)oGroupPage=totalP;
+  const start=(oGroupPage-1)*O_GROUPS_PER_PAGE;
+  const slice=oGroups.slice(start,start+O_GROUPS_PER_PAGE);
+
+  const pagerHtml=oGroups.length>O_GROUPS_PER_PAGE?`<div class="pg" style="margin-bottom:10px">
+    <small style="font-weight:700;color:var(--m)">Showing Groups #${start+1}-#${start+slice.length} of ${oGroups.length} Total Groups (1 Group = 1 Unique Email)</small>
+    <div class="act">
+      <button type="button" class="sec" onclick="goGroupPage(${oGroupPage-1})" ${oGroupPage<=1?"disabled":""}>Prev Groups</button>
+      <span class="pill">Group Page ${oGroupPage} / ${totalP}</span>
+      <button type="button" class="sec" onclick="goGroupPage(${oGroupPage+1})" ${oGroupPage>=totalP?"disabled":""}>Next Groups</button>
+    </div>
+  </div>`:`<div style="margin-bottom:8px"><small style="font-weight:700;color:var(--m)">Total ${oGroups.length} Groups (1 Group = 1 Email — Har Group Ka Subject Aur Mail Alag Hai)</small></div>`;
+
+  $("o-groups-wrap").innerHTML=pagerHtml+slice.map((g,offset)=>{
+    const idx=start+offset;
+    const ed=oGroupEdits[idx]||{title:`Group #${idx+1}`,subject:"",body:""};
+    const item=g.emails[0]||{domain:"",email:"",sender_email:""};
     return `<div class="grp-card">
-      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Unique Subject &amp; Pitch Per Email</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
-      <div class="row" style="margin-top:8px"><div class="col"><label>Base Subject (Unique Per Email)</label><input id="g-sub-${idx}" value="${escHtml(cleanPitchText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
-      <div style="margin-top:8px"><label>Base Pitch Body (Unique Per Email)</label><textarea id="g-body-${idx}">${escHtml(cleanPitchText(preset.body))}</textarea></div>
+      <div class="row" style="justify-content:space-between">
+        <strong>Group #${idx+1} — To: ${escHtml(item.email)} (${escHtml(item.domain)}) | Via: ${escHtml(item.sender_email)}</strong>
+        <div style="min-width:250px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="col"><label>Unique Subject (Group #${idx+1})</label><input id="g-sub-${idx}" value="${escHtml(ed.subject)}" oninput="oGroupEdits[${idx}].subject=this.value"/></div>
+        <div class="col" style="max-width:240px"><label>Group / Recipient Label</label><input id="g-tnm-${idx}" value="${escHtml(ed.title)}" oninput="oGroupEdits[${idx}].title=this.value"/></div>
+      </div>
+      <div style="margin-top:8px"><label>Unique Email Body (Group #${idx+1})</label><textarea id="g-body-${idx}" oninput="oGroupEdits[${idx}].body=this.value">${escHtml(ed.body)}</textarea></div>
     </div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
@@ -1291,44 +1343,50 @@ function renderGroupsEditor(){
 
 function applySavedTemplate(idx,val){
   const t=[...GROUP_PITCHES,...oTemplates][Number(val)];
-  if(t){
-    $(`g-sub-${idx}`).value=cleanPitchText(t.subject);
-    $(`g-body-${idx}`).value=cleanPitchText(t.body);
-  }
+  if(!t)return;
+  const item=oGroups[idx]?.emails?.[0]||{domain:"your site",email:""};
+  const built=buildUniquePitch(t.subject,t.body,{domain:item.domain,email:item.email,idx:idx+1});
+  oGroupEdits[idx].subject=built.subject;
+  oGroupEdits[idx].body=built.body;
+  if($(`g-sub-${idx}`))$(`g-sub-${idx}`).value=built.subject;
+  if($(`g-body-${idx}`))$(`g-body-${idx}`).value=built.body;
 }
 
 async function scheduleAllGroups(){
+  ensureGroupEdits();
   const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`, startVal=$("o-start").value;
   if(!startVal||!oGroups.length)return;
-  for(let i=0;i<oGroups.length;i++)if(!$(`g-sub-${i}`).value.trim()||!$(`g-body-${i}`).value.trim())return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
 
-  $("o-go-btn").disabled=true;
   for(let i=0;i<oGroups.length;i++){
-    const sub=cleanPitchText($(`g-sub-${i}`).value), body=cleanPitchText($(`g-body-${i}`).value), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
-    if(![...oTemplates,...GROUP_PITCHES].some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
+    const subVal=($(`g-sub-${i}`)?.value ?? oGroupEdits[i]?.subject ?? "").trim();
+    const bodyVal=($(`g-body-${i}`)?.value ?? oGroupEdits[i]?.body ?? "").trim();
+    if(subVal)oGroupEdits[i].subject=subVal;
+    if(bodyVal)oGroupEdits[i].body=bodyVal;
+    if(!oGroupEdits[i].subject||!oGroupEdits[i].body)return oAlert(`Group #${i+1} ka Subject aur Body lazmi likhein.`,"err");
   }
 
+  $("o-go-btn").disabled=true;
+
   let cursorMs=new Date(startVal).getTime();if(Number.isNaN(cursorMs))cursorMs=Date.now()+60000;
-  const payload=[];let seq=1;
+  const payload=[];
   for(let i=0;i<oGroups.length;i++){
-    const rawSub=cleanPitchText($(`g-sub-${i}`).value), rawBody=cleanPitchText($(`g-body-${i}`).value);
-    for(const item of oGroups[i].emails){
-      const ctx={domain:item.domain,email:item.email,idx:seq};
-      const built=buildUniquePitch(rawSub,rawBody,ctx);
-      const remBody=cleanPitchText(`Hi there,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency`);
-      payload.push({
-        sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
-        subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
-        body:item.is_reminder?remBody:built.body,
-        is_reminder:Boolean(item.is_reminder),scheduled_at:new Date(cursorMs).toISOString(),status:"pending"
-      });
-      seq++;cursorMs+=55000+Math.floor(Math.random()*10001);
-    }
+    const item=oGroups[i].emails[0];
+    if(!item)continue;
+    const rawSub=cleanPitchText(oGroupEdits[i].subject);
+    const rawBody=cleanPitchText(oGroupEdits[i].body);
+    const remBody=cleanPitchText(`Hi there,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency`);
+    payload.push({
+      sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
+      subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):rawSub,
+      body:item.is_reminder?remBody:rawBody,
+      is_reminder:Boolean(item.is_reminder),scheduled_at:new Date(cursorMs).toISOString(),status:"pending"
+    });
+    cursorMs+=55000+Math.floor(Math.random()*10001);
   }
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
-  $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} emails with unique subject & pitch scheduled — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
+  $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;oGroupEdits=[];oGroupPage=1;
+  await initOutreach();oAlert(`Success! ${payload.length} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
