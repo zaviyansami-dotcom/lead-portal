@@ -405,50 +405,28 @@ const BODY_CTAS=[
 ];
 
 const BODY_CLOSINGS=[
-  "Best regards,
-Sami Kamal
-Z and U Link Building Agency",
-  "Warm regards,
-Sami Kamal
-Z and U Link Building Agency",
-  "Kind regards,
-Sami Kamal
-Z and U Link Building Agency",
-  "Thanks,
-Sami Kamal
-Z and U Link Building Agency"
+  "Best regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Warm regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Kind regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Thanks,\nSami Kamal\nZ and U Link Building Agency"
 ];
 
 function buildUniquePitch(baseSubject,baseBody,ctx){
   const idx=Math.max(1,Number(ctx?.idx)||1);
   const dom=String(ctx?.domain||"your site").trim();
-  const cleanSubBase=cleanPitchText(baseSubject)||"Guest post options";
-
   const lead=SUBJECT_LEADS[(idx-1)%SUBJECT_LEADS.length];
   const tail=SUBJECT_TAILS[Math.floor((idx-1)/SUBJECT_LEADS.length)%SUBJECT_TAILS.length];
   const roundNum=Math.floor((idx-1)/(SUBJECT_LEADS.length*SUBJECT_TAILS.length))+1;
-  const roundSuffix=roundNum>1?` set ${roundNum}`:"";
-  const subject=cleanPitchText(`${lead} ${dom} ${cleanSubBase} ${tail}${roundSuffix}`);
+  const roundSuffix=roundNum>1?` (${roundNum})`:"";
+  const subject=cleanPitchText(`${lead} ${dom} ${tail}${roundSuffix}`);
 
   const open=BODY_OPENINGS[(idx+1)%BODY_OPENINGS.length];
   const intro=BODY_INTROS[(idx*3)%BODY_INTROS.length];
   const pitch=BODY_PITCHES[(idx*5)%BODY_PITCHES.length];
   const cta=BODY_CTAS[(idx*7)%BODY_CTAS.length];
   const close=BODY_CLOSINGS[(idx*11)%BODY_CLOSINGS.length];
-  const extraLine=cleanPitchText(baseBody);
-  const note=extraLine?`
 
-Note for ${dom} item ${idx}: ${extraLine.slice(0,110)}`:"";
-
-  const body=cleanPitchText(`${open}
-
-${intro}
-
-${pitch}
-
-${cta}${note}
-
-${close}`);
+  const body=cleanPitchText(`${open}\n\n${intro}\n\n${pitch}\n\n${cta}\n\n${close}`);
   return{subject,body};
 }
 
@@ -1045,7 +1023,7 @@ async function initOutreach(){
   ]);
 
   oSenders=snd.data||[];
-  oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanPitchText(t.subject),body:cleanPitchText(t.body)}));
+  oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanPitchText(t.subject||t.title),body:cleanPitchText(t.body)}));
   oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows;
 
@@ -1376,7 +1354,7 @@ function goGroupPage(p){
 function renderGroupsEditor(){
   ensureGroupEdits();
   const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} - ${escHtml(cleanPitchText(t.subject))}</option>`).join("");
+  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} - ${escHtml(cleanPitchText(t.subject||t.title))}</option>`).join("");
   const totalP=Math.max(1,Math.ceil(oGroups.length/O_GROUPS_PER_PAGE));
   if(oGroupPage>totalP)oGroupPage=totalP;
   const start=(oGroupPage-1)*O_GROUPS_PER_PAGE;
