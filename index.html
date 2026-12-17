@@ -380,6 +380,54 @@ function applyUnifiedCountsToUI(){
 
 async function cleanDeadDnsAndDomains(){
   if(!admin)return toast("Admin Only");
+  const fromVal=$("qf")?.value||"";
+  const toVal=$("qt")?.value||"";
+  const rangeLabel=(fromVal||toVal)
+    ? `(${fromVal||"Start"} to ${toVal||"Today"})`
+    : "(ALL DATES)";
+
+  if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails for ${rangeLabel}?`))return;
+
+  $("b-clean-dns").disabled=true;
+  const allSites=await allRows(()=>{
+    let q=sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:false});
+    if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");
+    if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z");
+    return q;
+  });
+
+  if(!allSites.length){
+    $("b-clean-dns").disabled=false;
+    $("b-clean-dns").innerText="Clean Dead DNS & Domains";
+    return toast(`No Sites Found For ${rangeLabel}`);
+  }
+
+  let removedEmails=0,deletedDomains=0;
+  for(let i=0;i<allSites.length;i++){
+    const r=allSites[i];
+    const cleanEms=cEm(r.emails).split(", ").filter(Boolean);
+    const liveEms=await filterLiveEmails(cleanEms);
+    removedEmails+=Math.max(0,cleanEms.length-liveEms.length);
+    if(!liveEms.length){
+      await purgeDeadSiteRow(r.id,r.domain);
+      deletedDomains++;
+    }else if(liveEms.join(", ")!==cleanEms.join(", ")){
+      const nextStr=liveEms.join(", ");
+      await sb.from("sites").update({emails:nextStr}).eq("id",r.id);
+      rows=rows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
+      vRows=vRows.map(x=>String(x.id)===String(r.id)?{...x,emails:nextStr}:x);
+    }
+    if((i+1)%50===0||i+1===allSites.length)$("b-clean-dns").innerText=`Cleaning ${i+1}/${allSites.length}...`;
+  }
+
+  $("b-clean-dns").disabled=false;
+  $("b-clean-dns").innerText="Clean Dead DNS & Domains";
+  await stats();
+  render();
+  toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails & ${deletedDomains} Domains Removed`);
+}
+{
+  if(!admin)return toast("Admin Only");
   if(!confirm("Clean dead DNS emails and delete domains with 0 live emails across all sites?"))return;
   $("b-clean-dns").disabled=true;
   const allSites=await allRows(()=>sb.from("sites").select("id,domain,emails").order("created_at",{ascending:false}));
