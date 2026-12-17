@@ -273,66 +273,122 @@ const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache
 const GROUP_PITCHES=[
   {
     title:"Guest Post Pitch - Group 1",
-    subject:"High-authority guest posts for your brand",
-    body:"Hi there,\n\nI hope you're doing well.\n\nI'm Sami from Z&U Link Building Agency. We help businesses, SEO agencies, and brands boost their Google rankings through real, high-authority guest posts and permanent contextual backlinks across multiple niches.\n\nWould you be interested in seeing our updated list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I'll share the sheet with you right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"Guest post options for your website",
+    body:"Hi there,\n\nI hope you are doing well.\n\nI reach out from Z and U Link Building Agency. We help growing websites and agencies publish guest articles and contextual links on relevant sites across different niches.\n\nIf you would like to see our current site list with traffic numbers and rates, let me know and I will share it.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 2",
-    subject:"Quality guest post placements for SEO",
-    body:"Hi Team,\n\nI hope you are having a great week.\n\nI'm Sami from Z&U Link Building Agency. We help brands, businesses, and SEO agencies grow their organic search rankings with permanent, contextual backlinks and guest posts on real, high-authority websites in all major niches.\n\nWould you like to check our latest site list with DR/DA metrics, organic traffic, and rates? Just reply \"Yes\" and I'll send over the sheet immediately.\n\nWarm regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"Guest article placements for your site",
+    body:"Hi team,\n\nI hope your week is going smoothly.\n\nI am writing from Z and U Link Building Agency. Our team supports businesses and SEO teams with guest post placements and relevant links on active sites in several topics.\n\nLet me know if you would like a copy of our latest site list with traffic metrics and pricing.\n\nWarm regards,\nSami Kamal\nZ and U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 3",
-    subject:"Boost your rankings with real high-DR/DA guest posts",
-    body:"Hello,\n\nI hope everything is going well on your end.\n\nMy name is Sami from Z&U Link Building Agency. We work with businesses, brands, and SEO agencies to improve their Google visibility through genuine, high-authority guest post placements and permanent do-follow backlinks across various niches.\n\nIf you'd like to review our updated inventory of high-DR/DA sites along with traffic stats and pricing, simply reply \"Yes\" and I'll share the sheet right away.\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"Relevant guest post opportunities for you",
+    body:"Hello,\n\nI hope things are going well on your side.\n\nMy name is Sami from Z and U Link Building Agency. We work with brands and agencies to place guest posts and contextual links on established websites across many niches.\n\nWould you like to check our updated sheet showing traffic details and guest post prices?\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency"
   },
   {
     title:"Guest Post Pitch - Group 4",
-    subject:"Updated high-authority guest post list & pricing",
-    body:"Hi there,\n\nHope you're doing great.\n\nI'm Sami from Z&U Link Building Agency. We assist brands, companies, and SEO agencies in strengthening their Google rankings via real, high-authority guest posts and permanent contextual backlinks across multiple industries.\n\nWould you be open to checking our current list of high-DR/DA websites with organic traffic and pricing? Just reply \"Yes\" and I'll forward the sheet to you right away.\n\nWarm regards,\nSami Kamal\nZ&U Link Building Agency"
+    subject:"Updated guest post list and pricing",
+    body:"Hi there,\n\nI hope you are having a good day.\n\nI am Sami at Z and U Link Building Agency. We help companies and agencies get guest posts and relevant links on real websites across multiple industries.\n\nHappy to send over our current list with traffic stats and rates if you want to take a look.\n\nWarm regards,\nSami Kamal\nZ and U Link Building Agency"
   }
 ];
 
-function cleanTemplateText(text){
+function cleanPitchText(text){
   let out=String(text||"");
   for(let g=0;g<25&&out.includes("{")&&out.includes("}");g++){
     out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>String(opts.split("|")[0]||"").trim());
   }
-  return out.replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n").trim();
+  return out
+    .replace(/[{}|]/g," ")
+    .replace(/&/g," and ")
+    .replace(/[#$^*~`<>]/g,"")
+    .replace(/\n{3,}/g,"\n\n")
+    .replace(/[ \t]{2,}/g," ")
+    .trim();
 }
 
-function makeUniqueSubject(baseSubject,ctx){
-  const clean=cleanTemplateText(baseSubject)||"Guest post & backlink options";
-  const prefixes=[
-    `For ${ctx.domain}: `,
-    `${ctx.domain} — `,
-    `Quick note for ${ctx.domain}: `,
-    `Idea for ${ctx.domain} — `
-  ];
-  const suffixes=[
-    ` (${ctx.idx})`,
-    ` — #${ctx.idx}`,
-    ` [${ctx.domain.slice(0,6)}-${ctx.idx}]`,
-    ` — Ref ${ctx.idx}`
-  ];
-  return `${prefixes[ctx.idx%prefixes.length]}${clean}${suffixes[ctx.idx%suffixes.length]}`;
-}
+const SUBJECT_LEADS=[
+  "Guest post options for",
+  "Guest article ideas for",
+  "Publishing options for",
+  "Editorial guest posts for",
+  "Article placements for",
+  "Content placement ideas for",
+  "Guest writing options for",
+  "Site placement options for"
+];
 
-function makeUniqueVariant(templateText,ctx){
-  const base=cleanTemplateText(templateText);
-  const openers=[
-    `Quick note regarding ${ctx.domain} — `,
-    `Sharing a brief note for ${ctx.domain} — `,
-    `Reaching out briefly about ${ctx.domain} — `,
-    `Just a quick note for ${ctx.domain} — `
-  ];
-  const closers=[
-    `\n\nRef: ${ctx.domain} #${ctx.idx}`,
-    `\n\nFor ${ctx.domain} — Ref #${ctx.idx}`,
-    `\n\nNote ID: ${ctx.domain.slice(0,8)}-${ctx.idx}`,
-    `\n\nRef code: #${ctx.idx}`
-  ];
-  return (base.startsWith("Hi there,")?openers[ctx.idx%openers.length]+base.slice(9).trimStart():base)+closers[ctx.idx%closers.length];
+const SUBJECT_TAILS=[
+  "with traffic details",
+  "and current rates",
+  "for your team",
+  "to review",
+  "on relevant sites",
+  "with pricing info",
+  "for organic growth",
+  "at your convenience"
+];
+
+const BODY_OPENINGS=[
+  "Hi there,",
+  "Hello there,",
+  "Hi team,",
+  "Hello team,",
+  "Good day,",
+  "Hi,"
+];
+
+const BODY_INTROS=[
+  "I hope your day is going well.",
+  "I hope things are going well for you.",
+  "I hope you are having a steady week.",
+  "I hope everything is moving smoothly on your end.",
+  "I hope you are doing well this week.",
+  "I hope your schedule is going nicely."
+];
+
+const BODY_PITCHES=[
+  "I am reaching out from Z and U Link Building Agency. We help websites, brands, and agencies arrange guest posts and relevant links on active sites across many niches.",
+  "I write from Z and U Link Building Agency. Our team works with businesses and agencies to publish guest articles and contextual links on established websites in different categories.",
+  "My name is Sami and I am with Z and U Link Building Agency. We assist site owners and marketing teams with guest post placements and relevant links across multiple topics.",
+  "I am contacting you from Z and U Link Building Agency. We help companies and agencies get guest articles and links placed on real websites in several niches."
+];
+
+const BODY_CTAS=[
+  "If you would like to review our current site sheet with traffic figures and rates, let me know and I will send it over.",
+  "Would you like to see our latest list of websites along with traffic metrics and pricing? Just say the word.",
+  "If you are open to checking our updated site list with traffic stats and prices, I can share it right away.",
+  "Let me know if you want to look through our current sheet covering traffic numbers and guest post rates."
+];
+
+const BODY_CLOSINGS=[
+  "Best regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Warm regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Kind regards,\nSami Kamal\nZ and U Link Building Agency",
+  "Thanks,\nSami Kamal\nZ and U Link Building Agency"
+];
+
+function buildUniquePitch(baseSubject,baseBody,ctx){
+  const idx=Math.max(1,Number(ctx?.idx)||1);
+  const dom=String(ctx?.domain||"your site").trim();
+  const cleanSubBase=cleanPitchText(baseSubject)||"Guest post options";
+
+  const lead=SUBJECT_LEADS[(idx-1)%SUBJECT_LEADS.length];
+  const tail=SUBJECT_TAILS[Math.floor((idx-1)/SUBJECT_LEADS.length)%SUBJECT_TAILS.length];
+  const roundNum=Math.floor((idx-1)/(SUBJECT_LEADS.length*SUBJECT_TAILS.length))+1;
+  const roundSuffix=roundNum>1?` set ${roundNum}`:"";
+  const subject=cleanPitchText(`${lead} ${dom} ${cleanSubBase} ${tail}${roundSuffix}`);
+
+  const open=BODY_OPENINGS[(idx+1)%BODY_OPENINGS.length];
+  const intro=BODY_INTROS[(idx*3)%BODY_INTROS.length];
+  const pitch=BODY_PITCHES[(idx*5)%BODY_PITCHES.length];
+  const cta=BODY_CTAS[(idx*7)%BODY_CTAS.length];
+  const close=BODY_CLOSINGS[(idx*11)%BODY_CLOSINGS.length];
+  const extraLine=cleanPitchText(baseBody);
+  const note=extraLine?`\n\nNote for ${dom} item ${idx}: ${extraLine.slice(0,110)}`:"";
+
+  const body=cleanPitchText(`${open}\n\n${intro}\n\n${pitch}\n\n${cta}${note}\n\n${close}`);
+  return{subject,body};
 }
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
@@ -926,7 +982,7 @@ async function initOutreach(){
   ]);
 
   oSenders=snd.data||[];
-  oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanTemplateText(t.subject),body:cleanTemplateText(t.body)}));
+  oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanPitchText(t.subject),body:cleanPitchText(t.body)}));
   oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
   const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows;
 
@@ -1048,7 +1104,7 @@ function findDue10DayReminders(schedDate){
     const rec=String(item.recipient_email||"").trim().toLowerCase();
     if(!rec||alreadyReminded.has(rec))continue;
     const subj=String(item.subject||"").trim();
-    reminders.push({domain:item.domain,email:rec,isReminder:true,preferredSender:item.sender_email,parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post & backlink options"}`});
+    reminders.push({domain:item.domain,email:rec,isReminder:true,preferredSender:item.sender_email,parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post options"}`});
   }
   return reminders;
 }
@@ -1208,7 +1264,7 @@ async function prepareOutreachGroups(){
 
     const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
     if($("o-batch-info")){
-      $("o-batch-info").innerText=`Ready (Auto Quota • Unique Subj & Body): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
+      $("o-batch-info").innerText=`Ready (Auto Quota • Unique Pitch Per Email): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
   } catch (err) {
@@ -1221,13 +1277,13 @@ async function prepareOutreachGroups(){
 
 function renderGroupsEditor(){
   const allOptions=[...GROUP_PITCHES,...oTemplates];
-  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(cleanTemplateText(t.subject))}</option>`).join("");
+  const opts='<option value="">-- Switch Template --</option>'+allOptions.map((t,i)=>`<option value="${i}">${escHtml(t.title)} — ${escHtml(cleanPitchText(t.subject))}</option>`).join("");
   $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
     return `<div class="grp-card">
-      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Unique Subject &amp; Body Per Email</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
-      <div class="row" style="margin-top:8px"><div class="col"><label>Base Subject (Auto-Varied Per Email)</label><input id="g-sub-${idx}" value="${escHtml(cleanTemplateText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
-      <div style="margin-top:8px"><label>Base Body (Auto-Varied Per Email)</label><textarea id="g-body-${idx}">${escHtml(cleanTemplateText(preset.body))}</textarea></div>
+      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Unique Subject &amp; Pitch Per Email</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
+      <div class="row" style="margin-top:8px"><div class="col"><label>Base Subject (Unique Per Email)</label><input id="g-sub-${idx}" value="${escHtml(cleanPitchText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
+      <div style="margin-top:8px"><label>Base Pitch Body (Unique Per Email)</label><textarea id="g-body-${idx}">${escHtml(cleanPitchText(preset.body))}</textarea></div>
     </div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
@@ -1236,8 +1292,8 @@ function renderGroupsEditor(){
 function applySavedTemplate(idx,val){
   const t=[...GROUP_PITCHES,...oTemplates][Number(val)];
   if(t){
-    $(`g-sub-${idx}`).value=cleanTemplateText(t.subject);
-    $(`g-body-${idx}`).value=cleanTemplateText(t.body);
+    $(`g-sub-${idx}`).value=cleanPitchText(t.subject);
+    $(`g-body-${idx}`).value=cleanPitchText(t.body);
   }
 }
 
@@ -1248,20 +1304,22 @@ async function scheduleAllGroups(){
 
   $("o-go-btn").disabled=true;
   for(let i=0;i<oGroups.length;i++){
-    const sub=cleanTemplateText($(`g-sub-${i}`).value), body=cleanTemplateText($(`g-body-${i}`).value), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
+    const sub=cleanPitchText($(`g-sub-${i}`).value), body=cleanPitchText($(`g-body-${i}`).value), title=$(`g-tnm-${i}`).value.trim()||sub.slice(0,40);
     if(![...oTemplates,...GROUP_PITCHES].some(t=>t.subject===sub&&t.body===body))await sb.from("outreach_templates").insert([{title,subject:sub,body}]);
   }
 
   let cursorMs=new Date(startVal).getTime();if(Number.isNaN(cursorMs))cursorMs=Date.now()+60000;
   const payload=[];let seq=1;
   for(let i=0;i<oGroups.length;i++){
-    const rawSub=cleanTemplateText($(`g-sub-${i}`).value), rawBody=cleanTemplateText($(`g-body-${i}`).value);
+    const rawSub=cleanPitchText($(`g-sub-${i}`).value), rawBody=cleanPitchText($(`g-body-${i}`).value);
     for(const item of oGroups[i].emails){
       const ctx={domain:item.domain,email:item.email,idx:seq};
+      const built=buildUniquePitch(rawSub,rawBody,ctx);
+      const remBody=cleanPitchText(`Hi there,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency`);
       payload.push({
         sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
-        subject:item.is_reminder&&item.parent_subject?item.parent_subject:makeUniqueSubject(rawSub,ctx),
-        body:item.is_reminder?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`:makeUniqueVariant(rawBody,ctx),
+        subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
+        body:item.is_reminder?remBody:built.body,
         is_reminder:Boolean(item.is_reminder),scheduled_at:new Date(cursorMs).toISOString(),status:"pending"
       });
       seq++;cursorMs+=55000+Math.floor(Math.random()*10001);
@@ -1270,7 +1328,7 @@ async function scheduleAllGroups(){
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} emails with unique subject & body scheduled — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} emails with unique subject & pitch scheduled — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
