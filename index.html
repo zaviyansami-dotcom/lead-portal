@@ -301,19 +301,25 @@ function cleanTemplateText(text){
   return out.replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n").trim();
 }
 
-function expandSpintax(text,seed=1){
-  let s=seed||1, out=String(text||"");
-  for(let g=0;g<25&&out.includes("{")&&out.includes("}");g++){
-    out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>{
-      const parts=opts.split("|").map(x=>x.trim()).filter(Boolean);
-      return parts.length?parts[(s++)%parts.length]:"";
-    });
-  }
-  return out.replace(/[{}]/g,"").replace(/\n{3,}/g,"\n\n").trim();
+function makeUniqueSubject(baseSubject,ctx){
+  const clean=cleanTemplateText(baseSubject)||"Guest post & backlink options";
+  const prefixes=[
+    `For ${ctx.domain}: `,
+    `${ctx.domain} — `,
+    `Quick note for ${ctx.domain}: `,
+    `Idea for ${ctx.domain} — `
+  ];
+  const suffixes=[
+    ` (${ctx.idx})`,
+    ` — #${ctx.idx}`,
+    ` [${ctx.domain.slice(0,6)}-${ctx.idx}]`,
+    ` — Ref ${ctx.idx}`
+  ];
+  return `${prefixes[ctx.idx%prefixes.length]}${clean}${suffixes[ctx.idx%suffixes.length]}`;
 }
 
 function makeUniqueVariant(templateText,ctx){
-  const base=expandSpintax(templateText,ctx.seed);
+  const base=cleanTemplateText(templateText);
   const openers=[
     `Quick note regarding ${ctx.domain} — `,
     `Sharing a brief note for ${ctx.domain} — `,
@@ -1131,7 +1137,6 @@ async function prepareOutreachGroups(){
     const itemsToAssign=[];
     let rrIdx=0, overflowDomains=0;
 
-    // Auto-select sender based on remaining daily quota + same-domain rule
     const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
       const dKey=cDom(domStr);
       const activeEms=emailList.filter(e=>!alreadyHandled.has(e.toLowerCase()));
@@ -1203,7 +1208,7 @@ async function prepareOutreachGroups(){
 
     const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
     if($("o-batch-info")){
-      $("o-batch-info").innerText=`Ready (Auto Quota): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
+      $("o-batch-info").innerText=`Ready (Auto Quota • Unique Subj & Body): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
   } catch (err) {
@@ -1220,9 +1225,9 @@ function renderGroupsEditor(){
   $("o-groups-wrap").innerHTML=oGroups.map((g,idx)=>{
     const preset=GROUP_PITCHES[idx%GROUP_PITCHES.length];
     return `<div class="grp-card">
-      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Clean Text</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
-      <div class="row" style="margin-top:8px"><div class="col"><label>Subject</label><input id="g-sub-${idx}" value="${escHtml(cleanTemplateText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
-      <div style="margin-top:8px"><label>Email Body</label><textarea id="g-body-${idx}">${escHtml(cleanTemplateText(preset.body))}</textarea></div>
+      <div class="row" style="justify-content:space-between"><strong>Group #${idx+1} — ${g.emails.length} Emails (${g.domains.length} Domains) • Unique Subject &amp; Body Per Email</strong><div style="min-width:260px"><select onchange="applySavedTemplate(${idx},this.value)">${opts}</select></div></div>
+      <div class="row" style="margin-top:8px"><div class="col"><label>Base Subject (Auto-Varied Per Email)</label><input id="g-sub-${idx}" value="${escHtml(cleanTemplateText(preset.subject))}"/></div><div class="col" style="max-width:220px"><label>Template Name</label><input id="g-tnm-${idx}" value="${escHtml(preset.title)}"/></div></div>
+      <div style="margin-top:8px"><label>Base Body (Auto-Varied Per Email)</label><textarea id="g-body-${idx}">${escHtml(cleanTemplateText(preset.body))}</textarea></div>
     </div>`;
   }).join("");
   $("o-sched-bar").classList.remove("h");
@@ -1252,11 +1257,11 @@ async function scheduleAllGroups(){
   for(let i=0;i<oGroups.length;i++){
     const rawSub=cleanTemplateText($(`g-sub-${i}`).value), rawBody=cleanTemplateText($(`g-body-${i}`).value);
     for(const item of oGroups[i].emails){
-      const seedBase=(seq*7919)+(i*101);
+      const ctx={domain:item.domain,email:item.email,idx:seq};
       payload.push({
         sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
-        subject:item.is_reminder&&item.parent_subject?item.parent_subject:expandSpintax(rawSub,seedBase),
-        body:item.is_reminder?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`:makeUniqueVariant(rawBody,{domain:item.domain,email:item.email,idx:seq,seed:seedBase}),
+        subject:item.is_reminder&&item.parent_subject?item.parent_subject:makeUniqueSubject(rawSub,ctx),
+        body:item.is_reminder?`Hi there,\n\nJust following up on my previous message regarding ${item.domain}. Did you get a chance to review our guest post & backlink sheet?\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency (Ref #${seq})`:makeUniqueVariant(rawBody,ctx),
         is_reminder:Boolean(item.is_reminder),scheduled_at:new Date(cursorMs).toISOString(),status:"pending"
       });
       seq++;cursorMs+=55000+Math.floor(Math.random()*10001);
@@ -1265,7 +1270,7 @@ async function scheduleAllGroups(){
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} clean emails schedule ho gayi hain — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} emails with unique subject & body scheduled — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
