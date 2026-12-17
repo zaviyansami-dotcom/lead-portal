@@ -216,7 +216,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | 4+ Gmail Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 → 30 → 50 → 75 → 85/day) | 55–65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
@@ -229,12 +229,12 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="kpi"><small>Total Valid Emails</small><div id="o-tot" style="font-weight:800;font-size:18px">0</div><small id="o-tot-dom">0 Domains</small></div>
         <div class="kpi"><small>Total Emails Sent</small><div id="o-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-pend">0 Scheduled</small></div>
         <div class="kpi"><small>Total Replies Received</small><div id="o-rep" style="font-weight:800;font-size:18px;color:var(--w)">0</div><small id="o-bnc">0 Bounced</small></div>
-        <div class="kpi"><small>Active Gmail Limit Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Day 1</small></div>
+        <div class="kpi"><small>Active Gmail Quota Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Auto Across All Active Gmails</small></div>
       </div>
       <div id="o-alert" class="msg"></div>
       <div class="grp-card">
         <div class="row">
-          <div class="col"><label>Primary / Starting Gmail</label><select id="o-sender" onchange="onSenderChange()"></select></div>
+          <div class="col"><label>Gmail Selection (Auto By Quota)</label><select id="o-sender" onchange="onSenderChange()"></select></div>
           <div class="col"><label>Campaign Mode</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="auto">Auto (10d Reminders First + New)</option><option value="new">New Outreach Only</option><option value="reminder">10-Day Reminders Only</option></select></div>
           <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
           <div class="col"><label>Start Date &amp; Time</label><input type="datetime-local" id="o-start"/></div>
@@ -886,15 +886,23 @@ function getWarmupInfo(senderObj){
 
 function getOrderedSenders(){
   const active=oSenders.filter(s=>s.active!==false), list=active.length?active:oSenders;
-  const sel=$("o-sender")?.value, idx=list.findIndex(s=>s.email===sel);
+  const sel=$("o-sender")?.value;
+  if(!sel||sel==="__AUTO__")return list;
+  const idx=list.findIndex(s=>s.email===sel);
   return idx>0?[...list.slice(idx),...list.slice(0,idx)]:list;
 }
 
 async function resetWarmupToToday(){
-  const em=$("o-sender").value;if(!em)return toast("Select Gmail First");
-  const todayStr=localYMD(),{error}=await sb.from("outreach_senders").update({warmup_start:todayStr}).eq("email",em);
-  if(error)return oAlert(error.message,"err");
-  await initOutreach();oAlert(`Warm-Up Reset: ${em} aaj (${todayStr}) se Wk 1 (15/day → 30 → 50 → 75 → 85/day) par set ho gaya hai.`,"okm");
+  const sel=$("o-sender").value;
+  const targets=(!sel||sel==="__AUTO__")?oSenders.filter(s=>s.active!==false):oSenders.filter(s=>s.email===sel);
+  if(!targets.length)return toast("No Active Gmail Found");
+  const todayStr=localYMD();
+  for(const s of targets){
+    const{error}=await sb.from("outreach_senders").update({warmup_start:todayStr}).eq("email",s.email);
+    if(error)return oAlert(error.message,"err");
+  }
+  await initOutreach();
+  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day → 30 → 50 → 75 → 85/day) par set ho gaye hain.`,"okm");
 }
 
 async function initOutreach(){
@@ -917,8 +925,11 @@ async function initOutreach(){
   const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows;
 
   const prev=$("o-sender").value;
-  $("o-sender").innerHTML=oSenders.length?oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${escHtml(s.email)}">${escHtml(s.email)} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join(""):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
-  if(prev&&oSenders.some(s=>s.email===prev))$("o-sender").value=prev;
+  const activeList=oSenders.filter(s=>s.active!==false);
+  const autoOption=activeList.length?`<option value="__AUTO__">Auto By Quota (${activeList.length} Active Gmails)</option>`:"";
+  $("o-sender").innerHTML=oSenders.length?(autoOption+oSenders.map(s=>{const w=getWarmupInfo(s);return`<option value="${escHtml(s.email)}">${escHtml(s.email)} (Day ${w.days} — Max ${w.cap}/day)</option>`}).join("")):`<option value="">-- First Add Gmail Account (+ Gmail Accounts) --</option>`;
+  if(prev&&(prev==="__AUTO__"||oSenders.some(s=>s.email===prev)))$("o-sender").value=prev;
+  else if(activeList.length)$("o-sender").value="__AUTO__";
   updateOutreachStats();renderOutreachLogs();
 }
 
@@ -933,10 +944,28 @@ function updateOutreachStats(){
 
 function onSenderChange(clearGroups=true){
   if(clearGroups){$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[]}
-  const em=$("o-sender").value, s=oSenders.find(x=>x.email===em);
+  const sel=$("o-sender").value, td=localYMD();
+  const activeList=oSenders.filter(s=>s.active!==false);
+  if(!activeList.length){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
+
+  if(!sel||sel==="__AUTO__"){
+    let totalUsed=0, totalCap=0;
+    const parts=[];
+    for(const s of activeList){
+      const w=getWarmupInfo(s);
+      const used=oQueue.filter(r=>r.sender_email===s.email&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
+      totalUsed+=used;totalCap+=w.cap;
+      parts.push(`${s.email.split("@")[0]}: ${Math.max(0,w.cap-used)}/${w.cap}`);
+    }
+    $("o-cap").innerText=`${totalUsed} / ${totalCap}`;
+    $("o-day").innerText=`Auto Quota (${activeList.length} Gmails) • Left: ${parts.join(" | ")}`;
+    return;
+  }
+
+  const s=oSenders.find(x=>x.email===sel);
   if(!s){$("o-cap").innerText="0 / 0";$("o-day").innerText="No Gmail Selected";return}
-  const w=getWarmupInfo(s), td=localYMD();
-  const used=oQueue.filter(r=>r.sender_email===em&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
+  const w=getWarmupInfo(s);
+  const used=oQueue.filter(r=>r.sender_email===sel&&(r.status==="sent"||r.status==="pending")&&(r.scheduled_at||"").startsWith(td)).length;
   $("o-cap").innerText=`${used} / ${w.cap}`;$("o-day").innerText=`Warm-Up Day ${w.days} (${Math.max(0,w.cap-used)} Remaining Today)`;
 }
 
@@ -985,7 +1014,7 @@ async function sendDueNow(){
 }
 
 async function syncRepliesNow(){
-  const sender_email=$("o-sender").value;toast("Checking Inbox For Human Replies & Bounces...");
+  const sender_email=getOrderedSenders()[0]?.email||"";toast("Checking Inbox For Human Replies & Bounces...");
   const r=await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})},15000).then(x=>x.json()).catch(()=>null);
   await initOutreach();
   if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
@@ -1021,8 +1050,8 @@ function findDue10DayReminders(schedDate){
 async function prepareOutreachGroups(){
   oAlert("");
   const mode=$("o-mode")?.value||"auto", orderedSenders=getOrderedSenders();
-  if(!orderedSenders.length)return oAlert("Pehle '+ Gmail Accounts' se kam az kam 4 Gmail accounts add karein.","err");
-  if(orderedSenders.length<4)oAlert(`Note: Abhi ${orderedSenders.length} Gmail account add hai; safe rotation ke liye kam az kam 4 Gmail accounts rakhein.`,"wrn");
+  if(!orderedSenders.length)return oAlert("Pehle '+ Gmail Accounts' se kam az kam 1 Gmail account add karein.","err");
+  if(orderedSenders.length<4)oAlert(`Note: Abhi ${orderedSenders.length} Gmail account active hai; unhi ke bache hue quota ke mutabiq batch load ho raha hai.`,"wrn");
 
   const btn=$("o-load-btn");
   if(btn)btn.disabled=true;
@@ -1061,7 +1090,6 @@ async function prepareOutreachGroups(){
       }
     }
 
-    // Oldest sites first (oSites is ordered ascending by created_at)
     const shortlisted=[];
     const maxNeededEmails=totalRemainingCap*2;
     let collected=0;
@@ -1103,7 +1131,7 @@ async function prepareOutreachGroups(){
     const itemsToAssign=[];
     let rrIdx=0, overflowDomains=0;
 
-    // Rule: All emails of same domain go via SAME Gmail and SAME day
+    // Auto-select sender based on remaining daily quota + same-domain rule
     const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
       const dKey=cDom(domStr);
       const activeEms=emailList.filter(e=>!alreadyHandled.has(e.toLowerCase()));
@@ -1175,7 +1203,7 @@ async function prepareOutreachGroups(){
 
     const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
     if($("o-batch-info")){
-      $("o-batch-info").innerText=`Ready (Oldest First): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
+      $("o-batch-info").innerText=`Ready (Auto Quota): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) • ${oGroups.length} Groups • Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
   } catch (err) {
@@ -1237,7 +1265,7 @@ async function scheduleAllGroups(){
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];
-  await initOutreach();oAlert(`Success! ${payload.length} clean emails schedule ho gayi hain — 55–65s gap, Gmail rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} clean emails schedule ho gayi hain — 55–65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 
 function renderOutreachLogs(){
