@@ -76,6 +76,19 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 11px;
   <div class="act" style="margin-top:12px"><button class="sec" onclick="$('m-bl').classList.add('h')">Close</button></div>
 </div></div>
 
+<div id="m-dns" class="mod h"><div class="mbox">
+  <h3 style="margin:0 0 8px">Clean Dead DNS &amp; Domains (Custom Date)</h3>
+  <small style="display:block;color:var(--m);margin-bottom:10px">Apni marzi ki From / To date dein. Dono khali chhodne par All Dates clean hongi.</small>
+  <div class="row">
+    <div class="col"><label>From Date</label><input type="date" id="dns-from"/></div>
+    <div class="col"><label>To Date</label><input type="date" id="dns-to"/></div>
+  </div>
+  <div class="act" style="margin-top:14px">
+    <button class="d" id="b-dns-run" onclick="runCleanDeadDns()">Clean Now</button>
+    <button class="sec" onclick="closeDnsModal()">Cancel</button>
+  </div>
+</div></div>
+
 <div class="box">
   <div id="auth">
     <div class="top"><strong>Z&amp;U Link Building Agency</strong><button class="sec" onclick="theme()">Theme</button></div>
@@ -378,16 +391,28 @@ function applyUnifiedCountsToUI(){
   if($("o-tot-dom"))$("o-tot-dom").innerText=`${syncedSitesCount.toLocaleString()} Total Domains`;
 }
 
-async function cleanDeadDnsAndDomains(){
+function cleanDeadDnsAndDomains(){
   if(!admin)return toast("Admin Only");
-  const fromVal=$("qf")?.value||"";
-  const toVal=$("qt")?.value||"";
+  $("dns-from").value=$("qf")?.value||"";
+  $("dns-to").value=$("qt")?.value||"";
+  $("m-dns").classList.remove("h");
+}
+
+function closeDnsModal(){
+  $("m-dns").classList.add("h");
+}
+
+async function runCleanDeadDns(){
+  if(!admin)return toast("Admin Only");
+  const fromVal=$("dns-from")?.value||"";
+  const toVal=$("dns-to")?.value||"";
   const rangeLabel=(fromVal||toVal)
     ? `(${fromVal||"Start"} to ${toVal||"Today"})`
     : "(ALL DATES)";
 
   if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails for ${rangeLabel}?`))return;
 
+  closeDnsModal();
   $("b-clean-dns").disabled=true;
   const allSites=await allRows(()=>{
     let q=sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:false});
