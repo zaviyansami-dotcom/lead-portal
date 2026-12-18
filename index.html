@@ -303,7 +303,7 @@ function cleanPitchText(text){
     .replace(/&/g," and ")
     .replace(/[#$^*~`<>]/g,"")
     .replace(/\n{3,}/g,"\n\n")
-    .replace(/[ 	]{2,}/g," ")
+    .replace(/[ \t]{2,}/g," ")
     .trim();
 }
 
@@ -396,9 +396,9 @@ let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false, activeTab="ad
 const $=id=>document.getElementById(id);
 const hideMod=id=>$(id)?.classList.add("h");
 const escHtml=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const escJs=v=>String(v??"").replace(/\/g,"\\").replace(/'/g,"\'");
+const escJs=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/ ([a-z])/gi,m=>m.toUpperCase());
+const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
@@ -420,8 +420,7 @@ const isJunkEmail=e=>{
 };
 
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.trim().toLowerCase().replace(/\.+$/,"")).filter(e=>!isJunkEmail(e)))].join(", ");
-const cPh=s=>[...new Set(String(s||"").split(/[,;
-]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
+const cPh=s=>[...new Set(String(s||"").split(/[,;\r\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const splitEms=s=>cEm(s).split(", ").filter(Boolean);
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const curRateFor=(atMs=Date.now())=>atMs>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
@@ -836,8 +835,7 @@ async function bulk(){
 }
 
 async function chkDom(){
-  const list=[...new Set(String($("qd").value||"").split(/[,;
-]+/).map(cDom).filter(Boolean))];
+  const list=[...new Set(String($("qd").value||"").split(/[,;\r\n]+/).map(cDom).filter(Boolean))];
   if(!list.length)return resetFiltersAndLoad();
   const uniqueMap=new Map();
   for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);for(const item of(data||[]))uniqueMap.set(String(item.id),item)}
@@ -962,7 +960,7 @@ async function resetWarmupToToday(){
     if(error)return oAlert(error.message,"err");
   }
   await initOutreach();
-  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) par set ho gaye hain.`,"okm");
+  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day -> 30 -> 50 -> 75 -> 85/day) par set ho gaye hain.`,"okm");
 }
 
 async function initOutreach(){
