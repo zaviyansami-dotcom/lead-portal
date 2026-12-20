@@ -273,8 +273,8 @@ const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache
 const GROUP_PITCHES=[
   {
     title:"Guest Post - Sheet Request (Auto-Varied)",
-    subject:"Quick question about your rankings",
-    body:"Hi [First Name],\n\nI took a quick look at your site and noticed you're competing in your category, where authority is still what decides who holds page one on Google.\n\nWe work directly with editors on vetted sites that publish guest posts and link insertions (real organic traffic, no PBNs, permanent placements). Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach. That way, you can grow organic traffic and sales without ongoing ad spend, just a one-time placement budget.\n\nI also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.\n\nWould you like me to reply with the sheet link? Just reply \"yes.\"\n\nBest,\nSami Kamal"
+    subject:"Guest post options for your website",
+    body:"Hi [Domain Name] team,\n\nI help businesses get guest posts and links on real websites, which is one of the quickest ways to rank higher on Google without paying for ads every month.\n\nI've put together a Google Sheet of sites that fit your category. For each site it shows the DR, monthly traffic, price and delivery time, so you can pick only what suits your budget.\n\nWant me to send it over? Just reply \"yes.\"\n\nBest,\nSami Kamal\nZ&U Link Building Agency"
   }
 ];
 
@@ -295,115 +295,82 @@ function cleanPitchText(text){
 const PITCH_SALT=Math.floor(Math.random()*900000)+1;
 
 const PV_SUBJECT=[
-  "Quick question about {d}'s rankings",
-  "A quick question on {d}'s Google rankings",
-  "Question about {d} and page one",
-  "Quick thought on {d}'s search rankings",
-  "{d}: a quick rankings question",
-  "Had a quick look at {d}",
-  "Quick note about {d}'s authority",
-  "Idea for {d}'s Google visibility",
-  "Question regarding {d}'s organic rankings",
-  "A thought on {d}'s page-one position",
-  "Quick idea to strengthen {d}'s authority",
-  "About {d}'s rankings, quick question",
-  "One question about {d}'s search visibility",
-  "{d} and Google page one",
-  "A short note on {d}'s rankings",
-  "Quick query about {d}'s organic growth",
-  "Rankings question for {d}",
-  "Thinking about {d}'s authority",
-  "Short question on {d}'s Google position",
-  "Quick question for the {d} team",
-  "{d}: quick thought on authority",
-  "Noticed something about {d}'s rankings",
-  "A quick one about {d}'s page-one chances",
-  "Question on growing {d}'s organic traffic"
+  "Guest post options for {d}",
+  "Guest posts for {d}",
+  "Guest post ideas for {d}",
+  "Link and guest post options for {d}",
+  "A quick idea for {d}'s rankings",
+  "Ranking higher without ad spend, {d}",
+  "Guest post sites for {d}'s category",
+  "Options to grow {d}'s rankings",
+  "Guest posting options for {d}",
+  "Idea to rank {d} higher on Google",
+  "{d}: guest post options",
+  "Guest articles and links for {d}",
+  "Quick idea for {d}",
+  "Sites that fit {d}'s category",
+  "Rank higher on Google, {d}",
+  "Guest post sheet for {d}",
+  "A list of guest post sites for {d}",
+  "Guest post choices for {d}",
+  "Organic growth idea for {d}",
+  "Guest post and link options, {d}"
 ];
 
-const PV_GREET=["Hello {d} Team,","Hi {d} Team,","Hello {d} team,","Hi {d} team,","Hello to the {d} Team,","Good day {d} Team,","Hey {d} Team,","Hi there {d} Team,"];
+const PV_GREET=["Hi {d} team,","Hello {d} team,","Hi {d} Team,","Hello {d} Team,","Good day {d} team,","Hey {d} team,","Hi there {d} team,","Hello to the {d} team,"];
 
 const PV_INTRO=[
-  "I took a quick look at {d} and noticed you're competing in your category, where authority is still what decides who holds page one on Google.",
-  "I had a quick look at {d}. You're competing in a category where authority still decides who holds page one on Google.",
-  "I spent a few minutes on {d} and saw that you're up against strong competitors, in a space where authority is still what decides who ranks on page one.",
-  "I checked out {d} briefly and noticed you compete in a category where Google page one still goes to whoever has the most authority.",
-  "After a quick look at {d}, it's clear you're competing in a category where authority is what decides who holds the top spots on Google.",
-  "I came across {d} and noticed your category is competitive, and in competitive categories authority is still what decides who sits on page one of Google.",
-  "I had a short look at {d}. Your category is a crowded one, and authority is still the thing that decides who holds page one on Google.",
-  "I reviewed {d} quickly and saw you're competing in a space where page one on Google still comes down to authority.",
-  "I took a brief look at {d} and noticed you operate in a category where authority remains the deciding factor for page-one rankings.",
-  "Quick observation after looking at {d}: you're in a category where authority is still what decides who holds page one on Google."
-];
-
-const PV_OFFER=[
-  "We work directly with editors on vetted sites that publish guest posts and link insertions, with real organic traffic, no PBNs and permanent placements.",
-  "Our team works directly with editors of vetted websites that accept guest posts and link insertions. Every site has real organic traffic, none are PBNs, and placements are permanent.",
-  "We deal directly with editors on vetted sites for guest posts and link insertions. The sites have real organic traffic, there are no PBNs involved, and every placement is permanent.",
-  "We partner directly with editors at vetted sites that publish guest posts and link insertions: real organic traffic, no PBNs, and permanent placements.",
-  "We work one-to-one with editors on vetted websites offering guest posts and link insertions. These are sites with real organic traffic, no PBNs, and placements that stay up permanently.",
-  "Directly with site editors, we arrange guest posts and link insertions on vetted websites. You get real organic traffic, no PBNs, and permanent placements.",
-  "We have direct relationships with editors on vetted sites that publish guest posts and link insertions, all with real organic traffic, no PBNs and permanent placements.",
-  "We work directly with the editors of vetted sites for guest posts and link insertions. The traffic is real and organic, we don't use PBNs, and placements are permanent.",
-  "Our work is done directly with editors on vetted sites that publish guest posts and link insertions, with genuine organic traffic, zero PBNs and permanent placements.",
-  "We go directly through editors on vetted sites for guest posts and link insertions. Expect real organic traffic, no PBNs, and placements that are permanent."
-];
-
-const PV_BENEFIT=[
-  "Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach.",
-  "Clients mostly use these placements to boost their commercial pages, build topical trust, and get referral traffic, without spending months on cold outreach.",
-  "Most of our clients use them to push up commercial pages, strengthen topical trust and earn referral traffic, and they skip the months of cold outreach.",
-  "These are typically used to lift commercial pages, build topical trust and bring referral traffic, so there's no need to wait months on cold outreach.",
-  "Typically, clients use them to improve commercial pages, build topical trust, and gain referral traffic without months of cold outreach.",
-  "Most people use them to give commercial pages a lift, build topical trust and bring in referral traffic, instead of waiting months on cold outreach.",
-  "The usual use is lifting commercial pages, building topical trust and bringing in referral traffic, all without waiting months on cold outreach.",
-  "Our clients generally use them to support commercial pages, build topical trust and bring referral traffic, rather than waiting months on cold outreach.",
-  "Most clients use them to raise commercial pages, build trust on their topic, and bring in referral traffic, with no months of waiting on cold outreach.",
-  "They are mostly used to lift commercial pages, build topical trust and drive referral traffic, without the months of waiting that cold outreach takes."
-];
-
-const PV_ROI=[
-  "That way, you can grow organic traffic and sales without ongoing ad spend, just a one-time placement budget.",
-  "This lets you grow organic traffic and sales without ongoing ad spend. It's only a one-time placement budget.",
-  "So you can grow organic traffic and sales without paying for ads continuously, just a one-time placement budget.",
-  "The result is organic traffic and sales growth without ongoing ad spend, and all it takes is a one-time placement budget.",
-  "It means you grow organic traffic and sales with no ongoing ad spend, only a one-time placement budget.",
-  "In this way, organic traffic and sales can grow without ongoing ad spend, for just a one-time placement budget.",
-  "You can grow organic traffic and sales this way without ongoing ad spend, and the cost is a one-time placement budget.",
-  "That lets you grow organic traffic and sales with no ongoing ad spend, just a single placement budget.",
-  "This way, growth in organic traffic and sales doesn't need ongoing ad spend, only a one-time placement budget.",
-  "As a result, you can grow organic traffic and sales without continuous ad spend, with just a one-time placement budget."
+  "I help businesses get guest posts and links on real websites, which is one of the quickest ways to rank higher on Google without paying for ads every month.",
+  "I help businesses get guest posts and links on real websites. It's one of the fastest ways to rank higher on Google without paying for ads each month.",
+  "My work is getting businesses guest posts and links on real websites, one of the quickest ways to climb Google rankings without monthly ad spend.",
+  "I help businesses secure guest posts and links on real websites, a fast way to rank higher on Google without paying for ads every month.",
+  "I get businesses guest posts and links on real websites. It's among the quickest ways to rank higher on Google without a monthly ad bill.",
+  "I help businesses place guest posts and links on real websites, which is one of the quickest routes to higher Google rankings without paying for ads every month.",
+  "I work with businesses to land guest posts and links on real websites, one of the quickest ways to rank higher on Google with no monthly ad spend.",
+  "I help businesses get their guest posts and links published on real websites. It's one of the quickest ways to rank higher on Google, with no need to pay for ads every month.",
+  "I help businesses earn guest posts and links on real websites, which is among the fastest ways to rank higher on Google without paying for ads monthly.",
+  "Helping businesses get guest posts and links on real websites is what I do, and it's one of the quickest ways to rank higher on Google without monthly ad costs.",
+  "I help businesses get guest posts and links on genuine websites, one of the quickest ways to rank higher on Google without paying for ads every month.",
+  "I assist businesses in getting guest posts and links on real websites, which is one of the quickest ways to rank higher on Google without ads every month.",
+  "I help businesses obtain guest posts and links on real websites. This is one of the quickest ways to rank higher on Google and you don't pay for ads every month.",
+  "I help businesses get guest posts and links on real websites, a quick way to rank higher on Google without a recurring ad budget."
 ];
 
 const PV_SHEET=[
-  "I also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.",
-  "I have a Google Sheet with current options for your category, including DR, traffic, pricing and turnaround times.",
-  "There's also a Google Sheet of current options tailored to your category, with DR, traffic, pricing and turnaround times for each.",
-  "I've put together current options for your category in a Google Sheet, showing DR, traffic, pricing and turnaround times.",
-  "I also keep a Google Sheet with up-to-date options for your category, covering DR, traffic, pricing and turnaround times.",
-  "A Google Sheet with current options for your category is ready, complete with DR, traffic, pricing and turnaround times.",
-  "I also have a Google Sheet of current options that fit your category, with DR, traffic, pricing and turnaround times listed.",
-  "I can also share current options for your category, laid out in a Google Sheet with DR, traffic, pricing and turnaround times."
+  "I've put together a Google Sheet of sites that fit your category. For each site it shows the DR, monthly traffic, price and delivery time, so you can pick only what suits your budget.",
+  "I have prepared a Google Sheet of sites that suit your category. Each site lists its DR, monthly traffic, price and delivery time, so you can choose only what fits your budget.",
+  "I made a Google Sheet of sites that match your category. It shows the DR, monthly traffic, price and delivery time for each one, so you can pick just what suits your budget.",
+  "There's a Google Sheet I've built with sites that fit your category. Every site has its DR, monthly traffic, price and delivery time listed, so you can select only what works for your budget.",
+  "I've collected sites that fit your category in a Google Sheet. For each one you'll see DR, monthly traffic, price and delivery time, so you can choose only what suits your budget.",
+  "I put together a Google Sheet of sites relevant to your category. It includes each site's DR, monthly traffic, price and delivery time, so you can pick only the ones that fit your budget.",
+  "A Google Sheet of sites that fit your category is ready. It lists the DR, monthly traffic, price and delivery time of each site, so you can pick only what suits your budget.",
+  "I've prepared a Google Sheet with sites that fit your category. For every site you can see DR, monthly traffic, price and delivery time, then pick only what suits your budget.",
+  "I've compiled a Google Sheet of sites that suit your category, showing DR, monthly traffic, price and delivery time for each, so you only choose what fits your budget.",
+  "My Google Sheet has sites that fit your category, with the DR, monthly traffic, price and delivery time of each one, so you can pick only what suits your budget.",
+  "I've set up a Google Sheet of sites that match your category. Each site shows its DR, monthly traffic, price and delivery time, so you can pick only what suits your budget.",
+  "I've built a Google Sheet of sites that are right for your category. DR, monthly traffic, price and delivery time are listed for each, so you can pick only what suits your budget."
 ];
 
 const PV_CTA=[
-  "Would you like me to reply with the sheet link? Just reply \"yes.\"",
-  "Want me to send over the sheet link? Just reply \"yes.\"",
-  "Should I reply with the sheet link? A simple \"yes\" is enough.",
-  "Shall I send you the sheet link? Just reply \"yes\" and I will.",
-  "Would you like the sheet link? Just reply \"yes.\"",
-  "If you'd like the sheet link, just reply \"yes\" and I'll send it right over.",
-  "Can I reply with the sheet link? Just say \"yes.\"",
-  "Want the link to the sheet? Reply \"yes\" and I'll share it."
+  "Want me to send it over? Just reply \"yes.\"",
+  "Shall I send it over? Just reply \"yes.\"",
+  "Would you like me to send it? Just reply \"yes.\"",
+  "Want the sheet? Just reply \"yes.\"",
+  "Should I send it to you? A simple \"yes\" is enough.",
+  "Happy to send it over, just reply \"yes.\"",
+  "Want me to share it with you? Just reply \"yes.\"",
+  "Can I send it over? Just reply \"yes.\"",
+  "If you'd like it, just reply \"yes\" and I'll send it over.",
+  "Would you like to see it? Just reply \"yes\" and I'll send it."
 ];
 
 const PV_OPTOUT=[
+  "Not interested? Tell me and I won't email again.",
   "If this isn't relevant, just let me know and I won't follow up.",
-  "If it's not a fit, tell me and I won't reach out again.",
-  "Not interested? Just say so and I'll stop here.",
-  "If you'd rather not hear from me, just let me know and I won't email again.",
-  "If this isn't for you, a quick reply and I'll stop emailing.",
-  "No worries if it's not relevant, just tell me and I won't follow up."
+  "Not a fit? Just tell me and I'll stop emailing.",
+  "If you'd rather not hear from me, tell me and I won't email again.",
+  "Not relevant? A quick reply and I'll stop here.",
+  "No worries if it's not for you, just tell me and I won't follow up."
 ];
 
 const PV_CLOSE=["Best,","Best regards,","Kind regards,","Warm regards,","Thanks,","Regards,"];
@@ -414,20 +381,31 @@ function pitchHash(n){
   return (n^(n>>>16))>>>0;
 }
 
+const PITCH_CACHE=new Map(), PITCH_USED=new Set();
+
 function buildUniquePitch(baseSubject,baseBody,ctx){
   const idx=Math.max(1,Number(ctx?.idx)||1);
   const raw=String(ctx?.domain||"").trim();
   const d=raw||"your website";
-  const slots=[PV_SUBJECT,PV_GREET,PV_INTRO,PV_OFFER,PV_BENEFIT,PV_ROI,PV_SHEET,PV_CTA,PV_OPTOUT,PV_CLOSE];
-  const pickAt=(i,k)=>pitchHash((i+PITCH_SALT)*131+k*7919+1)%slots[k].length;
-  const pick=slots.map((s,k)=>{
-    let p=pickAt(idx,k);
-    if(idx>1&&p===pickAt(idx-1,k))p=(p+1+pitchHash(idx*17+k)%(s.length-1))%s.length;
-    return s[p].split("{d}").join(d);
-  });
-  const [subj,greet,intro,offer,benefit,roi,sheet,cta,optout,close]=pick;
-  const body=cleanPitchText(`${greet}\n\n${intro}\n\n${offer} ${benefit} ${roi}\n\n${sheet}\n\n${cta}\n\n${optout}\n\n${close}\nSami Kamal\nZ&U Link Building Agency`);
-  return{subject:cleanPitchText(subj),body};
+  const ckey=idx+"|"+d;
+  if(PITCH_CACHE.has(ckey))return PITCH_CACHE.get(ckey);
+  const slots=[PV_SUBJECT,PV_GREET,PV_INTRO,PV_SHEET,PV_CTA,PV_OPTOUT,PV_CLOSE];
+  let result=null;
+  for(let attempt=0;attempt<30;attempt++){
+    const pickAt=(i,k)=>pitchHash((i+PITCH_SALT)*131+k*7919+attempt*104729+1)%slots[k].length;
+    const pick=slots.map((s,k)=>{
+      let p=pickAt(idx,k);
+      if(idx>1&&p===pickAt(idx-1,k))p=(p+1+pitchHash(idx*17+k+attempt)%(s.length-1))%s.length;
+      return s[p].split("{d}").join(d);
+    });
+    const [subj,greet,intro,sheet,cta,optout,close]=pick;
+    const body=cleanPitchText(`${greet}\n\n${intro}\n\n${sheet}\n\n${cta}\n\n${close}\nSami Kamal\nZ&U Link Building Agency\n\nP.S. ${optout}`);
+    const subject=cleanPitchText(subj);
+    const fp=subject+"||"+body.replace(d,"");
+    if(!PITCH_USED.has(fp)||attempt===29){PITCH_USED.add(fp);result={subject,body};break}
+  }
+  PITCH_CACHE.set(ckey,result);
+  return result;
 }
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
