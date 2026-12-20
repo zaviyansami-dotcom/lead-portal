@@ -285,7 +285,7 @@ function cleanPitchText(text){
   }
   return out
     .replace(/[{}|]/g," ")
-    .replace(/&/g," and ")
+    .replace(/(?<!Z)&(?!U)/g," and ")
     .replace(/[#$^*~`<>]/g,"")
     .replace(/\n{3,}/g,"\n\n")
     .replace(/[ \t]{2,}/g," ")
@@ -426,7 +426,7 @@ function buildUniquePitch(baseSubject,baseBody,ctx){
     return s[p].split("{d}").join(d);
   });
   const [subj,greet,intro,offer,benefit,roi,sheet,cta,optout,close]=pick;
-  const body=cleanPitchText(`${greet}\n\n${intro}\n\n${offer} ${benefit} ${roi}\n\n${sheet}\n\n${cta}\n\n${optout}\n\n${close}\nSami Kamal`);
+  const body=cleanPitchText(`${greet}\n\n${intro}\n\n${offer} ${benefit} ${roi}\n\n${sheet}\n\n${cta}\n\n${optout}\n\n${close}\nSami Kamal\nZ&U Link Building Agency`);
   return{subject:cleanPitchText(subj),body};
 }
 
@@ -1338,7 +1338,7 @@ I am following up regarding ${item.domain}. Let me know if you want to check our
 
 Best regards,
 Sami Kamal
-Z and U Link Building Agency`):built.body
+Z&U Link Building Agency`):built.body
     };
   });
 }
@@ -1427,7 +1427,7 @@ I am following up regarding ${item.domain}. Let me know if you want to check our
 
 Best regards,
 Sami Kamal
-Z and U Link Building Agency`);
+Z&U Link Building Agency`);
     payload.push({
       sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):rawSub,
