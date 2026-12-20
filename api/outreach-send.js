@@ -109,6 +109,7 @@ export default async function handler(req, res) {
           .from("outreach_queue")
           .update({
             status: "pending",
+            scheduled_at: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
             error_msg: "Sender inactive or missing app_password"
           })
           .eq("id", claimed.id);
@@ -150,6 +151,7 @@ export default async function handler(req, res) {
           .from("outreach_queue")
           .update({
             status: "pending",
+            scheduled_at: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
             error_msg: String(err?.message || err)
           })
           .eq("id", claimed.id);
