@@ -262,13 +262,92 @@ const GROUP_PITCHES=[
     body:LOCKED_BODY
   }
 ];
+const SUBJECT_VARIANTS=[
+  "Quick question about {{domain}}’s rankings",
+  "Guest post & link options for {{domain}}",
+  "{{domain}} — quick SEO placement question",
+  "Authority placements for {{domain}} on Google",
+  "Publishing on {{domain}}’s niche — quick sheet?",
+  "One-time link & guest post sheet for {{domain}}"
+];
+const GREETING_VARIANTS=[
+  "Hi {{domain}} team,",
+  "Hello {{domain}} team,",
+  "Hi team at {{domain}},",
+  "Hey {{domain}} editorial team,",
+  "Hi there — {{domain}} team,"
+];
+const OPENING_VARIANTS=[
+  "I took a quick look at your site and noticed you’re competing in your category—where authority is still what decides who holds page one on Google.",
+  "I spent a moment reviewing {{domain}} and saw you’re up against tough competitors—where search authority largely determines who stays on page one.",
+  "While checking your space, I noticed {{domain}} is fighting for top rankings—and domain authority is usually the deciding factor on Google.",
+  "A quick glance at {{domain}} shows you’re in a competitive niche where strong authority is what keeps pages ranking on Google.",
+  "I looked over {{domain}} recently; in your category, credible authority is still what separates page-one results from the rest."
+];
+const MIDDLE_VARIANTS=[
+  "We work directly with editors on vetted sites that publish guest posts and link insertions (real organic traffic, no PBNs, permanent placements). Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach. That way, you can grow organic traffic and sales without ongoing ad spend—just a one-time placement budget.",
+  "Our team partners directly with editors across vetted publications for guest articles and contextual link insertions—real traffic, zero PBNs, and permanent links. Clients typically use them to boost money pages, strengthen topical authority, and drive referral visitors without months of manual outreach, funded by a one-time placement budget instead of recurring ads.",
+  "We coordinate straight with editors on reviewed sites offering guest posts and in-content links (genuine organic traffic, no PBNs, kept live permanently). Many teams rely on these to move commercial URLs up, build niche trust, and gain referral clicks without long outreach cycles—using a one-time placement spend rather than ongoing ads.",
+  "We collaborate directly with site editors on pre-vetted placements for guest posts and link insertions (authentic traffic, no PBNs, permanent indexing). Most partners use them to support key landing pages, build topical credibility, and add referral traffic without waiting months on outreach—just one placement budget instead of continuous ad spend."
+];
+const SHEET_VARIANTS=[
+  "I also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.",
+  "I’ve put together current niche-matched options in a Google Sheet showing DR, traffic, pricing, and turnaround times.",
+  "We also keep live category-specific options in a Google Sheet with DR, organic traffic, rates, and delivery times.",
+  "I have a ready-to-share Google Sheet of current sites in your niche, including DR, traffic, pricing, and turnaround."
+];
+const CTA_VARIANTS=[
+  "Would you like me to reply with the sheet link? Just reply \"yes.\"",
+  "Want me to send over the sheet link? Just reply \"yes.\"",
+  "Should I reply with the link to that sheet? A quick \"yes\" works.",
+  "Happy to share the sheet link if you’d like—just reply \"yes.\""
+];
+const SIGNOFF_VARIANTS=[
+  "Best,
+Sami Kamal",
+  "Thanks,
+Sami Kamal",
+  "Regards,
+Sami Kamal",
+  "Cheers,
+Sami Kamal"
+];
+const REMINDER_OPEN_VARIANTS=[
+  "Hi {{domain}} team,
+
+I hope your day is going well.",
+  "Hello {{domain}} team,
+
+Hope your week is moving along smoothly.",
+  "Hi team at {{domain}},
+
+Just checking in briefly."
+];
+const REMINDER_BODY_VARIANTS=[
+  "I am following up regarding {{domain}}. Would you like me to reply with the sheet link? Just reply \"yes.\"",
+  "Circling back on my earlier note about {{domain}}—want me to send over the sheet link? Just reply \"yes.\"",
+  "Following up to see if you’d like the Google Sheet of placements for {{domain}}. Just reply \"yes.\""
+];
+function hashSeed(str){
+  let h=2166136261;
+  const s=String(str||"");
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function pickVariant(list,seed,salt=0){
+  const h=(hashSeed(seed)+Math.imul(Number(salt)||0,2654435761))>>>0;
+  return list[h%list.length];
+}
 function cleanPitchText(text){
   return String(text||"")
-    .replace(/\n{3,}/g,"\n\n")
-    .replace(/[ \t]{2,}/g," ")
+    .replace(/
+{3,}/g,"
+
+")
+    .replace(/[ 	]{2,}/g," ")
     .trim();
 }
-function renderLockedTemplate(text, domain){
+function renderLockedTemplate(text,domain){
   const dom=String(domain||"your site").trim();
   return cleanPitchText(
     String(text||"")
@@ -280,9 +359,43 @@ function renderLockedTemplate(text, domain){
 }
 function buildUniquePitch(baseSubject,baseBody,ctx){
   const dom=String(ctx?.domain||"your site").trim();
-  const subject=renderLockedTemplate(baseSubject||LOCKED_SUBJECT,dom);
-  const body=renderLockedTemplate(baseBody||LOCKED_BODY,dom);
+  const em=String(ctx?.email||"").trim().toLowerCase();
+  const idx=Number(ctx?.idx||1);
+  const seed=`${dom}|${em}|${idx}|${Date.now().toString(36).slice(-2)}`;
+  const subRaw=pickVariant(SUBJECT_VARIANTS,seed,11);
+  const greet=pickVariant(GREETING_VARIANTS,seed,23);
+  const open=pickVariant(OPENING_VARIANTS,seed,37);
+  const mid=pickVariant(MIDDLE_VARIANTS,seed,53);
+  const sheet=pickVariant(SHEET_VARIANTS,seed,71);
+  const cta=pickVariant(CTA_VARIANTS,seed,89);
+  const sign=pickVariant(SIGNOFF_VARIANTS,seed,101);
+  const subject=renderLockedTemplate(subRaw,dom);
+  const body=renderLockedTemplate(`${greet}
+
+${open}
+
+${mid}
+
+${sheet}
+
+${cta}
+
+${sign}`,dom);
   return{subject,body};
+}
+function buildUniqueReminder(domain,email,idx,parentSubject){
+  const dom=String(domain||"your site").trim();
+  const seed=`rem|${dom}|${String(email||"").toLowerCase()}|${idx}`;
+  const open=pickVariant(REMINDER_OPEN_VARIANTS,seed,17);
+  const mid=pickVariant(REMINDER_BODY_VARIANTS,seed,31);
+  const sign=pickVariant(SIGNOFF_VARIANTS,seed,47);
+  const subj=parentSubject?cleanPitchText(parentSubject):renderLockedTemplate(pickVariant(SUBJECT_VARIANTS,seed,7),dom);
+  const body=renderLockedTemplate(`${open}
+
+${mid}
+
+${sign}`,dom);
+  return{subject:subj,body};
 }
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
 let rows=[], vRows=[], mems=[], hb=null, lastDom="", page=1;
@@ -1042,7 +1155,7 @@ async function prepareOutreachGroups(){
     oGroupPage=1;
     const remCount=itemsToAssign.filter(x=>x.is_reminder).length;
     if($("o-batch-info")){
-      $("o-batch-info").innerText=`Ready (Auto Quota - Locked Template): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) - ${oGroups.length} Groups - Deferred Domains: ${overflowDomains}`;
+      $("o-batch-info").innerText=`Ready (Auto Quota - Unique Wording): ${itemsToAssign.length} Emails (${remCount} Reminders, ${itemsToAssign.length-remCount} New) - ${oGroups.length} Groups - Deferred Domains: ${overflowDomains}`;
     }
     renderGroupsEditor();
   } catch (err) {
@@ -1060,7 +1173,7 @@ function ensureGroupEdits(){
     return {
       title:`Email #${idx+1} - ${item.email||item.domain}`,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
-      body:item.is_reminder?cleanPitchText(`Hi ${item.domain} team,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."\n\nBest,\nSami Kamal`):built.body
+      body:item.is_reminder?buildUniqueReminder(item.domain,item.email,idx+1,item.parent_subject).body:built.body
     };
   });
 }
@@ -1084,7 +1197,7 @@ function renderGroupsEditor(){
       <span class="pill">Group Page ${oGroupPage} / ${totalP}</span>
       <button type="button" class="sec" onclick="goGroupPage(${oGroupPage+1})" ${oGroupPage>=totalP?"disabled":""}>Next Groups</button>
     </div>
-  </div>`:`<div style="margin-bottom:8px"><small style="font-weight:700;color:var(--m)">Total ${oGroups.length} Groups (Locked Template Applied)</small></div>`;
+  </div>`:`<div style="margin-bottom:8px"><small style="font-weight:700;color:var(--m)">Total ${oGroups.length} Groups (Auto Unique Wording Per Email)</small></div>`;
   $("o-groups-wrap").innerHTML=pagerHtml+slice.map((g,offset)=>{
     const idx=start+offset;
     const ed=oGroupEdits[idx]||{title:`Group #${idx+1}`,subject:"",body:""};
@@ -1132,7 +1245,8 @@ async function scheduleAllGroups(){
     if(!item)continue;
     const rawSub=renderLockedTemplate(oGroupEdits[i].subject||LOCKED_SUBJECT,item.domain);
     const rawBody=renderLockedTemplate(oGroupEdits[i].body||LOCKED_BODY,item.domain);
-    const remBody=cleanPitchText(`Hi ${item.domain} team,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."\n\nBest,\nSami Kamal`);
+    const remBuilt=buildUniqueReminder(item.domain,item.email,i+1,item.parent_subject);
+    const remBody=remBuilt.body;
     payload.push({
       sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):rawSub,
@@ -1143,7 +1257,7 @@ async function scheduleAllGroups(){
   }
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;
-  await initOutreach();oAlert(`Success! ${payload.length} groups scheduled with locked template — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} groups scheduled with unique wording per email — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
 }
 function renderOutreachLogs(){
   const q=($("o-q")?.value||"").trim().toLowerCase(), st=$("o-st-flt")?.value||"";
@@ -1162,4 +1276,4 @@ setInterval(()=>{
 },30000);
 </script>
 </body>
-<
+</html>
