@@ -340,7 +340,6 @@ const isJunkEmail=e=>{
 
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.trim().toLowerCase().replace(/\.+$/,"")).filter(e=>!isJunkEmail(e)))].join(", ");
 const cPh=s=>[...new Set(String(s||"").split(/[,;\r\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
-]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const splitEms=s=>cEm(s).split(", ").filter(Boolean);
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
 const curRateFor=(atMs=Date.now())=>atMs>=DEC_8_START?DEC_8_PLUS_RATE:DEC_1_7_RATE;
@@ -756,7 +755,6 @@ async function bulk(){
 
 async function chkDom(){
   const list=[...new Set(String($("qd").value||"").split(/[,;
-]+/).map(cDom).filter(Boolean))];
   if(!list.length)return resetFiltersAndLoad();
   const uniqueMap=new Map();
   for(const d of list){const{data}=await sb.from("sites").select("*").ilike("domain",`%${d}%`).limit(50);for(const item of(data||[]))uniqueMap.set(String(item.id),item)}
