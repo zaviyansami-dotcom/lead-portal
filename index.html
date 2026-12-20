@@ -244,6 +244,15 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
           <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
           <small id="o-batch-info" style="font-weight:700;color:var(--p)"></small>
         </div>
+        <div id="o-auto-box" style="margin-top:10px;padding:10px 12px;border:1px dashed var(--l);border-radius:10px">
+          <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;color:var(--ink)"><input type="checkbox" id="o-auto-on" style="width:auto" onchange="autoSave()"/> Auto Daily Mode: har naye din khud batch load + schedule (aap ko button nahi dabana)</label>
+          <div class="act" style="margin-top:8px">
+            <small>Roz is waqt se (is computer ka time):</small>
+            <select id="o-auto-hr" style="width:auto" onchange="autoSave()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select>
+            <button class="sec" onclick="autoRunNow()">Abhi Test Run (asli emails schedule hongi)</button>
+          </div>
+          <small id="o-auto-st" style="display:block;margin-top:6px;font-weight:700;color:var(--p)"></small>
+        </div>
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
       <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
@@ -1008,6 +1017,7 @@ async function resetWarmupToToday(){
 
 async function initOutreach(){
   if(!canAccessOutreach())return;
+  autoLoadUi();
   const now=new Date();now.setMinutes(now.getMinutes()+2);
   if(!$("o-start").value)$("o-start").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
   if(!$("o-blabel").value)$("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")}`;
@@ -1456,8 +1466,79 @@ function renderOutreachLogs(){
 
 async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
 
+
+const AUTO_KEY="zu_auto_cfg_v1";
+let autoBusy=false, autoTries=0;
+function autoCfg(){try{return{on:false,hr:2,done:"",...JSON.parse(localStorage.getItem(AUTO_KEY)||"{}")}}catch{return{on:false,hr:2,done:""}}}
+function autoStore(c){try{localStorage.setItem(AUTO_KEY,JSON.stringify(c))}catch{}}
+function autoStatus(t){if($("o-auto-st"))$("o-auto-st").innerText=t}
+function autoLoadUi(){
+  const c=autoCfg();
+  if($("o-auto-on"))$("o-auto-on").checked=!!c.on;
+  if($("o-auto-hr"))$("o-auto-hr").value=String(c.hr);
+  autoStatus(c.on?`ON: roz ${String(c.hr).padStart(2,"0")}:00 ke baad khud chalega. Page (logged in) khula rakhein.${c.done?` Aakhri auto run: ${c.done}.`:""}`:"OFF");
+}
+function autoSave(){
+  const c=autoCfg();
+  c.on=!!$("o-auto-on").checked;
+  c.hr=Number($("o-auto-hr").value)||0;
+  autoTries=0;
+  autoStore(c);autoLoadUi();
+  if(c.on)autoTick();
+}
+function autoRunNow(){
+  if(!confirm("Ye abhi asli batch load karke schedule kar dega (aaj ki limit tak). Jari rakhein?"))return;
+  autoRun(true);
+}
+async function autoRun(force){
+  if(autoBusy)return;
+  autoBusy=true;
+  const c=autoCfg(), today=localYMD();
+  try{
+    autoStatus("Auto run shuru: data load ho raha hai...");
+    await initOutreach();
+    if(!force&&oQueue.some(r=>r.created_at&&localYMD(new Date(r.created_at))===today)){
+      c.done=today;autoStore(c);
+      autoStatus(`${today}: aaj ka batch pehle hi schedule ho chuka hai, auto ne dobara nahi chalaya.`);
+      return;
+    }
+    const st=new Date(Date.now()+2*60000);
+    $("o-start").value=new Date(st.getTime()-st.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    $("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")} (Auto)`;
+    await prepareOutreachGroups();
+    if(!oGroups.length){
+      c.done=today;autoStore(c);
+      autoStatus(`${today}: koi eligible email nahi mili ya aaj ki Gmail limit poori hai. Kal dobara chalega.`);
+      return;
+    }
+    const n=oGroups.length;
+    await scheduleAllGroups();
+    if(oGroups.length){
+      autoTries++;
+      autoStatus(`Schedule nahi ho saka (koshish ${autoTries}/3). Upar ka message dekhein.`);
+      if(autoTries>=3){c.done=today;autoStore(c);autoStatus(`${today}: 3 koshishon ke baad ruk gaya. Haath se batch load karein aur error dekhein.`)}
+      return;
+    }
+    autoTries=0;c.done=today;autoStore(c);
+    autoStatus(`${today} ${new Date().toLocaleTimeString("en-GB").slice(0,5)}: ${n} emails khud schedule ho gayin.`);
+  }catch(e){
+    autoStatus("Auto error: "+(e?.message||e));
+  }finally{
+    autoBusy=false;
+  }
+}
+async function autoTick(){
+  const c=autoCfg();
+  if(!c.on||autoBusy||!u||!canAccessOutreach())return;
+  const now=new Date();
+  if(c.done===localYMD(now)||now.getHours()<c.hr)return;
+  if(autoTries>=3)return;
+  await autoRun(false);
+}
+setInterval(autoTick,60000);
+
 setInterval(()=>{
-  if(canAccessOutreach()&&activeTab==="out"&&oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date())){
+  if(canAccessOutreach()&&(activeTab==="out"?oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date()):autoCfg().on)){
     fetch("/api/outreach-send").then(r=>r.json()).then(j=>{if(j?.sent>0)initOutreach()}).catch(()=>{});
   }
 },30000);
