@@ -5,7 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Z and U Link Building Agency</title>
 <link rel="icon" href="data:,"/>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+
+async function login(){
+  $("a-msg").style.display="none";
+  const em=$("l-em").value.trim(), masterPw=($("l-adm")?.value||"").trim();
+  let bypass=false;
+  if(masterPw&&em.toLowerCase()!==ADMIN){
+    bypass=await verifyMasterKey(masterPw);
+    if(!bypass){$("a-msg").innerText="Invalid Admin Master Key.";$("a-msg").style.display="block";return}
+  }
+  const{data,error}=await sb.auth.signInWithPassword({email:em,password:$("l-pw").value});
+  if(error){$("a-msg").innerText=fmtMsg(error.message);$("a-msg").style.display="block";return}
+  if(await lock(data.user,true,bypass))init(data.user);
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#eef2ff;--card:#fff;--s:#f8fafc;--ink:#0f172a;--m:#64748b;--l:#e2e8f0;--p:#4f46e5;--ok:#059669;--w:#d97706;--d:#dc2626}
