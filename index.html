@@ -278,18 +278,40 @@ const GROUP_PITCHES=[
   }
 ];
 
+const SPAM_LOG=new Set();
+const SPAM_SWAPS=[
+  ["lowest price","competitive price"],["best price","competitive price"],["once in a lifetime","rare"],["special promotion","special arrangement"],
+  ["don't miss out","worth a look"],["buy backlinks","get backlinks"],["buying links","getting links"],["buy links","get links"],
+  ["limited time","for now"],["no obligation","no pressure"],["earn money","grow revenue"],["make money","grow revenue"],
+  ["click here","see the link"],["double your","grow your"],["order now","get in touch"],["apply now","get in touch"],
+  ["act now","when you have a moment"],["risk-free","low-risk"],["guaranteed","assured"],["guarantee","assurance"],
+  ["unbeatable","competitive"],["incredible","great"],["discount","reduced rate"],["amazing","great"],["miracle","strong"],
+  ["instant","quick"],["urgent","time-sensitive"],["cheap","affordable"],["100%","fully"],["asap","soon"],["free","complimentary"]
+];
+const SPAM_CAPS_OK=new Set(["SEO","HTML","HTTP","HTTPS","URL","DNS","GMAIL"]);
+function softenSpam(text){
+  let out=String(text||"");
+  for(const [bad,good] of SPAM_SWAPS){
+    const re=new RegExp("(?<![A-Za-z0-9])"+bad.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z0-9])","gi");
+    out=out.replace(re,m=>{SPAM_LOG.add(m.toLowerCase());return m[0]===m[0].toUpperCase()&&m[0]!==m[0].toLowerCase()?good[0].toUpperCase()+good.slice(1):good});
+  }
+  out=out.replace(/\b[A-Z]{4,}\b/g,w=>{if(SPAM_CAPS_OK.has(w))return w;SPAM_LOG.add(w);return w[0]+w.slice(1).toLowerCase()});
+  return out.replace(/!{2,}/g,"!").replace(/\?{2,}/g,"?");
+}
+
 function cleanPitchText(text){
   let out=String(text||"");
   for(let g=0;g<25&&out.includes("{")&&out.includes("}");g++){
     out=out.replace(/\{([^{}]+)\}/g,(_,opts)=>String(opts.split("|")[0]||"").trim());
   }
-  return out
+  out=out
     .replace(/[{}|]/g," ")
     .replace(/(?<!Z)&(?!U)/g," and ")
     .replace(/[#$^*~`<>]/g,"")
     .replace(/\n{3,}/g,"\n\n")
     .replace(/[ \t]{2,}/g," ")
     .trim();
+  return softenSpam(out);
 }
 
 const PITCH_SALT=Math.floor(Math.random()*900000)+1;
@@ -1376,6 +1398,7 @@ function applySavedTemplate(idx,val){
 }
 
 async function scheduleAllGroups(){
+  SPAM_LOG.clear();
   ensureGroupEdits();
   const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`, startVal=$("o-start").value;
   if(!startVal||!oGroups.length)return;
@@ -1417,7 +1440,7 @@ Z&U Link Building Agency`);
 
   for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;
-  await initOutreach();oAlert(`Success! ${payload.length} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`,"okm");
+  await initOutreach();oAlert(`Success! ${payload.length} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`+(SPAM_LOG.size?`\nSpam-risk words auto-fixed: ${[...SPAM_LOG].join(", ")}`:""),"okm");
 }
 
 function renderOutreachLogs(){
