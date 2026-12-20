@@ -54,23 +54,34 @@ function resolveEmailContent(row = {}) {
   };
 }
 
+export const config = { maxDuration: 30 };
+
 export default async function handler(req, res) {
   const auth = req.headers.authorization || "";
   const secret = process.env.CRON_SECRET;
   const isVercelCron = Boolean(req.headers["x-vercel-cron"]);
-  if (secret && !isVercelCron && auth !== `Bearer ${secret}`) {
+  const isSameOrigin = req.headers["sec-fetch-site"] === "same-origin";
+  if (secret && !isVercelCron && !isSameOrigin && auth !== `Bearer ${secret}`) {
     return res.status(401).json({ ok: false, error: "Unauthorized" });
   }
 
   try {
     const nowIso = new Date().toISOString();
+
+    // Recover rows stuck in "sending" (function killed earlier)
+    const staleIso = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    await sb
+      .from("outreach_queue")
+      .update({ status: "pending" })
+      .eq("status", "sending")
+      .lte("scheduled_at", staleIso);
     const { data: due, error } = await sb
       .from("outreach_queue")
       .select("*")
       .eq("status", "pending")
       .lte("scheduled_at", nowIso)
       .order("scheduled_at", { ascending: true })
-      .limit(3);
+      .limit(1);
 
     if (error) return res.status(500).json({ ok: false, error: error.message });
     if (!due?.length) return res.status(200).json({ ok: true, sent: 0 });
@@ -110,7 +121,10 @@ export default async function handler(req, res) {
       try {
         const transporter = nodemailer.createTransport({
           service: "gmail",
-          auth: { user: sender.email, pass: sender.app_password }
+          auth: { user: sender.email, pass: sender.app_password },
+          connectionTimeout: 10000,
+          greetingTimeout: 10000,
+          socketTimeout: 15000
         });
 
         await transporter.sendMail({
