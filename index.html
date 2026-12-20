@@ -271,18 +271,7 @@ const DEC_1_7_RATE=1.5, DEC_8_PLUS_RATE=0.85, DEC_8_START=new Date("2026-12-08T0
 const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache_v1", O_GROUPS_PER_PAGE=20;
 
 const LOCKED_SUBJECT="Quick question about {{domain}}’s rankings";
-const LOCKED_BODY="Hi {{domain}} team,
-
-I took a quick look at your site and noticed you’re competing in your category—where authority is still what decides who holds page one on Google.
-
-We work directly with editors on vetted sites that publish guest posts and link insertions (real organic traffic, no PBNs, permanent placements). Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach. That way, you can grow organic traffic and sales without ongoing ad spend—just a one-time placement budget.
-
-I also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.
-
-Would you like me to reply with the sheet link? Just reply "yes."
-
-Best,
-Sami Kamal";
+const LOCKED_BODY="Hi {{domain}} team,\n\nI took a quick look at your site and noticed you\u2019re competing in your category\u2014where authority is still what decides who holds page one on Google.\n\nWe work directly with editors on vetted sites that publish guest posts and link insertions (real organic traffic, no PBNs, permanent placements). Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach. That way, you can grow organic traffic and sales without ongoing ad spend\u2014just a one-time placement budget.\n\nI also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.\n\nWould you like me to reply with the sheet link? Just reply \"yes.\"\n\nBest,\nSami Kamal";
 
 const GROUP_PITCHES=[
   {
@@ -294,11 +283,8 @@ const GROUP_PITCHES=[
 
 function cleanPitchText(text){
   return String(text||"")
-    .replace(/
-{3,}/g,"
-
-")
-    .replace(/[ 	]{2,}/g," ")
+    .replace(/\n{3,}/g,"\n\n")
+    .replace(/[ \t]{2,}/g," ")
     .trim();
 }
 
@@ -329,9 +315,9 @@ let syncedSitesCount=0, syncedEmailsCount=0, isFilteredView=false, activeTab="ad
 const $=id=>document.getElementById(id);
 const hideMod=id=>$(id)?.classList.add("h");
 const escHtml=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-const escJs=v=>String(v??"").replace(/\/g,"\\").replace(/'/g,"\x27");
+const escJs=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\x27");
 const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/ ([a-z])/gi,m=>m.toUpperCase());
+const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
 const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email||"").split("@")[0]).toLowerCase();
@@ -347,13 +333,13 @@ const isJunkEmail=e=>{
   if(!s||!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s))return true;
   if(/^(noreply|no-reply|donotreply|do-not-reply|mailer-daemon|postmaster|bounce|bounces|autoresponder|daemon|exemple|example|you|yourname|name|email|user|username|test)@/.test(s))return true;
   if(/@(sentry(-next)?\.wixpress\.com|wixpress\.com|sentry\.io|example\.(com|org|net)|monsite\.com|domain\.com|yourdomain\.com|yourbusiness\.com|company\.com|test\.com|localhost|mailinator\.com|tempmail\.com|10minutemail\.com|trashmail\.com|yopmail\.com)($|\.)/.test(s))return true;
-  if(/^[0-9a-f]{24,64}@/.test(s)||/@[0-9]+px/.test(s)||/@[23]x/.test(s)||/(^|\)?u00(3e|3c|26)/.test(s))return true;
+  if(/^[0-9a-f]{24,64}@/.test(s)||/@[0-9]+px/.test(s)||/@[23]x/.test(s)||/(^|\\)?u00(3e|3c|26)/.test(s))return true;
   if(/\.(avif|png|jpe?g|gif|svg|webp|ico|bmp|tiff|css|js|woff2?|ttf|eot|map|mp4|pdf)$/i.test(s))return true;
   return false;
 };
 
 const cEm=s=>[...new Set((String(s||"").replace(/mailto:/gi," ").replace(/\s*(\[at\]|\(at\)|\sat\s)\s*/gi,"@").replace(/\s*(\[dot\]|\(dot\)|\sdot\s)\s*/gi,".").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)||[]).map(e=>e.trim().toLowerCase().replace(/\.+$/,"")).filter(e=>!isJunkEmail(e)))].join(", ");
-const cPh=s=>[...new Set(String(s||"").split(/[,;
+const cPh=s=>[...new Set(String(s||"").split(/[,;\r\n]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 ]+/).map(p=>p.trim().replace(/^tel:/i,"").replace(/\s+/g,"")).filter(Boolean))].join(", ");
 const splitEms=s=>cEm(s).split(", ").filter(Boolean);
 const dur=n=>{const s=n*SEC;return s?`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`.replace(/^0h\s*|^0m\s*/g,""):"0s"};
@@ -1221,14 +1207,7 @@ function ensureGroupEdits(){
     return {
       title:`Email #${idx+1} - ${item.email||item.domain}`,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
-      body:item.is_reminder?cleanPitchText(`Hi ${item.domain} team,
-
-I hope your day is going well.
-
-I am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."
-
-Best,
-Sami Kamal`):built.body
+      body:item.is_reminder?cleanPitchText(`Hi ${item.domain} team,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."\n\nBest,\nSami Kamal`):built.body
     };
   });
 }
@@ -1309,14 +1288,7 @@ async function scheduleAllGroups(){
     if(!item)continue;
     const rawSub=renderLockedTemplate(oGroupEdits[i].subject||LOCKED_SUBJECT,item.domain);
     const rawBody=renderLockedTemplate(oGroupEdits[i].body||LOCKED_BODY,item.domain);
-    const remBody=cleanPitchText(`Hi ${item.domain} team,
-
-I hope your day is going well.
-
-I am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."
-
-Best,
-Sami Kamal`);
+    const remBody=cleanPitchText(`Hi ${item.domain} team,\n\nI hope your day is going well.\n\nI am following up regarding ${item.domain}. Would you like me to reply with the sheet link? Just reply "yes."\n\nBest,\nSami Kamal`);
     payload.push({
       sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):rawSub,
