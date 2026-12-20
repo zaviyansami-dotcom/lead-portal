@@ -272,24 +272,9 @@ const SEC=30, STALE=120000, PER_PAGE=50, TARGET_10K=10000, DNS_KEY="zu_dns_cache
 
 const GROUP_PITCHES=[
   {
-    title:"Guest Post Pitch - Group 1",
-    subject:"Guest post options for your website",
-    body:"Hi there,\n\nI hope you are doing well.\n\nI reach out from Z and U Link Building Agency. We help growing websites and agencies publish guest articles and contextual links on relevant sites across different niches.\n\nIf you would like to see our current site list with traffic numbers and rates, let me know and I will share it.\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 2",
-    subject:"Guest article placements for your site",
-    body:"Hi team,\n\nI hope your week is going smoothly.\n\nI am writing from Z and U Link Building Agency. Our team supports businesses and SEO teams with guest post placements and relevant links on active sites in several topics.\n\nLet me know if you would like a copy of our latest site list with traffic metrics and pricing.\n\nWarm regards,\nSami Kamal\nZ and U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 3",
-    subject:"Relevant guest post opportunities for you",
-    body:"Hello,\n\nI hope things are going well on your side.\n\nMy name is Sami from Z and U Link Building Agency. We work with brands and agencies to place guest posts and contextual links on established websites across many niches.\n\nWould you like to check our updated sheet showing traffic details and guest post prices?\n\nBest regards,\nSami Kamal\nZ and U Link Building Agency"
-  },
-  {
-    title:"Guest Post Pitch - Group 4",
-    subject:"Updated guest post list and pricing",
-    body:"Hi there,\n\nI hope you are having a good day.\n\nI am Sami at Z and U Link Building Agency. We help companies and agencies get guest posts and relevant links on real websites across multiple industries.\n\nHappy to send over our current list with traffic stats and rates if you want to take a look.\n\nWarm regards,\nSami Kamal\nZ and U Link Building Agency"
+    title:"Guest Post - Sheet Request (Auto-Varied)",
+    subject:"Quick question about your rankings",
+    body:"Hi [First Name],\n\nI took a quick look at your site and noticed you're competing in your category, where authority is still what decides who holds page one on Google.\n\nWe work directly with editors on vetted sites that publish guest posts and link insertions (real organic traffic, no PBNs, permanent placements). Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach. That way, you can grow organic traffic and sales without ongoing ad spend, just a one-time placement budget.\n\nI also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.\n\nWould you like me to reply with the sheet link? Just reply \"yes.\"\n\nBest,\nSami Kamal"
   }
 ];
 
@@ -307,84 +292,142 @@ function cleanPitchText(text){
     .trim();
 }
 
-const SUBJECT_LEADS=[
-  "Guest post options for",
-  "Guest article ideas for",
-  "Publishing options for",
-  "Editorial guest posts for",
-  "Article placements for",
-  "Content placement ideas for",
-  "Guest writing options for",
-  "Site placement options for"
+const PITCH_SALT=Math.floor(Math.random()*900000)+1;
+
+const PV_SUBJECT=[
+  "Quick question about {d}'s rankings",
+  "A quick question on {d}'s Google rankings",
+  "Question about {d} and page one",
+  "Quick thought on {d}'s search rankings",
+  "{d}: a quick rankings question",
+  "Had a quick look at {d}",
+  "Quick note about {d}'s authority",
+  "Idea for {d}'s Google visibility",
+  "Question regarding {d}'s organic rankings",
+  "A thought on {d}'s page-one position",
+  "Quick idea to strengthen {d}'s authority",
+  "About {d}'s rankings, quick question",
+  "One question about {d}'s search visibility",
+  "{d} and Google page one",
+  "A short note on {d}'s rankings",
+  "Quick query about {d}'s organic growth",
+  "Rankings question for {d}",
+  "Thinking about {d}'s authority",
+  "Short question on {d}'s Google position",
+  "Quick question for the {d} team",
+  "{d}: quick thought on authority",
+  "Noticed something about {d}'s rankings",
+  "A quick one about {d}'s page-one chances",
+  "Question on growing {d}'s organic traffic"
 ];
 
-const SUBJECT_TAILS=[
-  "with traffic details",
-  "and current rates",
-  "for your team",
-  "to review",
-  "on relevant sites",
-  "with pricing info",
-  "for organic growth",
-  "at your convenience"
+const PV_GREET=["Hi there,","Hello there,","Hi team,","Hello team,","Good day,","Hi,","Hey there,","Hello,"];
+
+const PV_INTRO=[
+  "I took a quick look at {d} and noticed you're competing in your category, where authority is still what decides who holds page one on Google.",
+  "I had a quick look at {d}. You're competing in a category where authority still decides who holds page one on Google.",
+  "I spent a few minutes on {d} and saw that you're up against strong competitors, in a space where authority is still what decides who ranks on page one.",
+  "I checked out {d} briefly and noticed you compete in a category where Google page one still goes to whoever has the most authority.",
+  "After a quick look at {d}, it's clear you're competing in a category where authority is what decides who holds the top spots on Google.",
+  "I came across {d} and noticed your category is competitive, and in competitive categories authority is still what decides who sits on page one of Google.",
+  "I had a short look at {d}. Your category is a crowded one, and authority is still the thing that decides who holds page one on Google.",
+  "I reviewed {d} quickly and saw you're competing in a space where page one on Google still comes down to authority.",
+  "I took a brief look at {d} and noticed you operate in a category where authority remains the deciding factor for page-one rankings.",
+  "Quick observation after looking at {d}: you're in a category where authority is still what decides who holds page one on Google."
 ];
 
-const BODY_OPENINGS=[
-  "Hi there,",
-  "Hello there,",
-  "Hi team,",
-  "Hello team,",
-  "Good day,",
-  "Hi,"
+const PV_OFFER=[
+  "We work directly with editors on vetted sites that publish guest posts and link insertions, with real organic traffic, no PBNs and permanent placements.",
+  "Our team works directly with editors of vetted websites that accept guest posts and link insertions. Every site has real organic traffic, none are PBNs, and placements are permanent.",
+  "We deal directly with editors on vetted sites for guest posts and link insertions. The sites have real organic traffic, there are no PBNs involved, and every placement is permanent.",
+  "We partner directly with editors at vetted sites that publish guest posts and link insertions: real organic traffic, no PBNs, and permanent placements.",
+  "We work one-to-one with editors on vetted websites offering guest posts and link insertions. These are sites with real organic traffic, no PBNs, and placements that stay up permanently.",
+  "Directly with site editors, we arrange guest posts and link insertions on vetted websites. You get real organic traffic, no PBNs, and permanent placements.",
+  "We have direct relationships with editors on vetted sites that publish guest posts and link insertions, all with real organic traffic, no PBNs and permanent placements.",
+  "We work directly with the editors of vetted sites for guest posts and link insertions. The traffic is real and organic, we don't use PBNs, and placements are permanent.",
+  "Our work is done directly with editors on vetted sites that publish guest posts and link insertions, with genuine organic traffic, zero PBNs and permanent placements.",
+  "We go directly through editors on vetted sites for guest posts and link insertions. Expect real organic traffic, no PBNs, and placements that are permanent."
 ];
 
-const BODY_INTROS=[
-  "I hope your day is going well.",
-  "I hope things are going well for you.",
-  "I hope you are having a steady week.",
-  "I hope everything is moving smoothly on your end.",
-  "I hope you are doing well this week.",
-  "I hope your schedule is going nicely."
+const PV_BENEFIT=[
+  "Most clients use them to lift commercial pages, build topical trust, and bring in referral traffic without waiting months on cold outreach.",
+  "Clients mostly use these placements to boost their commercial pages, build topical trust, and get referral traffic, without spending months on cold outreach.",
+  "Most of our clients use them to push up commercial pages, strengthen topical trust and earn referral traffic, and they skip the months of cold outreach.",
+  "These are typically used to lift commercial pages, build topical trust and bring referral traffic, so there's no need to wait months on cold outreach.",
+  "Typically, clients use them to improve commercial pages, build topical trust, and gain referral traffic without months of cold outreach.",
+  "Most people use them to give commercial pages a lift, build topical trust and bring in referral traffic, instead of waiting months on cold outreach.",
+  "The usual use is lifting commercial pages, building topical trust and bringing in referral traffic, all without waiting months on cold outreach.",
+  "Our clients generally use them to support commercial pages, build topical trust and bring referral traffic, rather than waiting months on cold outreach.",
+  "Most clients use them to raise commercial pages, build trust on their topic, and bring in referral traffic, with no months of waiting on cold outreach.",
+  "They are mostly used to lift commercial pages, build topical trust and drive referral traffic, without the months of waiting that cold outreach takes."
 ];
 
-const BODY_PITCHES=[
-  "I am reaching out from Z and U Link Building Agency. We help websites, brands, and agencies arrange guest posts and relevant links on active sites across many niches.",
-  "I write from Z and U Link Building Agency. Our team works with businesses and agencies to publish guest articles and contextual links on established websites in different categories.",
-  "My name is Sami and I am with Z and U Link Building Agency. We assist site owners and marketing teams with guest post placements and relevant links across multiple topics.",
-  "I am contacting you from Z and U Link Building Agency. We help companies and agencies get guest articles and links placed on real websites in several niches."
+const PV_ROI=[
+  "That way, you can grow organic traffic and sales without ongoing ad spend, just a one-time placement budget.",
+  "This lets you grow organic traffic and sales without ongoing ad spend. It's only a one-time placement budget.",
+  "So you can grow organic traffic and sales without paying for ads continuously, just a one-time placement budget.",
+  "The result is organic traffic and sales growth without ongoing ad spend, and all it takes is a one-time placement budget.",
+  "It means you grow organic traffic and sales with no ongoing ad spend, only a one-time placement budget.",
+  "In this way, organic traffic and sales can grow without ongoing ad spend, for just a one-time placement budget.",
+  "You can grow organic traffic and sales this way without ongoing ad spend, and the cost is a one-time placement budget.",
+  "That lets you grow organic traffic and sales with no ongoing ad spend, just a single placement budget.",
+  "This way, growth in organic traffic and sales doesn't need ongoing ad spend, only a one-time placement budget.",
+  "As a result, you can grow organic traffic and sales without continuous ad spend, with just a one-time placement budget."
 ];
 
-const BODY_CTAS=[
-  "If you would like to review our current site sheet with traffic figures and rates, let me know and I will send it over.",
-  "Would you like to see our latest list of websites along with traffic metrics and pricing? Just say the word.",
-  "If you are open to checking our updated site list with traffic stats and prices, I can share it right away.",
-  "Let me know if you want to look through our current sheet covering traffic numbers and guest post rates."
+const PV_SHEET=[
+  "I also have current options tailored to your category in a Google Sheet, complete with DR, traffic, pricing, and turnaround times.",
+  "I have a Google Sheet with current options for your category, including DR, traffic, pricing and turnaround times.",
+  "There's also a Google Sheet of current options tailored to your category, with DR, traffic, pricing and turnaround times for each.",
+  "I've put together current options for your category in a Google Sheet, showing DR, traffic, pricing and turnaround times.",
+  "I also keep a Google Sheet with up-to-date options for your category, covering DR, traffic, pricing and turnaround times.",
+  "A Google Sheet with current options for your category is ready, complete with DR, traffic, pricing and turnaround times.",
+  "I also have a Google Sheet of current options that fit your category, with DR, traffic, pricing and turnaround times listed.",
+  "I can also share current options for your category, laid out in a Google Sheet with DR, traffic, pricing and turnaround times."
 ];
 
-const BODY_CLOSINGS=[
-  "Best regards,\nSami Kamal\nZ and U Link Building Agency",
-  "Warm regards,\nSami Kamal\nZ and U Link Building Agency",
-  "Kind regards,\nSami Kamal\nZ and U Link Building Agency",
-  "Thanks,\nSami Kamal\nZ and U Link Building Agency"
+const PV_CTA=[
+  "Would you like me to reply with the sheet link? Just reply \"yes.\"",
+  "Want me to send over the sheet link? Just reply \"yes.\"",
+  "Should I reply with the sheet link? A simple \"yes\" is enough.",
+  "Shall I send you the sheet link? Just reply \"yes\" and I will.",
+  "Would you like the sheet link? Just reply \"yes.\"",
+  "If you'd like the sheet link, just reply \"yes\" and I'll send it right over.",
+  "Can I reply with the sheet link? Just say \"yes.\"",
+  "Want the link to the sheet? Reply \"yes\" and I'll share it."
 ];
+
+const PV_OPTOUT=[
+  "If this isn't relevant, just let me know and I won't follow up.",
+  "If it's not a fit, tell me and I won't reach out again.",
+  "Not interested? Just say so and I'll stop here.",
+  "If you'd rather not hear from me, just let me know and I won't email again.",
+  "If this isn't for you, a quick reply and I'll stop emailing.",
+  "No worries if it's not relevant, just tell me and I won't follow up."
+];
+
+const PV_CLOSE=["Best,","Best regards,","Kind regards,","Warm regards,","Thanks,","Regards,"];
+
+function pitchHash(n){
+  n=Math.imul(n^(n>>>16),2246822507);
+  n=Math.imul(n^(n>>>13),3266489909);
+  return (n^(n>>>16))>>>0;
+}
 
 function buildUniquePitch(baseSubject,baseBody,ctx){
   const idx=Math.max(1,Number(ctx?.idx)||1);
-  const dom=String(ctx?.domain||"your site").trim();
-  const lead=SUBJECT_LEADS[(idx-1)%SUBJECT_LEADS.length];
-  const tail=SUBJECT_TAILS[Math.floor((idx-1)/SUBJECT_LEADS.length)%SUBJECT_TAILS.length];
-  const roundNum=Math.floor((idx-1)/(SUBJECT_LEADS.length*SUBJECT_TAILS.length))+1;
-  const roundSuffix=roundNum>1?` (${roundNum})`:"";
-  const subject=cleanPitchText(`${lead} ${dom} ${tail}${roundSuffix}`);
-
-  const open=BODY_OPENINGS[(idx+1)%BODY_OPENINGS.length];
-  const intro=BODY_INTROS[(idx*3)%BODY_INTROS.length];
-  const pitch=BODY_PITCHES[(idx*5)%BODY_PITCHES.length];
-  const cta=BODY_CTAS[(idx*7)%BODY_CTAS.length];
-  const close=BODY_CLOSINGS[(idx*11)%BODY_CLOSINGS.length];
-
-  const body=cleanPitchText(`${open}\n\n${intro}\n\n${pitch}\n\n${cta}\n\n${close}`);
-  return{subject,body};
+  const raw=String(ctx?.domain||"").trim();
+  const d=raw||"your website";
+  const slots=[PV_SUBJECT,PV_GREET,PV_INTRO,PV_OFFER,PV_BENEFIT,PV_ROI,PV_SHEET,PV_CTA,PV_OPTOUT,PV_CLOSE];
+  const pickAt=(i,k)=>pitchHash((i+PITCH_SALT)*131+k*7919+1)%slots[k].length;
+  const pick=slots.map((s,k)=>{
+    let p=pickAt(idx,k);
+    if(idx>1&&p===pickAt(idx-1,k))p=(p+1+pitchHash(idx*17+k)%(s.length-1))%s.length;
+    return s[p].split("{d}").join(d);
+  });
+  const [subj,greet,intro,offer,benefit,roi,sheet,cta,optout,close]=pick;
+  const body=cleanPitchText(`${greet}\n\n${intro}\n\n${offer} ${benefit} ${roi}\n\n${sheet}\n\n${cta}\n\n${optout}\n\n${close}\nSami Kamal`);
+  return{subject:cleanPitchText(subj),body};
 }
 
 let u=null, realAdmin=false, isQamar=false, isHassan=false, imp="", admin=false;
