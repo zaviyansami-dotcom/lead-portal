@@ -253,6 +253,15 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
           </div>
           <small id="o-auto-st" style="display:block;margin-top:6px;font-weight:700;color:var(--p)"></small>
         </div>
+        <div id="o-hold-box" style="margin-top:10px;padding:10px 12px;border:1px dashed var(--l);border-radius:10px">
+          <strong style="font-size:13px">Scheduled emails rokna / baad ke liye shift karna</strong>
+          <div class="act" style="margin-top:8px">
+            <small>Naya start time:</small>
+            <input type="datetime-local" id="o-resched" style="width:auto"/>
+            <button class="sec" onclick="reschedulePending()">Sab Scheduled Emails Is Waqt Par Shift Karo</button>
+          </div>
+          <small style="display:block;margin-top:6px;color:var(--m)">Is waqt se pehle koi Scheduled email nahi jayegi. Shift karte waqt 55-65s ka gap wahi rehta hai.</small>
+        </div>
       </div>
       <div id="o-groups-wrap" style="margin-top:12px"></div>
       <div id="o-sched-bar" class="act h" style="margin-top:14px;padding:12px;background:var(--card);border:1px solid var(--l);border-radius:11px">
@@ -1466,6 +1475,29 @@ function renderOutreachLogs(){
 
 async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
 
+
+
+async function reschedulePending(){
+  const v=$("o-resched")?.value;
+  if(!v)return oAlert("Pehle naya date aur time chunein.","err");
+  let cursor=new Date(v).getTime();
+  if(Number.isNaN(cursor)||cursor<=Date.now()+60000)return oAlert("Naya time aane wale waqt ka hona chahiye (kam az kam 1 minute baad).","err");
+  const{data,error}=await sb.from("outreach_queue").select("id,scheduled_at").eq("status","pending").order("scheduled_at",{ascending:true}).limit(5000);
+  if(error)return oAlert(error.message,"err");
+  if(!data?.length)return oAlert("Abhi koi Scheduled (pending) email nahi hai.","wrn");
+  if(!confirm(`${data.length} Scheduled emails ko ${new Date(v).toLocaleString("en-GB")} se shuru hone ke liye shift karein?`))return;
+  const plan=data.map(r=>{const t=new Date(cursor).toISOString();cursor+=55000+Math.floor(Math.random()*10001);return{id:r.id,t}});
+  let done=0;
+  for(let i=0;i<plan.length;i+=10){
+    const chunk=plan.slice(i,i+10);
+    const res=await Promise.all(chunk.map(p=>sb.from("outreach_queue").update({scheduled_at:p.t}).eq("id",p.id).eq("status","pending")));
+    const bad=res.find(r=>r.error);
+    if(bad)return oAlert(`Shift beech me ruk gaya (${done}/${plan.length} ho chuki): ${bad.error.message}`,"err");
+    done+=chunk.length;
+  }
+  await initOutreach();
+  oAlert(`${done} emails shift ho gayin. Ab ye ${new Date(v).toLocaleString("en-GB")} se pehle nahi jayengi.`,"okm");
+}
 
 const AUTO_KEY="zu_auto_cfg_v1";
 let autoBusy=false, autoTries=0;
