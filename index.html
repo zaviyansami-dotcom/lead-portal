@@ -543,8 +543,18 @@ async function checkDnsFast(dom,cache){
   cache.set(host,false);return false;
 }
 
+let BAD_EMAILS=new Set(), lastBadSkipped=[];
+async function loadBadEmails(){
+  try{
+    const rows=await allRows(()=>sb.from("bad_emails").select("email"));
+    BAD_EMAILS=new Set(rows.map(r=>String(r.email||"").trim().toLowerCase()).filter(Boolean));
+  }catch{BAD_EMAILS=new Set()}
+}
+
 async function filterLiveEmails(emailList){
-  const list=[...new Set((emailList||[]).map(e=>String(e||"").trim().toLowerCase()).filter(e=>e&&!isJunkEmail(e)))];
+  let list=[...new Set((emailList||[]).map(e=>String(e||"").trim().toLowerCase()).filter(e=>e&&!isJunkEmail(e)))];
+  lastBadSkipped=list.filter(e=>BAD_EMAILS.has(e));
+  list=list.filter(e=>!BAD_EMAILS.has(e));
   if(!list.length)return[];
   const cache=loadDnsCache(), todo=[...new Set(list.map(e=>e.split("@")[1]).filter(d=>d&&!cache.has(d)))];
   if(todo.length){await runPool(todo,25,d=>checkDnsFast(d,cache));saveDnsCache(cache)}
@@ -807,6 +817,7 @@ async function init(usr){
   $("v-pill").classList.toggle("h",!(realAdmin&&imp));$("v-pill").innerText=`Viewing As: ${disp()}`;
   applyAdminVis();$("bm").value=disp();
   if(admin)await loadMems();
+  await loadBadEmails();
   tab(isQamar?"out":"add");
   await stats();await load();
 }
@@ -846,7 +857,10 @@ async function fetchDom(){
   const r=await fetch(`/api/scrape-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).catch(()=>null);
   $("f-hint").innerText="";
   if(r?.ok){
-    if(r.emails?.length)$("em").value=cEm([$("em").value,...r.emails].join(", "));
+    const fetchedEms=(r.emails||[]).filter(e=>!BAD_EMAILS.has(String(e||"").trim().toLowerCase()));
+    const droppedBad=(r.emails||[]).length-fetchedEms.length;
+    if(droppedBad)$("f-hint").innerText=`${droppedBad} email pehle bounce ho chuki thi, isliye hata di gayi.`;
+    if(fetchedEms.length)$("em").value=cEm([$("em").value,...fetchedEms].join(", "));
     if(r.phones?.length)$("ph").value=cPh([$("ph").value,...r.phones].join(", "));
   }
 }
@@ -861,7 +875,7 @@ async function saveSite(){
   if(!await checkSiteAlive(domain)){$("sv-btn").disabled=false;return msg("Domain Is Offline.")}
 
   const liveEmails=await filterLiveEmails(rawEmails.split(", "));
-  if(!liveEmails.length){$("sv-btn").disabled=false;return msg("Email Domain Ka MX/DNS Band Hai — Koi Live Email Nahi Mila, Save Nahi Kiya Gaya.")}
+  if(!liveEmails.length){$("sv-btn").disabled=false;return msg(lastBadSkipped.length?"Ye email pehle bounce (Address Not Found) ho chuki hai, isliye save nahi ki gayi.":"Email Domain Ka MX/DNS Band Hai — Koi Live Email Nahi Mila, Save Nahi Kiya Gaya.")}
 
   const{error}=await sb.from("sites").insert([{domain,emails:liveEmails.join(", "),phones,added_by:disp()}]);
   $("sv-btn").disabled=false;
@@ -1134,11 +1148,17 @@ async function sendDueNow(){
 }
 
 async function syncRepliesNow(){
-  const sender_email=getOrderedSenders()[0]?.email||"";toast("Checking Inbox For Human Replies and Bounces...");
-  const r=await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email})},15000).then(x=>x.json()).catch(()=>null);
-  await initOutreach();
-  if(r?.ok)oAlert(`Inbox Checked: ${r.repliesFound} Human Replies, ${r.bouncesFound} Bounces.`,"okm");
-  else oAlert("Reply check timed out or failed — Gmail IMAP app password check karein.","wrn");
+  const senders=getOrderedSenders();
+  if(!senders.length)return oAlert("Pehle Gmail account add karein.","wrn");
+  let rep=0,bnc=0,rem=0;const warn=[];
+  for(let i=0;i<senders.length;i++){
+    toast(`Inbox check ${i+1}/${senders.length}: ${senders[i].email}`);
+    const r=await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:senders[i].email})},40000).then(x=>x.json()).catch(()=>null);
+    if(r){rep+=r.repliesFound||0;bnc+=r.bouncesFound||0;rem+=r.removedFromSites||0;if(r.warning)warn.push(r.warning);if(r.ok===false)warn.push(`${senders[i].email}: ${r.error||"error"}`)}
+    else warn.push(`${senders[i].email}: timeout`);
+  }
+  await loadBadEmails();await initOutreach();
+  oAlert(`Inbox Checked: ${rep} Replies, ${bnc} Bounces (Address Not Found), ${rem} Emails Sheet Se Hata Di Gayin.`+(warn.length?` Dikkat: ${warn.join(" | ")}`:""),warn.length?"wrn":"okm");
 }
 
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
@@ -1202,6 +1222,8 @@ async function prepareOutreachGroups(){
         .filter(r=>!r.is_reminder&&["sent","pending","replied"].includes(r.status))
         .map(r=>String(r.recipient_email||"").trim().toLowerCase())
     );
+
+    for(const b of BAD_EMAILS)alreadyHandled.add(b);
 
     const domainAssignedSender=new Map();
     for(const r of oQueue){
