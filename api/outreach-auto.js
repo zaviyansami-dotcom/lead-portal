@@ -332,9 +332,9 @@ export async function planBatch({ senders, queue, blacklist, badEmails, loadSite
 }
 
 /* ---- turn plan into queue rows with unique, validated text and 55-65s gaps ---- */
-export function buildRows(items, now = new Date()) {
+export function buildRows(items, now = new Date(), test = false) {
   const used = new Set();
-  const label = `Batch ${dmyK(now)} (Auto)`;
+  const label = `Batch ${dmyK(now)} (Auto${test ? " TEST" : ""})`;
   let cursor = now.getTime() + 2 * 60000;
   const rows = [];
   let fixed = 0;
@@ -426,7 +426,7 @@ export default async function handler(req, res) {
         .order("created_at", { ascending: false })
     );
 
-    const createdToday = queue.some((r) => r.created_at && ymdK(r.created_at) === today);
+    const createdToday = queue.some((r) => r.created_at && ymdK(r.created_at) === today && !/TEST/.test(String(r.batch_label || "")));
     const wantBatch = force || (!createdToday && hourK(now) >= startHour);
 
     // ---------- 1. Gmail health: only verify who looks suspicious (or everyone when making a batch) ----------
@@ -473,7 +473,7 @@ export default async function handler(req, res) {
       let items = plan.items;
       if (limitN) items = items.slice(0, limitN);
       if (items.length) {
-        const built = buildRows(items, now);
+        const built = buildRows(items, now, !!limitN);
         fixed = built.fixed;
         for (let i = 0; i < built.rows.length; i += 200) {
           const { error } = await sb.from("outreach_queue").insert(built.rows.slice(i, i + 200));
