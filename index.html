@@ -1219,7 +1219,7 @@ async function prepareOutreachGroups(){
 
     const alreadyHandled=new Set(
       oQueue
-        .filter(r=>!r.is_reminder&&["sent","pending","replied"].includes(r.status))
+        .filter(r=>!r.is_reminder)
         .map(r=>String(r.recipient_email||"").trim().toLowerCase())
     );
 
@@ -1479,9 +1479,25 @@ Z&U Link Building Agency`);
     cursorMs+=55000+Math.floor(Math.random()*10001);
   }
 
-  for(let i=0;i<payload.length;i+=200){const{error}=await sb.from("outreach_queue").insert(payload.slice(i,i+200));if(error){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}}
+  let inserted=0, skippedDup=0;
+  const isDup=e=>e&&(e.code==="23505"||/duplicate key|unique constraint/i.test(e.message||""));
+  for(let i=0;i<payload.length;i+=200){
+    const chunk=payload.slice(i,i+200);
+    const{error}=await sb.from("outreach_queue").insert(chunk);
+    if(!error){inserted+=chunk.length;continue}
+    if(!isDup(error)){$("o-go-btn").disabled=false;return oAlert(error.message,"err")}
+    for(let j=0;j<chunk.length;j+=10){
+      const res=await Promise.all(chunk.slice(j,j+10).map(p=>sb.from("outreach_queue").insert(p)));
+      for(const r of res){
+        if(!r.error)inserted++;
+        else if(isDup(r.error))skippedDup++;
+        else{$("o-go-btn").disabled=false;return oAlert(r.error.message,"err")}
+      }
+    }
+  }
+  if(!inserted){$("o-go-btn").disabled=false;return oAlert("Sab emails pehle se queue me maujood thin (duplicate), koi nayi schedule nahi hui. Load Next Eligible Batch dobara dabayein.","err")}
   $("o-go-btn").disabled=false;$("o-groups-wrap").innerHTML="";$("o-sched-bar").classList.add("h");oGroups=[];oGroupEdits=[];oGroupPage=1;
-  await initOutreach();oAlert(`Success! ${payload.length} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`+(SPAM_LOG.size?`\nSpam-risk words auto-fixed: ${[...SPAM_LOG].join(", ")}`:""),"okm");
+  await initOutreach();oAlert(`Success! ${inserted} groups (1 group = 1 unique subject & mail) scheduled — 55-65s gap, auto Gmail quota rotation aur same-day domain lock ke saath.`+(skippedDup?` (${skippedDup} email pehle se maujood thi, skip ki gayi)`:"")+(SPAM_LOG.size?`\nSpam-risk words auto-fixed: ${[...SPAM_LOG].join(", ")}`:""),"okm");
 }
 
 function renderOutreachLogs(){
