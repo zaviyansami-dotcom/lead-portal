@@ -9,9 +9,9 @@ const BOUNCE_FROM = /mailer-daemon|postmaster/i;
 const BOUNCE_SUBJ = /delivery status notification|undeliverable|delivery (has )?failed|delivery failure|returned mail|mail delivery (failed|subsystem)|message not delivered|couldn.?t be delivered|wasn.?t delivered/i;
 const PERMANENT = /(^|\D)5\.1\.[0-9](\D|$)|5\.4\.1|address not found|couldn.?t be found|user unknown|unknown user|no such user|does not exist|doesn.?t exist|recipient (address )?rejected|invalid (recipient|address)|domain (name )?not found|unable to receive mail|mailbox (not found|unavailable)|nxdomain/i;
 const SOFT = /mailbox full|over quota|quota exceeded|out of storage/i;
-const AUTO_SUBJ = /automatic reply|auto.?reply|autoreply|out of (the )?office|vacation|away from (the )?office|on leave|do not reply|undeliverable/i;
+const AUTO_SUBJ = /automatic reply|auto.?reply|autoreply|out of (the )?office|vacation|away from (the )?office|on leave|do not reply|undeliverable|\bticket\b|case\s*#?\s*\d+|request (received|logged)|we.?ve received your|received your (message|e-?mail|request|enquiry|inquiry)|thanks? for contacting/i;
 const AUTO_LOCAL = /no.?reply|do.?not.?reply|donotreply|mailer-daemon|postmaster|auto.?reply|auto.?respond|bounce/i;
-const AUTO_BODY = /this is an automated|automated (message|response|reply)|auto-?generated|automatically generated|do not reply to this (e-?mail|message)|this is an automatic|i am (currently )?(out of (the )?office|away)|auto-?responder|this inbox is (monitored|not monitored)|this (mailbox|inbox|address) is not monitored/i;
+const AUTO_BODY = /this is an automated|automated (message|response|reply)|auto-?generated|automatically generated|do not reply to this (e-?mail|message)|this is an automatic|i am (currently )?(out of (the )?office|away)|auto-?responder|this inbox is (monitored|not monitored)|this (mailbox|inbox|address) is not monitored|within \d+ (working|business) days|awaiting a reply|marked as awaiting|ticket (id|number|#)|case (id|number|#)|reference (id|number|#)|has been (received|logged|created)|we have received your (message|e-?mail|request|enquiry|inquiry)|monitored for (media|press)|(will|we.?ll) (get back|respond|be back) to you (within|as soon)/i;
 const AUTO_HDR = [/^auto-submitted:\s*(?!no\b)\S+/im, /^x-autoreply:/im, /^x-autorespond:/im, /^precedence:\s*(auto_reply|junk)/im];
 const EMAIL_RE = /[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/gi;
 
@@ -149,16 +149,18 @@ export default async function handler(req, res) {
     for (const sender of active) {
       const { data: sentRows, error: rErr } = await sb
         .from("outreach_queue")
-        .select("id,domain,recipient_email,sender_email,status,sent_at,is_reminder")
+        .select("id,domain,recipient_email,sender_email,status,sent_at,is_reminder,error_msg")
         .eq("sender_email", sender.email)
         .eq("status", "sent")
         .limit(5000);
       if (rErr) throw rErr;
-      if (!sentRows?.length) continue;
+      // rows the owner marked "Ignored" (auto-reply) are never re-marked as replied
+      const scanRows = (sentRows || []).filter((r) => !/ignored/i.test(String(r.error_msg || "")));
+      if (!scanRows.length) continue;
 
       let scan;
       try {
-        scan = await scanInbox(sender, sentRows);
+        scan = await scanInbox(sender, scanRows);
       } catch (e) {
         out.warning = `${sender.email}: Gmail IMAP login/check fail (${e?.message || e})`;
         continue;
