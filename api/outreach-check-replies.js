@@ -9,7 +9,10 @@ const BOUNCE_FROM = /mailer-daemon|postmaster/i;
 const BOUNCE_SUBJ = /delivery status notification|undeliverable|delivery (has )?failed|delivery failure|returned mail|mail delivery (failed|subsystem)|message not delivered|couldn.?t be delivered|wasn.?t delivered/i;
 const PERMANENT = /(^|\D)5\.1\.[0-9](\D|$)|5\.4\.1|address not found|couldn.?t be found|user unknown|unknown user|no such user|does not exist|doesn.?t exist|recipient (address )?rejected|invalid (recipient|address)|domain (name )?not found|unable to receive mail|mailbox (not found|unavailable)|nxdomain/i;
 const SOFT = /mailbox full|over quota|quota exceeded|out of storage/i;
-const AUTO_SUBJ = /automatic reply|auto.?reply|autoreply|out of office|vacation|away from (the )?office/i;
+const AUTO_SUBJ = /automatic reply|auto.?reply|autoreply|out of (the )?office|vacation|away from (the )?office|on leave|do not reply|undeliverable/i;
+const AUTO_LOCAL = /no.?reply|do.?not.?reply|donotreply|mailer-daemon|postmaster|auto.?reply|auto.?respond|bounce/i;
+const AUTO_BODY = /this is an automated|automated (message|response|reply)|auto-?generated|automatically generated|do not reply to this (e-?mail|message)|this is an automatic|i am (currently )?(out of (the )?office|away)|auto-?responder|this inbox is (monitored|not monitored)|this (mailbox|inbox|address) is not monitored/i;
+const AUTO_HDR = [/^auto-submitted:\s*(?!no\b)\S+/im, /^x-autoreply:/im, /^x-autorespond:/im, /^precedence:\s*(auto_reply|junk)/im];
 const EMAIL_RE = /[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/gi;
 
 function decodeQP(s) {
@@ -44,8 +47,17 @@ export function analyzeBounce(rawSource, knownRecipients) {
 
 export function classifyMessage({ from, subject, autoHeader }) {
   const isBounce = BOUNCE_FROM.test(from || "") || BOUNCE_SUBJ.test(subject || "");
-  const isAuto = AUTO_SUBJ.test(subject || "") || /auto-(replied|generated)|auto-notified/i.test(autoHeader || "");
+  const local = String(from || "").split("@")[0];
+  const isAuto =
+    AUTO_SUBJ.test(subject || "") ||
+    AUTO_LOCAL.test(local) ||
+    AUTO_HDR.some((re) => re.test(autoHeader || ""));
   return { isBounce, isAuto };
+}
+
+export function bodyLooksAutomated(rawSource) {
+  const text = mimeText(String(rawSource || "")).slice(0, 8000);
+  return AUTO_BODY.test(text);
 }
 
 async function scanInbox(sender, sentRows) {
@@ -72,7 +84,7 @@ async function scanInbox(sender, sentRows) {
     const recent = uids.slice(-250);
     const metas = [];
     if (recent.length) {
-      for await (const msg of client.fetch(recent, { uid: true, envelope: true, headers: ["auto-submitted", "x-autoreply"] }, { uid: true })) {
+      for await (const msg of client.fetch(recent, { uid: true, envelope: true, headers: ["auto-submitted", "x-autoreply", "x-autorespond", "precedence"] }, { uid: true })) {
         metas.push({
           uid: msg.uid,
           from: msg.envelope?.from?.[0]?.address?.toLowerCase() || "",
@@ -85,6 +97,7 @@ async function scanInbox(sender, sentRows) {
     result.scanned = metas.length;
 
     const bounceUids = [];
+    const candidates = [];
     for (const m of metas) {
       const c = classifyMessage(m);
       if (c.isBounce) { bounceUids.push(m.uid); continue; }
@@ -92,7 +105,14 @@ async function scanInbox(sender, sentRows) {
       if (!row && /^\s*(re|aw|sv|rv)\s*:/i.test(m.subject)) row = domains.get((m.from.split("@")[1] || ""));
       if (!row || !m.date) continue;
       if (row.sent_at && m.date < new Date(row.sent_at)) continue;
-      result.replies.push({ row, auto: c.isAuto, date: m.date });
+      if (c.isAuto) continue; // automatic replies are ignored completely
+      candidates.push({ uid: m.uid, row, date: m.date });
+    }
+
+    for (const cand of candidates.slice(-40)) {
+      const one = await client.fetchOne(cand.uid, { source: true }, { uid: true });
+      if (one?.source && bodyLooksAutomated(one.source.toString("utf8"))) continue;
+      result.replies.push({ row: cand.row, auto: false, date: cand.date });
     }
 
     for (const uid of bounceUids.slice(-60)) {
@@ -152,8 +172,8 @@ export default async function handler(req, res) {
         for (const row of sameRecipient) {
           if (doneIds.has(row.id)) continue;
           doneIds.add(row.id);
+          if (r.auto) continue;
           const upd = { status: "replied", replied_at: r.date.toISOString() };
-          if (r.auto) upd.error_msg = "Auto-reply";
           const { error } = await sb.from("outreach_queue").update(upd).eq("id", row.id).eq("status", "sent");
           if (!error) out.repliesFound++;
         }
