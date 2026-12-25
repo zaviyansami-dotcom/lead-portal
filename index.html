@@ -1056,7 +1056,7 @@ async function initOutreach(){
   oSenders=snd.data||[];
   oTemplates=(tpl.data||[]).map(t=>({...t,subject:cleanPitchText(t.subject||t.title),body:cleanPitchText(t.body)}));
   oBlacklist=new Set((bl.data||[]).map(x=>cDom(x.domain)));
-  const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows;
+  const summary=getAgencySummary(sites);oSites=summary.validRows;syncedSitesCount=summary.sitesCount;syncedEmailsCount=summary.emailsCount;oQueue=qRows.map(normQ);
 
   const prev=$("o-sender").value;
   const activeList=oSenders.filter(s=>s.active!==false);
@@ -1162,6 +1162,7 @@ async function syncRepliesNow(){
 }
 
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
+const normQ=r=>(r.status==="replied"&&!isHumanReplyRow(r))?{...r,status:"sent"}:r;
 
 function findDue10DayReminders(schedDate){
   const tenDaysMs=10*86400000, nowMs=new Date(schedDate+"T23:59:59").getTime();
@@ -1201,6 +1202,7 @@ async function prepareOutreachGroups(){
     if(mode==="reminder"){
       await fetchWithTimeout("/api/outreach-check-replies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sender_email:orderedSenders[0].email})},4000).catch(()=>null);
       oQueue=await allRows(()=>sb.from("outreach_queue").select("id,sender_email,domain,recipient_email,batch_label,group_no,subject,is_reminder,scheduled_at,sent_at,replied_at,status,error_msg,created_at").order("created_at",{ascending:false}));
+      oQueue=oQueue.map(normQ);
     }
 
     const schedDate=($("o-start").value||localYMD()).slice(0,10), remainingBySender=new Map();
@@ -1511,7 +1513,7 @@ function renderOutreachLogs(){
   }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
-async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString()}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
+async function markManualReply(id,domain){await sb.from("outreach_queue").update({status:"replied",replied_at:new Date().toISOString(),error_msg:null}).eq("id",id);toast(`Marked Replied (${domain})`);await initOutreach()}
 
 
 
