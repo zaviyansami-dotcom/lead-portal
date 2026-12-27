@@ -216,13 +216,14 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder | 10-Day Reply-Thread Follow-up</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
           <button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button>
           <button class="d" onclick="openBlacklistModal()">Global Blacklist</button>
           <button class="w" onclick="syncRepliesNow()">Check Replies Now</button>
+          <button class="sec" id="b-thread-fu" onclick="threadFollowupsNow()">Thread Follow-ups (10d)</button>
         </div>
       </div>
       <div class="kpis">
@@ -246,7 +247,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div id="o-auto-box" style="margin-top:10px;padding:10px 12px;border:1px dashed var(--l);border-radius:10px">
           <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin:0;color:var(--ink)"><input type="checkbox" id="o-auto-on" style="width:auto" onchange="autoSave()"/> Auto Daily Mode: har naye din khud batch load + schedule (aap ko button nahi dabana)</label>
           <div class="act" style="margin-top:8px">
-            <small>Roz is waqt se (is computer ka time):</small>
+            <small>Roz is waqt se (Karachi time):</small>
             <select id="o-auto-hr" style="width:auto" onchange="autoSave()"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select>
             <button class="sec" onclick="autoRunNow()">Abhi Test Run (asli emails schedule hongi)</button>
           </div>
@@ -457,7 +458,23 @@ const $=id=>document.getElementById(id);
 const hideMod=id=>$(id)?.classList.add("h");
 const escHtml=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const escJs=v=>String(v??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
-const localYMD=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let CLOCK_OFFSET=0;
+const nowMs=()=>Date.now()+CLOCK_OFFSET;
+const KHI_TZ="Asia/Karachi";
+const khiFmt=new Intl.DateTimeFormat("en-GB",{timeZone:KHI_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+const khiParts=d=>{const o={};for(const p of khiFmt.formatToParts(d||new Date(nowMs())))o[p.type]=p.value;return o};
+const localYMD=d=>{const o=khiParts(d);return `${o.year}-${o.month}-${o.day}`};
+const khiHour=d=>Number(khiParts(d).hour);
+const khiInput=ms=>{const o=khiParts(new Date(ms));return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`};
+const khiMs=str=>{const t=String(str||"");return t?Date.parse(t.length<=16?t+":00+05:00":t):NaN};
+async function syncClock(){
+  try{
+    const t0=Date.now();
+    const r=await fetch("/",{method:"HEAD",cache:"no-store"});
+    const dh=r.headers.get("date");
+    if(dh){const t1=Date.now();CLOCK_OFFSET=new Date(dh).getTime()-(t0+t1)/2}
+  }catch{}
+}
 const capWords=s=>String(s||"").trim().replace(/\s+/g," ").replace(/\b([a-z])/gi,m=>m.toUpperCase());
 const canonName=s=>{const c=String(s||"").trim().replace(/\s+/g," ").toLowerCase();return !c?"":(c==="hassan"||c.startsWith("hassan "))?"Hassan":capWords(c)};
 const sameMember=(a,b)=>canonName(a).toLowerCase()===canonName(b).toLowerCase();
@@ -787,15 +804,15 @@ function applyAdminVis(){
 
 function renderZone(monthCount){
   if(!isHassan)return;
-  const now=new Date(), y=now.getFullYear(), mo=now.getMonth(), daysInMo=new Date(y,mo+1,0).getDate(), dayNow=now.getDate();
+  const now=new Date(nowMs()), kp=khiParts(now), y=Number(kp.year), mo=Number(kp.month)-1, daysInMo=new Date(Date.UTC(y,mo+1,0)).getUTCDate(), dayNow=Number(kp.day);
   let totalWd=0, doneWd=0, remWd=0;
   for(let d=1;d<=daysInMo;d++)if(new Date(y,mo,d).getDay()!==0){totalWd++;if(d<=dayNow)doneWd++;else remWd++}
   const exp=Math.round((TARGET_10K/Math.max(1,totalWd))*Math.max(1,doneWd));
   const pacePct=(monthCount/Math.max(1,exp))*100, remSites=Math.max(0,TARGET_10K-monthCount);
-  const reqPace=Math.ceil(remSites/Math.max(1,remWd+(now.getDay()!==0?1:0)));
+  const reqPace=Math.ceil(remSites/Math.max(1,remWd+(new Date(Date.UTC(y,mo,dayNow)).getUTCDay()!==0?1:0)));
   const col=pacePct>=80?"#16a34a":pacePct>=50?"#eab308":pacePct>=25?"#f97316":"#dc2626";
 
-  $("z-title").innerText=`Monthly Target (${capWords(now.toLocaleDateString("en-GB",{month:"long",year:"numeric"}))}): 10,000 Sites (Sundays Off)`;
+  $("z-title").innerText=`Monthly Target (${capWords(now.toLocaleDateString("en-GB",{month:"long",year:"numeric",timeZone:KHI_TZ}))}): 10,000 Sites (Sundays Off)`;
   $("z-badge").innerText=`${pacePct.toFixed(1)}% Pace`;$("z-badge").style.color=col;
   $("z-done").innerText=`Completed: ${monthCount.toLocaleString()} Sites`;$("z-rem").innerText=`Remaining: ${remSites.toLocaleString()} Sites`;
   $("z-bar").style.width=`${Math.min(100,Math.max(2,pacePct))}%`;$("z-bar").style.background=col;
@@ -829,11 +846,12 @@ async function loadMems(){
 
 async function stats(){
   applyAdminVis();
-  const n=new Date(), y=n.getFullYear(), m=String(n.getMonth()+1).padStart(2,"0"), d=String(n.getDate()).padStart(2,"0");
-  const ts=new Date(`${y}-${m}-${d}T00:00:00`).toISOString(), te=new Date(`${y}-${m}-${d}T23:59:59.999`).toISOString();
-  const ms=new Date(y,n.getMonth(),1).toISOString(), me=new Date(y,n.getMonth()+1,0,23,59,59,999).toISOString();
+  const n=new Date(nowMs()), kp=khiParts(n), y=kp.year, m=kp.month, d=kp.day;
+  const ts=new Date(`${y}-${m}-${d}T00:00:00+05:00`).toISOString(), te=new Date(`${y}-${m}-${d}T23:59:59.999+05:00`).toISOString();
+  const lastDay=String(new Date(Date.UTC(Number(y),Number(m),0)).getUTCDate()).padStart(2,"0");
+  const ms=new Date(`${y}-${m}-01T00:00:00+05:00`).toISOString(), me=new Date(`${y}-${m}-${lastDay}T23:59:59.999+05:00`).toISOString();
 
-  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric"}))})`;
+  $("l-td").innerText=`Today (${d}/${m}/${y})`;$("l-mo").innerText=`Month (${capWords(n.toLocaleDateString("en-GB",{month:"short",year:"numeric",timeZone:KHI_TZ}))})`;
   const moRows=await allRows(()=>sb.from("sites").select("added_by,created_at").gte("created_at",ms).lte("created_at",me));
   const mine=moRows.filter(r=>sameMember(r.added_by,hnd()));
   const sum=l=>`${l.length} Sites = Rs. ${fmtRs(l.reduce((a,r)=>a+rate(r.created_at),0))}`;
@@ -989,7 +1007,7 @@ function render(){
 
   $("tb").innerHTML=slice.map((r,i)=>{
     const actBtns=canEditRow(r)?`<div class="act"><button class="w" onclick="openEdit('${escJs(r.id)}')">Edit</button>${admin?`<button class="d" onclick="del('${escJs(r.id)}')">Del</button>`:""}</div>`:`<span style="color:var(--m);font-size:12px">-</span>`;
-    return `<tr><td>${start+i+1}</td><td>${escHtml(new Date(r.created_at).toLocaleString("en-GB"))}</td>${admin?`<td>${escHtml(canonName(r.added_by))}</td>`:""}<td><span class="chip" onclick="cp('${escJs(r.domain)}','Domain')">${escHtml(r.domain)}</span></td><td>${renderEmailChips(r.id,getRowEmails(r),onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
+    return `<tr><td>${start+i+1}</td><td>${escHtml(new Date(r.created_at).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false}))}</td>${admin?`<td>${escHtml(canonName(r.added_by))}</td>`:""}<td><span class="chip" onclick="cp('${escJs(r.domain)}','Domain')">${escHtml(r.domain)}</span></td><td>${renderEmailChips(r.id,getRowEmails(r),onlyActive?"act-ok":"")}</td><td>${chips(cPh(r.phones).split(", ").filter(Boolean),"Phone")}</td><td>${actBtns}</td></tr>`;
   }).join("")||`<tr><td colspan="7">No Records.</td></tr>`;
 
   $("pg-num").innerText=`Page ${page} / ${totalPages}`;
@@ -999,7 +1017,7 @@ function render(){
 
 function xl(){
   if(!admin||!vRows.length)return;
-  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB"),Member:canonName(r.added_by),Domain:r.domain,Emails:getRowEmails(r).join(", "),Contacts:cPh(r.phones)})));
+  const ws=XLSX.utils.json_to_sheet(vRows.map((r,i)=>({"#":i+1,Date:new Date(r.created_at).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false}),Member:canonName(r.added_by),Domain:r.domain,Emails:getRowEmails(r).join(", "),Contacts:cPh(r.phones)})));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sites");XLSX.writeFile(wb,`ZU_${localYMD()}.xlsx`);
 }
 
@@ -1030,8 +1048,8 @@ async function initOutreach(){
   if(!canAccessOutreach())return;
   autoLoadUi();
   const now=new Date();now.setMinutes(now.getMinutes()+2);
-  if(!$("o-start").value)$("o-start").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  if(!$("o-blabel").value)$("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")}`;
+  if(!$("o-start").value)$("o-start").value=khiInput(nowMs());
+  if(!$("o-blabel").value)$("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB",{timeZone:KHI_TZ})}`;
 
   const[snd,tpl,bl,sites,qRows]=await Promise.all([
     sb.from("outreach_senders").select("*").order("created_at",{ascending:true}),
@@ -1149,6 +1167,25 @@ async function syncRepliesNow(){
   oAlert(`Inbox Checked: ${rep} Replies, ${bnc} Bounces (Address Not Found), ${rem} Emails Sheet Se Hata Di Gayin.`+(warn.length?` Dikkat: ${warn.join(" | ")}`:""),warn.length?"wrn":"okm");
 }
 
+async function threadFollowupsNow(){
+  if(!canAccessOutreach())return;
+  const btn=$("b-thread-fu");btn.disabled=true;
+  const post=(payload,ms)=>fetchWithTimeout("/api/outreach-thread-followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},ms).then(x=>x.json());
+  try{
+    toast("Reply threads scan ho rahe hain...");
+    const p=await post({dry_run:true},40000);
+    if(!p?.ok)return oAlert(p?.error||"Backend /api/outreach-thread-followup reachable nahi.","err");
+    if(p.warning)return oAlert(p.warning,"wrn");
+    if(!p.due?.length)return oAlert(`Abhi koi thread due nahi (${p.scanned||0} sent mails scan hui).`+(p.errors?.length?`\nErrors: ${p.errors.join(" | ")}`:""),p.errors?.length?"wrn":"okm");
+    const lines=p.due.map(d=>`- ${d.to} | "${d.subject}" | meri last reply ${d.daysSince} din pehle`).join("\n");
+    if(!confirm(`${p.due.length} thread(s) me 10+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
+    toast("Follow-ups bhej raha hoon...");
+    const r=await post({},55000);
+    oAlert(r?.ok?`Thread Follow-ups: ${r.sent||0} sent, ${r.skipped||0} skipped.`+(r.errors?.length?`\nErrors: ${r.errors.join(" | ")}`:""):(r?.error||"Send fail"),r?.ok&&!r.errors?.length?"okm":"wrn");
+  }catch{oAlert("Thread follow-up request timeout ho gayi. Dobara try karein.","err")}
+  finally{btn.disabled=false}
+}
+
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
 const normQ=r=>(r.status==="replied"&&!isHumanReplyRow(r))?{...r,status:"sent"}:r;
 
@@ -1197,7 +1234,7 @@ async function prepareOutreachGroups(){
     let totalRemainingCap=0;
     for(const s of orderedSenders){
       const w=getWarmupInfo(s);
-      const used=oQueue.filter(r=>r.sender_email===s.email&&["sent","pending"].includes(r.status)&&(r.scheduled_at||"").startsWith(schedDate)).length;
+      const used=oQueue.filter(r=>r.sender_email===s.email&&["sent","pending"].includes(r.status)&&r.scheduled_at&&localYMD(new Date(r.scheduled_at))===schedDate).length;
       const rem=Math.max(0,w.cap-used);
       remainingBySender.set(s.email,rem);
       totalRemainingCap+=rem;
@@ -1431,7 +1468,7 @@ function applySavedTemplate(idx,val){
 async function scheduleAllGroups(){
   SPAM_LOG.clear();
   ensureGroupEdits();
-  const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB")}`, startVal=$("o-start").value;
+  const batchLabel=$("o-blabel").value.trim()||`Batch ${new Date().toLocaleDateString("en-GB",{timeZone:KHI_TZ})}`, startVal=$("o-start").value;
   if(!startVal||!oGroups.length)return;
 
   for(let i=0;i<oGroups.length;i++){
@@ -1444,7 +1481,7 @@ async function scheduleAllGroups(){
 
   $("o-go-btn").disabled=true;
 
-  let cursorMs=new Date(startVal).getTime();if(Number.isNaN(cursorMs))cursorMs=Date.now()+60000;
+  let cursorMs=khiMs(startVal);if(Number.isNaN(cursorMs))cursorMs=nowMs()+60000;
   const payload=[];
   for(let i=0;i<oGroups.length;i++){
     const item=oGroups[i].emails[0];
@@ -1497,7 +1534,7 @@ function renderOutreachLogs(){
 
   $("o-tb").innerHTML=list.map(r=>{
     const safeEmJs=escJs(r.recipient_email), safeDomJs=escJs(r.domain);
-    return `<tr><td>${escHtml(r.sender_email)}</td><td><strong>${escHtml(r.domain)}</strong></td><td><span class="chip" onclick="cp('${safeEmJs}','Email')">${escHtml(r.recipient_email)}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${escJs(r.id)}','${safeEmJs}')">&times;</button></span></td><td>${escHtml(r.batch_label||"-")} (G${escHtml(r.group_no||1)})</td><td>${badge(r.status)}${r.is_reminder?' <span class="badge b-lock">10d Reminder</span>':""}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${escHtml(r.error_msg)}</div>`:""}</td><td>${escHtml(new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB"))}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${escJs(r.id)}','${safeDomJs}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${safeDomJs}')">Blacklist</button></div></td></tr>`;
+    return `<tr><td>${escHtml(r.sender_email)}</td><td><strong>${escHtml(r.domain)}</strong></td><td><span class="chip" onclick="cp('${safeEmJs}','Email')">${escHtml(r.recipient_email)}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${escJs(r.id)}','${safeEmJs}')">&times;</button></span></td><td>${escHtml(r.batch_label||"-")} (G${escHtml(r.group_no||1)})</td><td>${badge(r.status)}${r.is_reminder?' <span class="badge b-lock">10d Reminder</span>':""}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${escHtml(r.error_msg)}</div>`:""}</td><td>${escHtml(new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false}))}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${escJs(r.id)}','${safeDomJs}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${safeDomJs}')">Blacklist</button></div></td></tr>`;
   }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
@@ -1508,12 +1545,12 @@ async function markManualReply(id,domain){await sb.from("outreach_queue").update
 async function reschedulePending(){
   const v=$("o-resched")?.value;
   if(!v)return oAlert("Pehle naya date aur time chunein.","err");
-  let cursor=new Date(v).getTime();
-  if(Number.isNaN(cursor)||cursor<=Date.now()+60000)return oAlert("Naya time aane wale waqt ka hona chahiye (kam az kam 1 minute baad).","err");
+  let cursor=khiMs(v);
+  if(Number.isNaN(cursor)||cursor<=nowMs()+60000)return oAlert("Naya time aane wale waqt ka hona chahiye (kam az kam 1 minute baad).","err");
   const{data,error}=await sb.from("outreach_queue").select("id,scheduled_at").eq("status","pending").order("scheduled_at",{ascending:true}).limit(5000);
   if(error)return oAlert(error.message,"err");
   if(!data?.length)return oAlert("Abhi koi Scheduled (pending) email nahi hai.","wrn");
-  if(!confirm(`${data.length} Scheduled emails ko ${new Date(v).toLocaleString("en-GB")} se shuru hone ke liye shift karein?`))return;
+  if(!confirm(`${data.length} Scheduled emails ko ${new Date(khiMs(v)).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false})} se shuru hone ke liye shift karein?`))return;
   const plan=data.map(r=>{const t=new Date(cursor).toISOString();cursor+=55000+Math.floor(Math.random()*10001);return{id:r.id,t}});
   let done=0;
   for(let i=0;i<plan.length;i+=10){
@@ -1524,12 +1561,12 @@ async function reschedulePending(){
     done+=chunk.length;
   }
   await initOutreach();
-  oAlert(`${done} emails shift ho gayin. Ab ye ${new Date(v).toLocaleString("en-GB")} se pehle nahi jayengi.`,"okm");
+  oAlert(`${done} emails shift ho gayin. Ab ye ${new Date(khiMs(v)).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false})} se pehle nahi jayengi.`,"okm");
 }
 
 const AUTO_KEY="zu_auto_cfg_v1";
 let autoBusy=false, autoTries=0;
-function autoCfg(){try{return{on:false,hr:2,done:"",...JSON.parse(localStorage.getItem(AUTO_KEY)||"{}")}}catch{return{on:false,hr:2,done:""}}}
+function autoCfg(){try{return{on:false,hr:19,done:"",...JSON.parse(localStorage.getItem(AUTO_KEY)||"{}")}}catch{return{on:false,hr:19,done:""}}}
 function autoStore(c){try{localStorage.setItem(AUTO_KEY,JSON.stringify(c))}catch{}}
 function autoStatus(t){if($("o-auto-st"))$("o-auto-st").innerText=t}
 function autoLoadUi(){
@@ -1562,9 +1599,9 @@ async function autoRun(force){
       autoStatus(`${today}: aaj ka batch pehle hi schedule ho chuka hai, auto ne dobara nahi chalaya.`);
       return;
     }
-    const st=new Date(Date.now()+2*60000);
-    $("o-start").value=new Date(st.getTime()-st.getTimezoneOffset()*60000).toISOString().slice(0,16);
-    $("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB")} (Auto)`;
+    const st=new Date(nowMs()+2*60000);
+    $("o-start").value=khiInput(st.getTime());
+    $("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB",{timeZone:KHI_TZ})} (Auto)`;
     await prepareOutreachGroups();
     if(!oGroups.length){
       c.done=today;autoStore(c);
@@ -1580,7 +1617,7 @@ async function autoRun(force){
       return;
     }
     autoTries=0;c.done=today;autoStore(c);
-    autoStatus(`${today} ${new Date().toLocaleTimeString("en-GB").slice(0,5)}: ${n} emails khud schedule ho gayin.`);
+    autoStatus(`${today} ${new Date().toLocaleTimeString("en-GB",{timeZone:KHI_TZ}).slice(0,5)}: ${n} emails khud schedule ho gayin.`);
   }catch(e){
     autoStatus("Auto error: "+(e?.message||e));
   }finally{
@@ -1590,12 +1627,16 @@ async function autoRun(force){
 async function autoTick(){
   const c=autoCfg();
   if(!c.on||autoBusy||!u||!canAccessOutreach())return;
-  const now=new Date();
-  if(c.done===localYMD(now)||now.getHours()<c.hr)return;
+  const now=new Date(nowMs());
+  if(c.done===localYMD(now)||khiHour(now)<c.hr)return;
   if(autoTries>=3)return;
   await autoRun(false);
 }
 setInterval(autoTick,60000);
+const khiClockFmt=new Intl.DateTimeFormat("en-GB",{timeZone:KHI_TZ,weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+function tickClock(){const el=document.getElementById("khi-clock");if(el)el.innerText="Karachi (PKT): "+khiClockFmt.format(new Date(nowMs()))}
+setInterval(tickClock,1000);tickClock();
+syncClock().then(()=>{tickClock();setInterval(syncClock,600000)});
 
 setInterval(()=>{
   if(canAccessOutreach()&&(activeTab==="out"?oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date()):autoCfg().on)){
@@ -1603,5 +1644,6 @@ setInterval(()=>{
   }
 },30000);
 </script>
+<div id="khi-clock" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,.9);color:#e2e8f0;padding:5px 11px;border-radius:999px;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none">Karachi: --</div>
 </body>
 </html>
