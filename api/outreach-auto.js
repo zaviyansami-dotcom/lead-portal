@@ -412,6 +412,7 @@ export default async function handler(req, res) {
   const today = ymdK(now);
   const force = String(req.query?.force || "") === "1";
   const limitN = Math.max(0, Number(req.query?.limit || 0)) || 0; // test mode: ?limit=5
+  const dry = String(req.query?.dry || "") === "1"; // ?dry=1 : only SHOW the plan, change nothing
   const startHour = Number(process.env.AUTO_HOUR ?? 19);
   const report = { ok: true, today, steps: [] };
 
@@ -428,7 +429,7 @@ export default async function handler(req, res) {
     );
 
     const createdToday = queue.some((r) => r.created_at && ymdK(r.created_at) === today && !/TEST/.test(String(r.batch_label || "")));
-    const wantBatch = force || (!createdToday && hourK(now) >= startHour);
+    const wantBatch = force || dry || (!createdToday && hourK(now) >= startHour);
 
     // ---------- 1. Gmail health: only verify who looks suspicious (or everyone when making a batch) ----------
     const suspicious = new Set(
@@ -464,6 +465,16 @@ export default async function handler(req, res) {
       report.reason = plan.reason;
       deferred = plan.deferredDomains;
 
+      if (dry) {
+        return res.status(200).json({
+          ...report, dryRun: true, wouldSchedule: plan.items.length, reminders: plan.remindersPlanned,
+          deadEmails: plan.deadEmails.length, deferredDomains: plan.deferredDomains, reason: plan.reason,
+          perGmail: plan.items.reduce((a, x) => ((a[x.sender_email] = (a[x.sender_email] || 0) + 1), a), {}),
+          sample: plan.items.slice(0, 8).map((x) => ({ domain: x.domain, to: x.email, from: x.sender_email, reminder: x.is_reminder })),
+          note: "DRY RUN: kuch save ya send nahi hua.",
+        });
+      }
+
       if (plan.deadEmails.length) {
         deadFound = plan.deadEmails.length;
         await sb.from("bad_emails").upsert(
@@ -496,7 +507,7 @@ export default async function handler(req, res) {
 
     // ---------- 3. Move stuck mails of broken Gmails to healthy ones ----------
     let moved = 0;
-    if (failed.length) {
+    if (failed.length && !dry) {
       const failedSet = new Set(failed.map((s) => s.email));
       const stuck = queue.filter((r) => r.status === "pending" && failedSet.has(r.sender_email));
       const load = new Map(healthy.map((s) => {
