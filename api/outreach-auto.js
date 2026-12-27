@@ -210,7 +210,8 @@ const isHumanReplyRow = (row) =>
  * Pure planner: decides who gets which email today. No network except dnsStatus().
  * dnsStatus(host) -> true (live) | false (definitely dead) | null (unknown, try later)
  */
-export async function planBatch({ senders, queue, blacklist, badEmails, loadSites, dnsStatus, now = new Date(), maxPages = 12 }) {
+export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails, loadSites, dnsStatus, now = new Date(), maxPages = 12 }) {
+  const queue = rawQueue.map((r) => (r.status === "replied" && !isHumanReplyRow(r) ? { ...r, status: "sent" } : r));
   const today = ymdK(now);
   const out = { items: [], deadEmails: [], deferredDomains: 0, remindersPlanned: 0 };
 
@@ -230,7 +231,7 @@ export async function planBatch({ senders, queue, blacklist, badEmails, loadSite
 
   const handled = new Set(
     queue
-      .filter((r) => !r.is_reminder && ["sent", "pending", "replied", "bounced"].includes(r.status))
+      .filter((r) => !r.is_reminder)
       .map((r) => String(r.recipient_email || "").trim().toLowerCase())
   );
   const repliedDomains = new Set(queue.filter(isHumanReplyRow).map((r) => cDom(r.domain)));
@@ -475,11 +476,21 @@ export default async function handler(req, res) {
       if (items.length) {
         const built = buildRows(items, now, !!limitN);
         fixed = built.fixed;
+        const isDup = (e) => e && (e.code === "23505" || /duplicate key|unique constraint/i.test(e.message || ""));
+        let inserted = 0;
         for (let i = 0; i < built.rows.length; i += 200) {
-          const { error } = await sb.from("outreach_queue").insert(built.rows.slice(i, i + 200));
-          if (error) throw error;
+          const chunk = built.rows.slice(i, i + 200);
+          const { error } = await sb.from("outreach_queue").insert(chunk);
+          if (!error) { inserted += chunk.length; continue; }
+          if (!isDup(error)) throw error;
+          // a duplicate inside the chunk: insert one by one, skip the duplicates only
+          for (const row of chunk) {
+            const r1 = await sb.from("outreach_queue").insert(row);
+            if (!r1.error) inserted++;
+            else if (!isDup(r1.error)) throw r1.error;
+          }
         }
-        planned = built.rows.length;
+        planned = inserted;
       }
     }
 
