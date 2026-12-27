@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { ImapFlow } from "imapflow";
+import nodemailer from "nodemailer";
 
 export const config = { maxDuration: 30 };
 
@@ -60,6 +61,131 @@ export function bodyLooksAutomated(rawSource) {
   return AUTO_BODY.test(text);
 }
 
+/* ===================== understanding a human reply ===================== */
+function stripHtml(h) {
+  return String(h || "").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+}
+
+// Returns the text/plain part (falls back to stripped html).
+export function plainText(raw, depth = 0) {
+  const m = String(raw || "").match(/\r?\n\r?\n/);
+  if (!m) return String(raw || "");
+  const head = raw.slice(0, m.index);
+  const body = raw.slice(m.index + m[0].length);
+  const ctype = (/content-type:\s*([^;\r\n]+)/i.exec(head)?.[1] || "text/plain").trim().toLowerCase();
+  const boundary = /boundary="?([^"\r\n;]+)"?/i.exec(head)?.[1];
+  if (boundary && depth < 5) {
+    const parts = body.split("--" + boundary).map((p) => p.replace(/^\r?\n/, "")).filter((p) => /\r?\n\r?\n/.test(p));
+    let html = "";
+    for (const p of parts) {
+      const t = plainText(p, depth + 1);
+      const pc = (/content-type:\s*([^;\r\n]+)/i.exec(p.split(/\r?\n\r?\n/)[0])?.[1] || "").toLowerCase();
+      if (pc.includes("text/plain") && t.trim()) return t;
+      if (pc.includes("multipart") && t.trim()) return t;
+      if (pc.includes("text/html")) html = t;
+    }
+    return html;
+  }
+  const enc = (/content-transfer-encoding:\s*(\S+)/i.exec(head)?.[1] || "").toLowerCase();
+  let txt = body;
+  if (enc === "base64") txt = Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf8");
+  else if (enc === "quoted-printable") txt = decodeQP(body);
+  if (ctype.includes("text/html")) return stripHtml(txt);
+  if (ctype.startsWith("text/") || !ctype.includes("/")) return txt;
+  return "";
+}
+
+// Only what the person newly wrote (quoted history removed).
+export function newReplyText(text) {
+  let t = String(text || "").replace(/\r/g, "");
+  const cuts = [/^\s*On .{5,250}wrote:\s*$/im, /^\s*-{2,}\s*Original Message\s*-{2,}/im, /^\s*From:\s.+$/im, /^\s*>/m, /^_{5,}/m];
+  let end = t.length;
+  for (const re of cuts) { const i = t.search(re); if (i >= 0 && i < end) end = i; }
+  return t.slice(0, end).replace(/\s+/g, " ").trim().slice(0, 600);
+}
+
+const STOP_RE = /\b(unsubscribe|remove me|take me off|stop (emailing|sending|contacting|messaging)|do not (email|contact|message)|don'?t (email|contact|message)|not interested|no thanks|no thank you|opt.?out|leave me alone|report(ing)? (you )?(as )?spam)\b/i;
+const YES_RE = /\b(yes|yeah|yep|yup|sure|ok(ay)?|please send|send (it|me|that|the|over)|go ahead|share (it|the)|interested|sounds good|i'?d like|would like)\b/i;
+const HOLD_RE = /\?|\b(not sure|unsure|maybe|price|prices|pricing|cost|rate|rates|how much|how many|what|which|why|who|when|where|call|phone|meeting|budget|contract)\b/i;
+
+// -> "stop" | "yes" | "needs"
+export function classifyReply(text) {
+  const t = String(text || "").trim();
+  if (!t) return "needs";
+  if (STOP_RE.test(t)) return "stop";
+  const words = t.split(/\s+/).length;
+  if (YES_RE.test(t) && !HOLD_RE.test(t) && words <= 60) return "yes";
+  return "needs";
+}
+
+const cleanDom = (s) => String(s || "").trim().toLowerCase().replace(/^www\./, "");
+
+export function sheetReplyText(link) {
+  return `Hi,
+
+Thanks for getting back to me! Here is the Google Sheet with our current guest post and link options. It lists DR, monthly traffic, price and delivery time for each site:
+
+${link}
+
+Tell me which sites you like and I'll share the next steps.
+
+Best,
+Sami Kamal
+Z&U Link Building Agency`;
+}
+
+/**
+ * Does the right thing for ONE human reply. Never throws.
+ * mailer: async ({from,to,subject,text,inReplyTo,references}) => void
+ */
+export async function actOnReply({ sb, sender, rows, reply, mailer, sheetLink }) {
+  const text = reply.text || "";
+  let kind = reply.auto ? "auto" : classifyReply(text);
+  const upd = { status: "replied", replied_at: reply.date.toISOString() };
+  const res = { kind, sent: false };
+
+  if (kind === "auto") {
+    upd.error_msg = "Auto-reply";
+  } else if (kind === "stop") {
+    const domain = cleanDom(reply.row.domain || (reply.row.recipient_email || "").split("@")[1]);
+    upd.error_msg = "Unsubscribed (auto)";
+    if (domain) {
+      await sb.from("outreach_blacklist").upsert({ domain, reason: "Unsubscribed" }, { onConflict: "domain" });
+      const { data: pend } = await sb.from("outreach_queue").select("id,domain").eq("status", "pending").limit(5000);
+      const ids = (pend || []).filter((p) => cleanDom(p.domain) === domain).map((p) => p.id);
+      if (ids.length) await sb.from("outreach_queue").update({ status: "bounced", error_msg: "Unsubscribed (skipped)" }).in("id", ids).eq("status", "pending");
+    }
+  } else if (kind === "yes") {
+    if (!sheetLink) {
+      upd.error_msg = "NEEDS REPLY: send sheet (SHEET_LINK not set)";
+      res.kind = "needs";
+    } else {
+      try {
+        const subj = String(reply.subject || "Guest post options").replace(/^(\s*(re|aw|sv|rv)\s*:\s*)+/i, "");
+        await mailer({
+          from: sender.sender_name ? `"${sender.sender_name}" <${sender.email}>` : sender.email,
+          to: reply.replyTo || reply.from, subject: `Re: ${subj}`, text: sheetReplyText(sheetLink),
+          inReplyTo: reply.messageId || undefined, references: reply.messageId || undefined,
+        });
+        upd.error_msg = "Sheet sent (auto)";
+        res.sent = true;
+      } catch (e) {
+        upd.error_msg = `NEEDS REPLY: auto-send failed (${String(e?.message || e).slice(0, 80)})`;
+        res.kind = "needs";
+      }
+    }
+  } else {
+    upd.error_msg = `NEEDS REPLY: ${text.slice(0, 140)}`;
+  }
+
+  for (const row of rows) {
+    await sb.from("outreach_queue").update(upd).eq("id", row.id).eq("status", "sent");
+  }
+  return res;
+}
+
+
 async function scanInbox(sender, sentRows) {
   const recipients = new Map(); // email -> row
   const domains = new Map(); // domain -> row (earliest)
@@ -90,6 +216,8 @@ async function scanInbox(sender, sentRows) {
           from: msg.envelope?.from?.[0]?.address?.toLowerCase() || "",
           subject: msg.envelope?.subject || "",
           date: msg.envelope?.date ? new Date(msg.envelope.date) : null,
+          messageId: msg.envelope?.messageId || "",
+          replyTo: msg.envelope?.replyTo?.[0]?.address?.toLowerCase() || "",
           autoHeader: msg.headers ? msg.headers.toString() : "",
         });
       }
@@ -106,13 +234,17 @@ async function scanInbox(sender, sentRows) {
       if (!row || !m.date) continue;
       if (row.sent_at && m.date < new Date(row.sent_at)) continue;
       if (c.isAuto) continue; // automatic replies are ignored completely
-      candidates.push({ uid: m.uid, row, date: m.date });
+      candidates.push({ uid: m.uid, row, date: m.date, from: m.from, replyTo: m.replyTo, subject: m.subject, messageId: m.messageId });
     }
 
     for (const cand of candidates.slice(-40)) {
       const one = await client.fetchOne(cand.uid, { source: true }, { uid: true });
-      if (one?.source && bodyLooksAutomated(one.source.toString("utf8"))) continue;
-      result.replies.push({ row: cand.row, auto: false, date: cand.date });
+      const src = one?.source ? one.source.toString("utf8") : "";
+      if (src && bodyLooksAutomated(src)) continue;
+      result.replies.push({
+        row: cand.row, auto: false, date: cand.date, from: cand.from, replyTo: cand.replyTo,
+        subject: cand.subject, messageId: cand.messageId, text: newReplyText(plainText(src)),
+      });
     }
 
     for (const uid of bounceUids.slice(-60)) {
@@ -139,11 +271,13 @@ export default async function handler(req, res) {
   const out = { ok: true, repliesFound: 0, bouncesFound: 0, removedFromSites: 0, scanned: 0 };
   try {
     const wanted = String(req.body?.sender_email || "").trim().toLowerCase();
-    let q = sb.from("outreach_senders").select("email,app_password,active");
+    let q = sb.from("outreach_senders").select("email,app_password,active,sender_name");
     if (wanted) q = q.eq("email", wanted);
     const { data: senders, error: sErr } = await q;
     if (sErr) throw sErr;
-    const active = (senders || []).filter((s) => s.app_password && s.active !== false);
+    let active = (senders || []).filter((s) => s.app_password && s.active !== false).sort((a, b) => a.email.localeCompare(b.email));
+    // cron call without a named Gmail: check ONE Gmail per call, rotating every 10 min (keeps each call fast)
+    if (!wanted && active.length > 1) active = [active[Math.floor(Date.now() / 600000) % active.length]];
     if (!active.length) return res.status(200).json({ ...out, warning: "Koi active Gmail sender nahi mila." });
 
     for (const sender of active) {
@@ -167,18 +301,28 @@ export default async function handler(req, res) {
       }
       out.scanned += scan.scanned;
 
-      // Replies
+      // Replies (understood and, where safe, answered)
       const doneIds = new Set();
+      const needs = [];
+      const sheetLink = process.env.SHEET_LINK || "";
+      const mailer = async (m) => {
+        const tr = nodemailer.createTransport({ service: "gmail", auth: { user: sender.email, pass: sender.app_password }, connectionTimeout: 8000, socketTimeout: 10000 });
+        await tr.sendMail(m);
+      };
       for (const r of scan.replies) {
-        const sameRecipient = sentRows.filter((x) => x.recipient_email?.toLowerCase() === r.row.recipient_email?.toLowerCase());
-        for (const row of sameRecipient) {
-          if (doneIds.has(row.id)) continue;
-          doneIds.add(row.id);
-          if (r.auto) continue;
-          const upd = { status: "replied", replied_at: r.date.toISOString() };
-          const { error } = await sb.from("outreach_queue").update(upd).eq("id", row.id).eq("status", "sent");
-          if (!error) out.repliesFound++;
-        }
+        const sameRecipient = sentRows.filter((x) => x.recipient_email?.toLowerCase() === r.row.recipient_email?.toLowerCase() && !doneIds.has(x.id));
+        if (!sameRecipient.length) continue;
+        sameRecipient.forEach((x) => doneIds.add(x.id));
+        const act = await actOnReply({ sb, sender, rows: sameRecipient, reply: r, mailer, sheetLink });
+        out.repliesFound++;
+        if (act.sent) out.sheetsSent = (out.sheetsSent || 0) + 1;
+        if (act.kind === "stop") out.unsubscribed = (out.unsubscribed || 0) + 1;
+        if (act.kind === "needs") { out.needsReply = (out.needsReply || 0) + 1; needs.push(`${r.row.domain} (${r.from}): ${String(r.text || "").slice(0, 160)}`); }
+      }
+      if (needs.length) {
+        try {
+          await mailer({ from: sender.email, to: process.env.SUMMARY_EMAIL || sender.email, subject: `Outreach: ${needs.length} reply need your answer`, text: needs.join("\n\n") });
+        } catch {}
       }
 
       // Bounces
