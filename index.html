@@ -216,14 +216,13 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder | 10-Day Reply-Thread Follow-up</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
           <button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button>
           <button class="d" onclick="openBlacklistModal()">Global Blacklist</button>
           <button class="w" onclick="syncRepliesNow()">Check Replies Now</button>
-          <button class="sec" id="b-thread-fu" onclick="threadFollowupsNow()">Thread Follow-ups (10d)</button>
         </div>
       </div>
       <div class="kpis">
@@ -242,7 +241,6 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         </div>
         <div class="act" style="margin-top:10px">
           <button id="o-load-btn" onclick="prepareOutreachGroups()">Load Next Eligible Batch (1 Group Per Email)</button>
-          <button class="sec" onclick="resetWarmupToToday()">Restart 7-Day Count From Today (Day 1)</button>
           <small id="o-batch-info" style="font-weight:700;color:var(--p)"></small>
         </div>
         <div id="o-auto-box" style="margin-top:10px;padding:10px 12px;border:1px dashed var(--l);border-radius:10px">
@@ -1026,18 +1024,7 @@ function getOrderedSenders(){
   return idx>0?[...list.slice(idx),...list.slice(0,idx)]:list;
 }
 
-async function resetWarmupToToday(){
-  const sel=$("o-sender").value;
-  const targets=(!sel||sel==="__AUTO__")?oSenders.filter(s=>s.active!==false):oSenders.filter(s=>s.email===sel);
-  if(!targets.length)return toast("No Active Gmail Found");
-  const todayStr=localYMD();
-  for(const s of targets){
-    const{error}=await sb.from("outreach_senders").update({warmup_start:todayStr}).eq("email",s.email);
-    if(error)return oAlert(error.message,"err");
-  }
-  await initOutreach();
-  oAlert(`Warm-Up Reset: ${targets.length} Gmail account(s) aaj (${todayStr}) se Day 1 (15/day -> 30 -> 50 -> 75 -> 85/day) par set ho gaye hain.`,"okm");
-}
+async function resetWarmupToToday(){return}
 
 async function initOutreach(){
   if(!canAccessOutreach())return;
@@ -1160,25 +1147,6 @@ async function syncRepliesNow(){
   }
   await loadBadEmails();await initOutreach();
   oAlert(`Inbox Checked: ${rep} Replies, ${bnc} Bounces (Address Not Found), ${rem} Emails Sheet Se Hata Di Gayin.`+(warn.length?` Dikkat: ${warn.join(" | ")}`:""),warn.length?"wrn":"okm");
-}
-
-async function threadFollowupsNow(){
-  if(!canAccessOutreach())return;
-  const btn=$("b-thread-fu");btn.disabled=true;
-  const post=(payload,ms)=>fetchWithTimeout("/api/outreach-thread-followup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},ms).then(x=>x.json());
-  try{
-    toast("Reply threads scan ho rahe hain...");
-    const p=await post({dry_run:true},40000);
-    if(!p?.ok)return oAlert(p?.error||"Backend /api/outreach-thread-followup reachable nahi.","err");
-    if(p.warning)return oAlert(p.warning,"wrn");
-    if(!p.due?.length)return oAlert(`Abhi koi thread due nahi (${p.scanned||0} sent mails scan hui).`+(p.errors?.length?`\nErrors: ${p.errors.join(" | ")}`:""),p.errors?.length?"wrn":"okm");
-    const lines=p.due.map(d=>`- ${d.to} | "${d.subject}" | meri last reply ${d.daysSince} din pehle`).join("\n");
-    if(!confirm(`${p.due.length} thread(s) me 10+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
-    toast("Follow-ups bhej raha hoon...");
-    const r=await post({},55000);
-    oAlert(r?.ok?`Thread Follow-ups: ${r.sent||0} sent, ${r.skipped||0} skipped.`+(r.errors?.length?`\nErrors: ${r.errors.join(" | ")}`:""):(r?.error||"Send fail"),r?.ok&&!r.errors?.length?"okm":"wrn");
-  }catch{oAlert("Thread follow-up request timeout ho gayi. Dobara try karein.","err")}
-  finally{btn.disabled=false}
 }
 
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
