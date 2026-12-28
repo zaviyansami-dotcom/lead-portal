@@ -105,6 +105,10 @@ export function newReplyText(text) {
   return t.slice(0, end).replace(/\s+/g, " ").trim().slice(0, 600);
 }
 
+// "Thank you for contacting us, response time 1-2 days ..." = a robot, not a human
+const AUTO_TEXT = /(response|reply|turnaround) time|may take \d|within \d+(\s*[-\u2013]\s*\d+)? (business |working )?(days?|hours?)|busier than usual|as quickly as possible|(will|we'll|we will|shall) (get back|respond|reply|be in touch|contact you)|(has|have) been (received|logged|forwarded|created)|we (have )?received your|your (message|e-?mail|enquiry|inquiry|request) (has|was)|(ticket|case|reference) ?(id|number|no|#)|automated|auto-?(reply|response|generated)|do not reply|this (mailbox|inbox|address) is (not )?monitored|(our|the) (support|customer (service|care)|sales) team will|out of (the )?office/i;
+export const looksAutoText = (t) => AUTO_TEXT.test(String(t || ""));
+
 const STOP_RE = /\b(unsubscribe|remove me|take me off|stop (emailing|sending|contacting|messaging)|do not (email|contact|message)|don'?t (email|contact|message)|not interested|no thanks|no thank you|opt.?out|leave me alone|report(ing)? (you )?(as )?spam)\b/i;
 const YES_RE = /\b(yes|yeah|yep|yup|sure|ok(ay)?|please send|send (it|me|that|the|over)|go ahead|share (it|the)|interested|sounds good|i'?d like|would like)\b/i;
 const HOLD_RE = /\?|\b(not sure|unsure|maybe|price|prices|pricing|cost|rate|rates|how much|how many|what|which|why|who|when|where|call|phone|meeting|budget|contract)\b/i;
@@ -113,8 +117,9 @@ const HOLD_RE = /\?|\b(not sure|unsure|maybe|price|prices|pricing|cost|rate|rate
 export function classifyReply(text) {
   const t = String(text || "").trim();
   if (!t) return "needs";
-  if (STOP_RE.test(t)) return "stop";
+  if (AUTO_TEXT.test(t)) return "auto";
   const words = t.split(/\s+/).length;
+  if (words <= 80 && STOP_RE.test(t)) return "stop";
   if (YES_RE.test(t) && !HOLD_RE.test(t) && words <= 60) return "yes";
   return "needs";
 }
@@ -142,6 +147,7 @@ Z&U Link Building Agency`;
 export async function actOnReply({ sb, sender, rows, reply, mailer, sheetLink }) {
   const text = reply.text || "";
   let kind = reply.auto ? "auto" : classifyReply(text);
+  if (kind === "auto") return { kind: "auto", sent: false }; // ignored completely, row stays as "sent"
   const upd = { status: "replied", replied_at: reply.date.toISOString() };
   const res = { kind, sent: false };
 
@@ -241,9 +247,11 @@ async function scanInbox(sender, sentRows) {
       const one = await client.fetchOne(cand.uid, { source: true }, { uid: true });
       const src = one?.source ? one.source.toString("utf8") : "";
       if (src && bodyLooksAutomated(src)) continue;
+      const humanText = newReplyText(plainText(src));
+      if (looksAutoText(humanText)) continue;
       result.replies.push({
         row: cand.row, auto: false, date: cand.date, from: cand.from, replyTo: cand.replyTo,
-        subject: cand.subject, messageId: cand.messageId, text: newReplyText(plainText(src)),
+        subject: cand.subject, messageId: cand.messageId, text: humanText,
       });
     }
 
@@ -314,6 +322,7 @@ export default async function handler(req, res) {
         if (!sameRecipient.length) continue;
         sameRecipient.forEach((x) => doneIds.add(x.id));
         const act = await actOnReply({ sb, sender, rows: sameRecipient, reply: r, mailer, sheetLink });
+        if (act.kind === "auto") { sameRecipient.forEach((x) => doneIds.delete(x.id)); continue; }
         out.repliesFound++;
         if (act.sent) out.sheetsSent = (out.sheetsSent || 0) + 1;
         if (act.kind === "stop") out.unsubscribed = (out.unsubscribed || 0) + 1;
