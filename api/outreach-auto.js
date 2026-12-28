@@ -139,7 +139,7 @@ const ymdK = (d) => new Date(new Date(d).getTime() + KHI_MS).toISOString().slice
 const dmyK = (d) => { const [y, m, dd] = ymdK(d).split("-"); return `${dd}/${m}/${y}`; };
 const hourK = (d) => new Date(new Date(d).getTime() + KHI_MS).getUTCHours();
 
-const BAD_TLD = /\.(gov|edu|mil)(\.[a-z]{2})?$/i;
+const BAD_TLD = /\.(gov|edu|mil)(\.[a-z]{2})?$|\.ac\.[a-z]{2}$/i; // government, military, universities
 const AUTH_ERR = /invalid login|535|badcredentials|username and password|app.?password/i;
 const FALLBACK_SUBJECT = (d) => `Guest post options for ${d}`;
 const FALLBACK_BODY = (d) => cleanPitchText(`Hi ${d} team,
@@ -313,7 +313,7 @@ export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails
     if (r.status !== "sent" || r.is_reminder) continue;
     const d = cDom(r.domain), sentMs = new Date(r.sent_at || r.created_at || 0).getTime();
     const rec = String(r.recipient_email || "").trim().toLowerCase();
-    if (!d || blacklist.has(d) || repliedDomains.has(d) || badEmails.has(rec) || !sentMs || nowMs - sentMs < 10 * 86400000) continue;
+    if (!d || blacklist.has(d) || BAD_TLD.test(d) || repliedDomains.has(d) || badEmails.has(rec) || !sentMs || nowMs - sentMs < 10 * 86400000) continue;
     if (!rec || alreadyReminded.has(rec)) continue;
     const subj = String(r.subject || "").trim();
     if (!remByDom.has(d)) remByDom.set(d, { domain: r.domain, sender: r.sender_email, subj: /^re:/i.test(subj) ? subj : `Re: ${subj || "Guest post options"}`, emails: [] });
