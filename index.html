@@ -224,7 +224,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 10-Day Reminder | 10-Day Reply-Thread Follow-up</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 6-Day Reminder | 10-Day Reply-Thread Follow-up</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
@@ -244,7 +244,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="grp-card">
         <div class="row">
           <div class="col"><label>Gmail Selection (Auto By Quota)</label><select id="o-sender" onchange="onSenderChange()"></select></div>
-          <div class="col"><label>Campaign Mode</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="auto">Auto (10d Reminders First + New)</option><option value="new">New Outreach Only</option><option value="reminder">10-Day Reminders Only</option></select></div>
+          <div class="col"><label>Campaign Mode</label><select id="o-mode" onchange="prepareOutreachGroups()"><option value="auto">Auto (6d Reminders First + New)</option><option value="new">New Outreach Only</option><option value="reminder">6-Day Reminders Only</option></select></div>
           <div class="col"><label>Batch Label</label><input id="o-blabel" placeholder="Batch 1"/></div>
           <div class="col"><label>Start Date and Time</label><input type="datetime-local" id="o-start"/></div>
         </div>
@@ -1198,7 +1198,7 @@ const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out o
 const normQ=r=>(r.status==="replied"&&!isHumanReplyRow(r))?{...r,status:"sent"}:r;
 
 function findDue10DayReminders(schedDate){
-  const tenDaysMs=10*86400000, nowMs=new Date(schedDate+"T23:59:59").getTime();
+  const tenDaysMs=6*86400000, nowMs=new Date(schedDate+"T23:59:59").getTime();
   const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
   const alreadyReminded=new Set(oQueue.filter(r=>r.is_reminder&&["sent","pending"].includes(r.status)).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
   const sentByDomain=new Map();
@@ -1542,7 +1542,7 @@ function renderOutreachLogs(){
 
   $("o-tb").innerHTML=list.map(r=>{
     const safeEmJs=escJs(r.recipient_email), safeDomJs=escJs(r.domain);
-    return `<tr><td>${escHtml(r.sender_email)}</td><td><strong>${escHtml(r.domain)}</strong></td><td><span class="chip" onclick="cp('${safeEmJs}','Email')">${escHtml(r.recipient_email)}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${escJs(r.id)}','${safeEmJs}')">&times;</button></span></td><td>${escHtml(r.batch_label||"-")} (G${escHtml(r.group_no||1)})</td><td>${badge(r.status)}${r.is_reminder?' <span class="badge b-lock">10d Reminder</span>':""}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${escHtml(r.error_msg)}</div>`:""}</td><td>${escHtml(new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false}))}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${escJs(r.id)}','${safeDomJs}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${safeDomJs}')">Blacklist</button></div></td></tr>`;
+    return `<tr><td>${escHtml(r.sender_email)}</td><td><strong>${escHtml(r.domain)}</strong></td><td><span class="chip" onclick="cp('${safeEmJs}','Email')">${escHtml(r.recipient_email)}<button type="button" class="chip-x" title="Remove From Queue" onclick="event.stopPropagation();removeQueueItem('${escJs(r.id)}','${safeEmJs}')">&times;</button></span></td><td>${escHtml(r.batch_label||"-")} (G${escHtml(r.group_no||1)})</td><td>${badge(r.status)}${r.is_reminder?' <span class="badge b-lock">6d Reminder</span>':""}${r.error_msg?`<div style="font-size:11px;color:var(--m)">${escHtml(r.error_msg)}</div>`:""}</td><td>${escHtml(new Date(r.sent_at||r.scheduled_at).toLocaleString("en-GB",{timeZone:KHI_TZ,hour12:false}))}</td><td><div class="act">${r.status!=="replied"?`<button class="w" style="padding:4px 8px;font-size:11px" onclick="markManualReply('${escJs(r.id)}','${safeDomJs}')">Mark Replied</button>`:""}<button class="d" style="padding:4px 8px;font-size:11px" onclick="addBlacklist('${safeDomJs}')">Blacklist</button></div></td></tr>`;
   }).join("")||`<tr><td colspan="7">No outreach records yet.</td></tr>`;
 }
 
@@ -1652,6 +1652,6 @@ setInterval(()=>{
   }
 },30000);
 </script>
-<div id="khi-clock" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,.9);color:#e2e8f0;padding:5px 11px;border-radius:999px;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none">Karachi: --</div>
+<div id="khi-clock" style="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,.9);color:#e2e8f0;padding:5px 11px;border-radius:999px;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none">Karachi: --</div>
 </body>
 </html>
