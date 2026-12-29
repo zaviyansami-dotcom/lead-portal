@@ -305,7 +305,7 @@ export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails
     return true;
   };
 
-  // 10-day reminders first
+  // 6-day reminders first
   const nowMs = Date.parse(today + "T23:59:59Z");
   const alreadyReminded = new Set(queue.filter((r) => r.is_reminder && ["sent", "pending"].includes(r.status)).map((r) => String(r.recipient_email || "").trim().toLowerCase()));
   const remByDom = new Map();
@@ -313,7 +313,7 @@ export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails
     if (r.status !== "sent" || r.is_reminder) continue;
     const d = cDom(r.domain), sentMs = new Date(r.sent_at || r.created_at || 0).getTime();
     const rec = String(r.recipient_email || "").trim().toLowerCase();
-    if (!d || blacklist.has(d) || BAD_TLD.test(d) || repliedDomains.has(d) || badEmails.has(rec) || !sentMs || nowMs - sentMs < 10 * 86400000) continue;
+    if (!d || blacklist.has(d) || BAD_TLD.test(d) || repliedDomains.has(d) || badEmails.has(rec) || !sentMs || nowMs - sentMs < 6 * 86400000) continue;
     if (!rec || alreadyReminded.has(rec)) continue;
     const subj = String(r.subject || "").trim();
     if (!remByDom.has(d)) remByDom.set(d, { domain: r.domain, sender: r.sender_email, subj: /^re:/i.test(subj) ? subj : `Re: ${subj || "Guest post options"}`, emails: [] });
