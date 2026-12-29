@@ -231,7 +231,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
           <button class="sec" onclick="openGmailModal()">+ Gmail Accounts</button>
           <button class="d" onclick="openBlacklistModal()">Global Blacklist</button>
           <button class="w" onclick="syncRepliesNow()">Check Replies Now</button>
-          <button class="sec" id="b-thread-fu" onclick="threadFollowupsNow()">Thread Follow-ups (10d)</button>
+          <button class="sec" id="b-thread-fu" onclick="threadFollowupsNow()">Thread Follow-ups (6d)</button>
         </div>
       </div>
       <div class="kpis">
@@ -1186,7 +1186,7 @@ async function threadFollowupsNow(){
     if(p.warning)return oAlert(p.warning,"wrn");
     if(!p.due?.length)return oAlert(`Abhi koi thread due nahi (${p.scanned||0} sent mails scan hui).`+(p.errors?.length?`\nErrors: ${p.errors.join(" | ")}`:""),p.errors?.length?"wrn":"okm");
     const lines=p.due.map(d=>`- ${d.to} | "${d.subject}" | meri last reply ${d.daysSince} din pehle`).join("\n");
-    if(!confirm(`${p.due.length} thread(s) me 10+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
+    if(!confirm(`${p.due.length} thread(s) me 6+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
     toast("Follow-ups bhej raha hoon...");
     const r=await post({},55000);
     oAlert(r?.ok?`Thread Follow-ups: ${r.sent||0} sent, ${r.skipped||0} skipped.`+(r.errors?.length?`\nErrors: ${r.errors.join(" | ")}`:""):(r?.error||"Send fail"),r?.ok&&!r.errors?.length?"okm":"wrn");
