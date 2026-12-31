@@ -1089,6 +1089,21 @@ function updateOutreachStats(){
   $("o-pend").innerText=`${oQueue.filter(r=>r.status==="pending").length.toLocaleString()} Scheduled`;
   $("o-rep").innerText=oQueue.filter(r=>r.status==="replied").length.toLocaleString();
   $("o-bnc").innerText=`${oQueue.filter(r=>r.status==="bounced").length.toLocaleString()} Bounced`;
+  const sentDomSet = new Set(oQueue.filter(r => ["sent","replied"].includes(r.status)).map(r => cDom(r.domain)).filter(Boolean));
+const humanRepDomSet = new Set(oQueue.filter(isHumanReplyRow).map(r => cDom(r.domain)).filter(Boolean));
+const allDomSet = new Set(oSites.map(r => cDom(r.domain)).filter(Boolean));
+const remDomCount = [...allDomSet].filter(d => !sentDomSet.has(d)).length;
+
+const sentEmailCount = oQueue.filter(r => ["sent","replied","bounced"].includes(r.status)).length;
+const remEmailCount = Math.max(0, syncedEmailsCount - sentEmailCount);
+const activeList = oSenders.filter(s => s.active !== false);
+const dailyQuota = activeList.reduce((sum, s) => sum + getWarmupInfo(s).cap, 0);
+const daysLeft = dailyQuota > 0 ? Math.ceil(remEmailCount / dailyQuota) : 0;
+
+if ($("o-dom-sent")) $("o-dom-sent").innerText = sentDomSet.size.toLocaleString();
+if ($("o-dom-rem")) $("o-dom-rem").innerText = `${remDomCount.toLocaleString()} Domains Left`;
+if ($("o-dom-rep")) $("o-dom-rep").innerText = humanRepDomSet.size.toLocaleString();
+if ($("o-days-left")) $("o-days-left").innerText = dailyQuota > 0 ? `~${daysLeft.toLocaleString()} Days Left (${dailyQuota}/day)` : "No Active Quota";
   onSenderChange(false);
 }
 
