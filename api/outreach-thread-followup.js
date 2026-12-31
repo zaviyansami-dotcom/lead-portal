@@ -24,7 +24,7 @@ export const config = { maxDuration: 30 };
 
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
-const WAIT_DAYS = 6; // meri last reply ke kitne din baad follow-up
+const WAIT_DAYS = 6;  // meri last reply ke kitne din baad follow-up
 const MAX_AGE_DAYS = 45; // is se purani threads ko follow-up nahi
 const MAX_PER_RUN = 5; // ek run me zyada se zyada kitne send (Gmail safety + 30s limit)
 const TIME_BUDGET_MS = 24000;
@@ -37,6 +37,8 @@ const FREE_DOMAINS = new Set([
 ]);
 const AUTO_ROW = /auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i;
 const DECLINED = /unsubscribe|not interested|no,? thanks|no thank you|remove me|take me off|stop (emailing|sending|contacting)|do not (contact|email)|don.?t (contact|email)|please (stop|remove)|not looking/i;
+
+/* ---------------- helpers ---------------- */
 
 const normSubject = (s) => String(s || "").replace(/^\s*((re|fwd?|aw|sv|rv)\s*:\s*)+/gi, "").trim().toLowerCase();
 const domOf = (e) => String(e || "").toLowerCase().split("@")[1] || "";
@@ -62,6 +64,7 @@ function stripHtml(h) {
     .replace(/\n{3,}/g, "\n\n");
 }
 
+// Raw RFC822 se readable plain text (text/plain ko tarjeeh, warna html strip)
 export function plainText(raw) {
   const out = { plain: "", html: "" };
   const walk = (part, depth) => {
@@ -90,6 +93,7 @@ export function plainText(raw) {
   return (out.plain.trim() ? out.plain : stripHtml(out.html)).replace(/\r/g, "").trim();
 }
 
+// "On ... wrote:" ke neeche ka purana quoted hissa aur ">" lines hata do
 export function stripQuoted(text) {
   const cut = String(text || "").split(/\n[ \t]*On\s[\s\S]{3,250}?wrote:/)[0];
   return cut.split("\n").filter((l) => !/^\s*>/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -110,6 +114,8 @@ function fmtDate(d) {
   return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })
     .replace(/, (\d{1,2}:\d{2})/, " at $1");
 }
+
+/* ---------------- follow-up text ---------------- */
 
 function templateBody(lastText) {
   const t = lastText.toLowerCase();
@@ -168,11 +174,14 @@ async function composeFollowup({ toName, lastMine, lastMineDate, senderEmail, us
   return `${reply}\n\nOn ${fmtDate(lastMineDate)}, ${SENDER_NAME} <${senderEmail}> wrote:\n${quoted}`;
 }
 
+/* ---------------- per-sender scan ---------------- */
+
 async function processSender(sender, ctx, opts) {
   const res = { scanned: 0, due: [], sent: 0, skipped: 0, errors: [] };
   const now = Date.now();
   const self = sender.email.toLowerCase();
 
+  // 1) kin logon ne (insaan ne) reply kiya hai
   const { data: rows, error } = await sb
     .from("outreach_queue")
     .select("id,domain,recipient_email,subject,sent_at,replied_at,status,error_msg")
@@ -203,6 +212,7 @@ async function processSender(sender, ctx, opts) {
     return ns && bySubject.has(ns) ? bySubject.get(ns) : null;
   };
 
+  // 2) pehle se bheje / skip hue
   const { data: done } = await sb.from("outreach_thread_followups").select("domain,status,created_at").eq("sender_email", sender.email);
   const doneKeys = new Set((done || []).filter((d) => d.status !== "failed").map((d) => d.domain));
 
@@ -215,6 +225,7 @@ async function processSender(sender, ctx, opts) {
     const boxes = await client.list();
     const sentPath = boxes.find((b) => b.specialUse === "\\Sent")?.path || "[Gmail]/Sent Mail";
 
+    // 3) Sent Mail: har thread ki meri aakhri email
     const lastMineByKey = new Map();
     {
       const lock = await client.getMailboxLock(sentPath);
@@ -242,9 +253,11 @@ async function processSender(sender, ctx, opts) {
       } finally { lock.release(); }
     }
 
+    // 4) sirf wo jin ki meri last email >= 6 din purani hai
     const aged = [...lastMineByKey.values()].filter((c) => now - c.date.getTime() >= WAIT_DAYS * 86400000);
     if (!aged.length) return res;
 
+    // 5) INBOX: kya unhon ne meri last email ke BAAD kuch likha?
     const due = [];
     {
       const lock = await client.getMailboxLock("INBOX");
@@ -269,12 +282,13 @@ async function processSender(sender, ctx, opts) {
               if (!theirs || dt > theirs.date) theirs = { uid: m.uid, date: dt, from, name: m.envelope.from[0].name || "" };
             }
           }
-          if (!theirs) continue;
+          if (!theirs) continue; // unhon ne kabhi reply nahi kiya -> ye wala flow nahi
           if (theirs.date.getTime() < (firstSent.get(c.key) || 0)) continue;
-          if (theirs.date >= c.date) continue;
+          if (theirs.date >= c.date) continue; // unhon ne meri last reply ke baad likha hai -> ab meri bari hai
           due.push({ ...c, theirs });
         }
 
+        // jis ne "not interested / unsubscribe" likha ho usay follow-up nahi
         for (const c of [...due]) {
           const one = await client.fetchOne(c.theirs.uid, { source: true }, { uid: true });
           const txt = stripQuoted(plainText(one?.source ? one.source.toString("utf8") : "")).slice(0, 2500);
@@ -299,6 +313,7 @@ async function processSender(sender, ctx, opts) {
     }
     if (opts.dryRun) return res;
 
+    // 6) bhejo
     const tx = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: sender.email, pass: sender.app_password } });
     const lock = await client.getMailboxLock(sentPath);
     try {
@@ -306,11 +321,12 @@ async function processSender(sender, ctx, opts) {
         if (opts.sentTotal.n >= MAX_PER_RUN || Date.now() - opts.t0 > TIME_BUDGET_MS) break;
         if (c.to.some((a) => ctx.bad.has(a))) { res.skipped++; continue; }
 
+        // is thread ko "claim" karo taake double send na ho
         const { error: cErr } = await sb.from("outreach_thread_followups").insert({
           sender_email: sender.email, domain: c.key, recipient_email: c.to[0], subject: c.subject,
           last_message_id: c.messageId, last_my_at: c.date.toISOString(), status: "sending",
         });
-        if (cErr) { res.skipped++; continue; }
+        if (cErr) { res.skipped++; continue; } // unique violation = pehle se hai
 
         try {
           const one = await client.fetchOne(c.uid, { source: true }, { uid: true });
@@ -341,6 +357,8 @@ async function processSender(sender, ctx, opts) {
   }
   return res;
 }
+
+/* ---------------- handler ---------------- */
 
 export default async function handler(req, res) {
   const auth = req.headers.authorization || "";
