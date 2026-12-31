@@ -623,37 +623,74 @@ function cleanDeadDnsAndDomains(){
   $("dns-from").value=$("qf")?.value||"";$("dns-to").value=$("qt")?.value||"";$("m-dns").classList.remove("h");
 }
 
+async function dnsStatus(dom){
+  for(const t of["MX","A"]){
+    try{
+      const res=await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(dom)}&type=${t}`,{},8000);
+      if(!res.ok)return"unknown";
+      const j=await res.json();
+      if(j.Status===3)return"dead";
+      if(j.Status!==0)return"unknown";
+      if(j.Answer?.length)return"live";
+    }catch{return"unknown"}
+  }
+  return"dead";
+}
+
 async function runCleanDeadDns(){
   if(!admin)return toast("Admin Only");
   const fromVal=$("dns-from")?.value||"", toVal=$("dns-to")?.value||"";
   const rangeLabel=(fromVal||toVal)?`(${fromVal||"Start"} to ${toVal||"Today"})`:"(ALL DATES)";
-  if(!confirm(`Clean dead DNS emails and delete domains with 0 live emails for ${rangeLabel}?`))return;
+  const btn=$("b-clean-dns");
+  hideMod("m-dns");$("b-dns-run").disabled=btn.disabled=true;
+  try{
+    const allSites=await allRows(()=>{
+      let q=sb.from("sites").select("*").order("created_at",{ascending:false});
+      if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");
+      if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z");
+      return q;
+    });
+    if(!allSites.length)return toast(`No Sites Found For ${rangeLabel}`);
+    await loadBadEmails();
 
-  hideMod("m-dns");$("b-dns-run").disabled=$("b-clean-dns").disabled=true;
-  const allSites=await allRows(()=>{
-    let q=sb.from("sites").select("id,domain,emails,created_at").order("created_at",{ascending:false});
-    if(fromVal)q=q.gte("created_at",fromVal+"T00:00:00.000Z");
-    if(toVal)q=q.lte("created_at",toVal+"T23:59:59.999Z");
-    return q;
-  });
+    const doms=[...new Set(allSites.flatMap(r=>splitEms(r.emails)).map(e=>e.split("@")[1]))];
+    const status=new Map();let done=0;
+    await runPool(doms,10,async d=>{
+      status.set(d,await dnsStatus(d));
+      if(++done%25===0||done===doms.length)btn.innerText=`Checking ${done}/${doms.length}...`;
+    });
 
-  if(!allSites.length){
-    $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS and Domains";
-    return toast(`No Sites Found For ${rangeLabel}`);
+    const isDead=e=>BAD_EMAILS.has(e)||status.get(e.split("@")[1])==="dead";
+    const plan=allSites.map(r=>{const ems=splitEms(r.emails);return{r,dead:ems.filter(isDead),keep:ems.filter(e=>!isDead(e))}})
+      .filter(p=>p.dead.length||!p.keep.length);
+    const unknown=[...status.values()].filter(s=>s==="unknown").length;
+    if(!plan.length)return toast(`No Inactive Emails Found. ${unknown} Domains Could Not Be Checked`);
+
+    const dropSites=plan.filter(p=>!p.keep.length).length, dropEms=plan.reduce((s,p)=>s+p.dead.length,0);
+    const cell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const csv=["action,id,domain,removed_emails,full_record"].concat(plan.map(p=>[p.keep.length?"update":"delete",p.r.id,p.r.domain,p.dead.join("; "),JSON.stringify(p.r)].map(cell).join(","))).join("\n");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`backup-before-delete-${localYMD()}.csv`;a.click();
+
+    if(!confirm(`${rangeLabel}\n${dropEms} inactive emails remove hongi.\n${dropSites} domains delete honge.\n${unknown} domains check nahi ho sake (un ko nahi chheda jayega).\n\nBackup CSV download check kar lein. Delete karein?`))return;
+
+    let n=0;
+    for(const p of plan){
+      const{error}=p.keep.length
+        ?await sb.from("sites").update({emails:p.keep.join(", ")}).eq("id",p.r.id)
+        :await sb.from("sites").delete().eq("id",p.r.id);
+      if(error)throw error;
+      if(!p.keep.length&&p.r.domain)await sb.from("outreach_queue").delete().eq("domain",p.r.domain).eq("status","pending");
+      syncRowState(p.r.id,p.keep.length?{emails:p.keep.join(", ")}:null);
+      if(++n%25===0||n===plan.length)btn.innerText=`Deleting ${n}/${plan.length}...`;
+    }
+    resetActiveFilter();await stats();inst();
+    toast(`${dropEms} Emails and ${dropSites} Domains Removed`);
+  }catch(e){
+    toast("Cleanup Error: "+(e?.message||e));
+  }finally{
+    $("b-dns-run").disabled=btn.disabled=false;btn.innerText="Clean Dead DNS and Domains";
   }
-
-  let removedEmails=0, deletedDomains=0, doneCount=0;
-  await runPool(allSites,10,async r=>{
-    const cleanEms=splitEms(r.emails), liveEms=await filterLiveEmails(cleanEms);
-    removedEmails+=Math.max(0,cleanEms.length-liveEms.length);
-    if(!liveEms.length){await purgeDeadSiteRow(r.id,r.domain);deletedDomains++}
-    else if(liveEms.join(", ")!==cleanEms.join(", ")){const nextStr=liveEms.join(", ");await sb.from("sites").update({emails:nextStr}).eq("id",r.id);syncRowState(r.id,{emails:nextStr})}
-    if(++doneCount%25===0||doneCount===allSites.length)$("b-clean-dns").innerText=`Cleaning ${doneCount}/${allSites.length}...`;
-  });
-
-  $("b-dns-run").disabled=$("b-clean-dns").disabled=false;$("b-clean-dns").innerText="Clean Dead DNS and Domains";
-  await stats();render();
-  toast(`Cleaned ${rangeLabel}: ${removedEmails} Dead Emails and ${deletedDomains} Domains Removed`);
 }
 
 const findRowById=id=>rows.find(x=>String(x.id)===String(id))||vRows.find(x=>String(x.id)===String(id));
