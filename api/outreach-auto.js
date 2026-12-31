@@ -156,16 +156,86 @@ Z&U Link Building Agency
 
 P.S. Not interested? Tell me and I won't email again.`);
 
-function reminderBody(domain) {
-  return cleanPitchText(`Hi there,
+const REMINDER_COPY = [
+  (d) => `Hi there,
 
-I hope your day is going well.
+I wanted to follow up on my earlier email about guest post and link placements for ${d}.
 
-I am following up regarding ${domain}. Let me know if you want to check our current guest post list with traffic details and rates.
+I have a Google Sheet of sites that fit your category, with DR, monthly traffic, price and delivery time for each. Just reply "yes" and I'll send it over.`,
+  (d) => `Hi there,
+
+Just checking in, in case my last email got buried. I can share a short list of guest post sites relevant to ${d}, with DR, traffic and pricing, whenever it's useful.
+
+A simple "yes" is all I need.`,
+  (d) => `Hello,
+
+I know inboxes get busy, so a quick reminder about my earlier note. If guest posts or links could help ${d} rank better on Google, I'd be glad to send over the options and prices.
+
+Just reply "yes" and I'll share the sheet.`,
+  (d) => `Hi,
+
+Following up once more on the guest post options I mentioned for ${d}. The sheet is ready, so if you'd like to see the sites, DR, traffic and prices, just reply "yes".
+
+If the timing isn't right, no problem at all.`,
+  (d) => `Hi there,
+
+A short reminder: I still have the guest post sheet ready for ${d}, with each site's DR, monthly traffic, price and turnaround time.
+
+Would you like me to send it? A quick "yes" is enough.`,
+  (d) => `Hi,
+
+This is my last note on this. If guest posts or links aren't a priority for ${d} right now, no worries and I won't email again. If you'd like the sheet of options, just reply "yes" and I'll send it straight away.`,
+];
+
+function reminderBody(domain, n = 1) {
+  const i = Math.min(Math.max(Number(n) || 1, 1), REMINDER_COPY.length) - 1;
+  return cleanPitchText(`${REMINDER_COPY[i](domain)}
 
 Best regards,
 Sami Kamal
 Z&U Link Building Agency`);
+}
+
+/* ---- reminder cycle: every 6 days, max 6 reminders, then blacklist ---- */
+const REMINDER_GAP_MS = 6 * 86400000;
+const MAX_REMINDERS = 6;
+
+function reminderStates(queue) {
+  const m = new Map();
+  for (const r of queue) {
+    const rec = String(r.recipient_email || "").trim().toLowerCase();
+    if (!rec) continue;
+    const st = m.get(rec) || { initial: null, sentCount: 0, pending: false, lastMs: 0, domain: r.domain, sender: r.sender_email, subj: "" };
+    const t = new Date(r.sent_at || r.created_at || 0).getTime();
+    if (!r.is_reminder) {
+      if (r.status === "sent") { st.initial = r; st.subj = r.subject || ""; st.sender = r.sender_email; st.domain = r.domain; if (t > st.lastMs) st.lastMs = t; }
+    } else if (r.status === "sent") {
+      st.sentCount++; if (t > st.lastMs) st.lastMs = t;
+    } else if (r.status === "pending" || r.status === "sending") {
+      st.pending = true;
+    }
+    m.set(rec, st);
+  }
+  return m;
+}
+
+export function findExhaustedDomains(rawQueue, blacklist, now = new Date()) {
+  const queue = rawQueue.map((r) => (r.status === "replied" && !isHumanReplyRow(r) ? { ...r, status: "sent" } : r));
+  const nowMs = Date.parse(ymdK(now) + "T23:59:59Z");
+  const replied = new Set(queue.filter(isHumanReplyRow).map((r) => cDom(r.domain)));
+  const byDom = new Map();
+  for (const st of reminderStates(queue).values()) {
+    if (!st.initial) continue;
+    const d = cDom(st.domain);
+    if (!byDom.has(d)) byDom.set(d, []);
+    byDom.get(d).push(st);
+  }
+  const out = [];
+  for (const [d, list] of byDom) {
+    if (!d || blacklist.has(d) || replied.has(d) || !list.length) continue;
+    if (list.every((st) => !st.pending && st.sentCount >= MAX_REMINDERS && nowMs - st.lastMs >= REMINDER_GAP_MS)) out.push(d);
+  }
+  return out;
 }
 
 /* ---- email must be complete & clean before it is ever scheduled ---- */
@@ -214,6 +284,7 @@ export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails
   const queue = rawQueue.map((r) => (r.status === "replied" && !isHumanReplyRow(r) ? { ...r, status: "sent" } : r));
   const today = ymdK(now);
   const out = { items: [], deadEmails: [], deferredDomains: 0, remindersPlanned: 0 };
+  const remNo = new Map();
 
   // ---- quota per sender (sent+pending+replied+bounced scheduled today count) ----
   const remaining = new Map();
@@ -300,24 +371,22 @@ export async function planBatch({ senders, queue: rawQueue, blacklist, badEmails
     domainSender.set(dKey, chosen);
     for (const e of ems) {
       if (!isRem) handled.add(e.toLowerCase());
-      out.items.push({ domain: domStr, email: e, sender_email: chosen, is_reminder: !!isRem, parent_subject: parentSubj || "" });
+      out.items.push({ domain: domStr, email: e, sender_email: chosen, is_reminder: !!isRem, parent_subject: parentSubj || "", reminder_no: isRem ? (remNo.get(e.toLowerCase()) || 1) : 0 });
     }
     return true;
   };
 
-  // 6-day reminders first
+  // reminders first: every 6 days, up to 6 reminders per recipient
   const nowMs = Date.parse(today + "T23:59:59Z");
-  const alreadyReminded = new Set(queue.filter((r) => r.is_reminder && ["sent", "pending"].includes(r.status)).map((r) => String(r.recipient_email || "").trim().toLowerCase()));
   const remByDom = new Map();
-  for (const r of queue) {
-    if (r.status !== "sent" || r.is_reminder) continue;
-    const d = cDom(r.domain), sentMs = new Date(r.sent_at || r.created_at || 0).getTime();
-    const rec = String(r.recipient_email || "").trim().toLowerCase();
-    if (!d || blacklist.has(d) || BAD_TLD.test(d) || repliedDomains.has(d) || badEmails.has(rec) || !sentMs || nowMs - sentMs < 6 * 86400000) continue;
-    if (!rec || alreadyReminded.has(rec)) continue;
-    const subj = String(r.subject || "").trim();
-    if (!remByDom.has(d)) remByDom.set(d, { domain: r.domain, sender: r.sender_email, subj: /^re:/i.test(subj) ? subj : `Re: ${subj || "Guest post options"}`, emails: [] });
+  for (const [rec, st] of reminderStates(queue)) {
+    if (!st.initial || st.pending || st.sentCount >= MAX_REMINDERS) continue;
+    const d = cDom(st.domain);
+    if (!d || blacklist.has(d) || BAD_TLD.test(d) || repliedDomains.has(d) || badEmails.has(rec) || !st.lastMs || nowMs - st.lastMs < REMINDER_GAP_MS) continue;
+    const subj = String(st.subj || "").trim();
+    if (!remByDom.has(d)) remByDom.set(d, { domain: st.domain, sender: st.sender, subj: /^re:/i.test(subj) ? subj : `Re: ${subj || "Guest post options"}`, emails: [] });
     remByDom.get(d).emails.push(rec);
+    remNo.set(rec, st.sentCount + 1);
   }
   for (const g of remByDom.values()) if (assign(g.domain, [...new Set(g.emails)], true, g.sender, g.subj)) out.remindersPlanned += g.emails.length;
 
@@ -343,7 +412,7 @@ export function buildRows(items, now = new Date(), test = false) {
     let subject, body;
     if (it.is_reminder) {
       subject = cleanPitchText(it.parent_subject || `Re: Guest post options`);
-      body = reminderBody(it.domain);
+      body = reminderBody(it.domain, it.reminder_no);
     } else {
       ({ subject, body } = buildPitch(it.domain, used));
     }
@@ -452,6 +521,14 @@ export default async function handler(req, res) {
       ]);
       const blacklist = new Set((bl || []).map((x) => cDom(x.domain)));
       const badEmails = new Set(badRows.map((x) => String(x.email || "").toLowerCase()));
+
+      // 6 reminders poore ho gaye aur phir bhi reply nahi aaya -> blacklist
+      const exhausted = findExhaustedDomains(queue, blacklist, now);
+      for (const d of exhausted) {
+        const { error: bErr } = await sb.from("outreach_blacklist").upsert({ domain: d, reason: "No reply after 6 reminders" }, { onConflict: "domain" });
+        if (!bErr) blacklist.add(d);
+      }
+      report.blacklistedNoReply = exhausted;
 
       const plan = await planBatch({
         senders: healthy, queue, blacklist, badEmails, now,
