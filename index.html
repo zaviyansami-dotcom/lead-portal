@@ -224,7 +224,7 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
       <div class="top" style="margin-bottom:12px">
         <div>
           <strong>Qamar Guest Post Outreach System</strong>
-          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 6-Day Reminder | 10-Day Reply-Thread Follow-up</div>
+          <div style="font-size:12px;color:var(--m)">Safe Warm-Up (15 -&gt; 30 -&gt; 50 -&gt; 75 -&gt; 85/day) | 55-65s Gap | Auto Quota Rotation | Same-Day Domain Lock | 6-Day Reminder | 6-Day Reply-Thread Follow-up</div>
         </div>
         <div class="act">
           <button class="ok" id="b-send-now" onclick="sendDueNow()">Send Due Now</button>
@@ -1186,7 +1186,7 @@ async function threadFollowupsNow(){
     if(p.warning)return oAlert(p.warning,"wrn");
     if(!p.due?.length)return oAlert(`Abhi koi thread due nahi (${p.scanned||0} sent mails scan hui).`+(p.errors?.length?`\nErrors: ${p.errors.join(" | ")}`:""),p.errors?.length?"wrn":"okm");
     const lines=p.due.map(d=>`- ${d.to} | "${d.subject}" | meri last reply ${d.daysSince} din pehle`).join("\n");
-    if(!confirm(`${p.due.length} thread(s) me 6+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
+    if(!confirm(`${p.due.length} thread(s) me 10+ din se jawab nahi aaya:\n\n${lines}\n\nUsi Gmail se usi mail chain ke upar follow-up bhejein? (ek run me max 5)`)){oAlert("Follow-up cancel kiya.","wrn");return}
     toast("Follow-ups bhej raha hoon...");
     const r=await post({},55000);
     oAlert(r?.ok?`Thread Follow-ups: ${r.sent||0} sent, ${r.skipped||0} skipped.`+(r.errors?.length?`\nErrors: ${r.errors.join(" | ")}`:""):(r?.error||"Send fail"),r?.ok&&!r.errors?.length?"okm":"wrn");
@@ -1197,28 +1197,72 @@ async function threadFollowupsNow(){
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
 const normQ=r=>(r.status==="replied"&&!isHumanReplyRow(r))?{...r,status:"sent"}:r;
 
-function findDue10DayReminders(schedDate){
-  const tenDaysMs=6*86400000, nowMs=new Date(schedDate+"T23:59:59").getTime();
-  const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
-  const alreadyReminded=new Set(oQueue.filter(r=>r.is_reminder&&["sent","pending"].includes(r.status)).map(r=>String(r.recipient_email||"").trim().toLowerCase()));
-  const sentByDomain=new Map();
+const REMINDER_GAP_MS=6*86400000, MAX_REMINDERS=6;
+const REMINDER_COPY=[
+  d=>`Hi there,\n\nI wanted to follow up on my earlier email about guest post and link placements for ${d}.\n\nI have a Google Sheet of sites that fit your category, with DR, monthly traffic, price and delivery time for each. Just reply "yes" and I'll send it over.`,
+  d=>`Hi there,\n\nJust checking in, in case my last email got buried. I can share a short list of guest post sites relevant to ${d}, with DR, traffic and pricing, whenever it's useful.\n\nA simple "yes" is all I need.`,
+  d=>`Hello,\n\nI know inboxes get busy, so a quick reminder about my earlier note. If guest posts or links could help ${d} rank better on Google, I'd be glad to send over the options and prices.\n\nJust reply "yes" and I'll share the sheet.`,
+  d=>`Hi,\n\nFollowing up once more on the guest post options I mentioned for ${d}. The sheet is ready, so if you'd like to see the sites, DR, traffic and prices, just reply "yes".\n\nIf the timing isn't right, no problem at all.`,
+  d=>`Hi there,\n\nA short reminder: I still have the guest post sheet ready for ${d}, with each site's DR, monthly traffic, price and turnaround time.\n\nWould you like me to send it? A quick "yes" is enough.`,
+  d=>`Hi,\n\nThis is my last note on this. If guest posts or links aren't a priority for ${d} right now, no worries and I won't email again. If you'd like the sheet of options, just reply "yes" and I'll send it straight away.`
+];
+function reminderBodyText(domain,n){
+  const i=Math.min(Math.max(Number(n)||1,1),REMINDER_COPY.length)-1;
+  return cleanPitchText(`${REMINDER_COPY[i](domain)}\n\nBest regards,\nSami Kamal\nZ&U Link Building Agency`);
+}
 
+function clientReminderStates(){
+  const m=new Map();
   for(const r of oQueue){
-    if(r.status!=="sent"||r.is_reminder)continue;
-    const d=cDom(r.domain), sentMs=new Date(r.sent_at||r.created_at||0).getTime();
-    if(!d||oBlacklist.has(d)||repliedDomains.has(d)||!sentMs||(nowMs-sentMs)<tenDaysMs)continue;
-    if(!sentByDomain.has(d))sentByDomain.set(d,[]);
-    sentByDomain.get(d).push(r);
+    const rec=String(r.recipient_email||"").trim().toLowerCase();
+    if(!rec)continue;
+    const st=m.get(rec)||{initial:null,sentCount:0,pending:false,lastMs:0,domain:r.domain,sender:r.sender_email,subj:""};
+    const t=new Date(r.sent_at||r.created_at||0).getTime();
+    if(!r.is_reminder){
+      if(r.status==="sent"){st.initial=r;st.subj=r.subject||"";st.sender=r.sender_email;st.domain=r.domain;if(t>st.lastMs)st.lastMs=t}
+    }else if(r.status==="sent"){st.sentCount++;if(t>st.lastMs)st.lastMs=t}
+    else if(r.status==="pending"||r.status==="sending")st.pending=true;
+    m.set(rec,st);
   }
+  return m;
+}
 
+// har 6 din baad reminder, zyada se zyada 6 bar; jis ka human reply aa chuka ho usay nahi
+function findDue10DayReminders(schedDate){
+  const nowMs=Date.parse(schedDate+"T23:59:59+05:00");
+  const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
   const reminders=[];
-  for(const items of sentByDomain.values())for(const item of items){
-    const rec=String(item.recipient_email||"").trim().toLowerCase();
-    if(!rec||alreadyReminded.has(rec))continue;
-    const subj=String(item.subject||"").trim();
-    reminders.push({domain:item.domain,email:rec,isReminder:true,preferredSender:item.sender_email,parentSubject:subj.toLowerCase().startsWith("re:")?subj:`Re: ${subj||"Guest post options"}`});
+  for(const [rec,st] of clientReminderStates()){
+    if(!st.initial||st.pending||st.sentCount>=MAX_REMINDERS)continue;
+    const d=cDom(st.domain);
+    if(!d||oBlacklist.has(d)||BAD_EMAILS.has(rec)||repliedDomains.has(d)||!st.lastMs||(nowMs-st.lastMs)<REMINDER_GAP_MS)continue;
+    const subj=String(st.subj||"").trim();
+    reminders.push({domain:st.domain,email:rec,isReminder:true,reminderNo:st.sentCount+1,preferredSender:st.sender,parentSubject:/^re:/i.test(subj)?subj:`Re: ${subj||"Guest post options"}`});
   }
   return reminders;
+}
+
+// 6 reminders ke baad bhi (aur 6 din ruk kar) reply na aaye to domain blacklist
+async function blacklistExhaustedDomains(schedDate){
+  const nowMs=Date.parse(schedDate+"T23:59:59+05:00");
+  const replied=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
+  const byDom=new Map();
+  for(const st of clientReminderStates().values()){
+    if(!st.initial)continue;
+    const d=cDom(st.domain);
+    if(!byDom.has(d))byDom.set(d,[]);
+    byDom.get(d).push(st);
+  }
+  const out=[];
+  for(const [d,list] of byDom){
+    if(!d||oBlacklist.has(d)||replied.has(d)||!list.length)continue;
+    if(list.every(st=>!st.pending&&st.sentCount>=MAX_REMINDERS&&(nowMs-st.lastMs)>=REMINDER_GAP_MS))out.push(d);
+  }
+  for(const d of out){
+    const{error}=await sb.from("outreach_blacklist").upsert({domain:d,reason:"No reply after 6 reminders"},{onConflict:"domain"});
+    if(!error)oBlacklist.add(d);
+  }
+  return out;
 }
 
 async function prepareOutreachGroups(){
@@ -1308,9 +1352,10 @@ async function prepareOutreachGroups(){
     const itemsToAssign=[];
     let rrIdx=0, overflowDomains=0;
 
+    const remNoMap=new Map();
     const tryAssignDomainBundle=(domStr,emailList,isRem,fixedSender,parentSubj)=>{
       const dKey=cDom(domStr);
-      const activeEms=emailList.filter(e=>!alreadyHandled.has(e.toLowerCase()));
+      const activeEms=isRem?emailList:emailList.filter(e=>!alreadyHandled.has(e.toLowerCase()));
       if(!activeEms.length)return true;
       const needed=activeEms.length;
       let chosenSender=fixedSender||domainAssignedSender.get(dKey);
@@ -1344,6 +1389,7 @@ async function prepareOutreachGroups(){
           email:em,
           sender_email:chosenSender,
           is_reminder:Boolean(isRem),
+          reminder_no:isRem?(remNoMap.get(em.toLowerCase())||1):0,
           parent_subject:parentSubj||""
         });
       }
@@ -1351,9 +1397,12 @@ async function prepareOutreachGroups(){
     };
 
     if(mode!=="new"){
+      const blNow=await blacklistExhaustedDomains(schedDate);
+      if(blNow.length)toast(`${blNow.length} domain blacklist hue (6 reminders ke baad bhi reply nahi)`);
       const remByDom=new Map();
       for(const rm of findDue10DayReminders(schedDate)){
         const dk=cDom(rm.domain);
+        remNoMap.set(rm.email,rm.reminderNo);
         if(!remByDom.has(dk))remByDom.set(dk,{domain:rm.domain,sender:rm.preferredSender,subj:rm.parentSubject,emails:[]});
         remByDom.get(dk).emails.push(rm.email);
       }
@@ -1406,15 +1455,7 @@ function ensureGroupEdits(){
     return {
       title:`Email #${idx+1} - ${item.email||item.domain}`,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):built.subject,
-      body:item.is_reminder?cleanPitchText(`Hi there,
-
-I hope your day is going well.
-
-I am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.
-
-Best regards,
-Sami Kamal
-Z&U Link Building Agency`):built.body
+      body:item.is_reminder?reminderBodyText(item.domain,item.reminder_no):built.body
     };
   });
 }
@@ -1496,15 +1537,7 @@ async function scheduleAllGroups(){
     if(!item)continue;
     const rawSub=cleanPitchText(oGroupEdits[i].subject);
     const rawBody=cleanPitchText(oGroupEdits[i].body);
-    const remBody=cleanPitchText(`Hi there,
-
-I hope your day is going well.
-
-I am following up regarding ${item.domain}. Let me know if you want to check our current guest post list with traffic details and rates.
-
-Best regards,
-Sami Kamal
-Z&U Link Building Agency`);
+    const remBody=reminderBodyText(item.domain,item.reminder_no);
     payload.push({
       sender_email:item.sender_email,domain:item.domain,recipient_email:item.email,batch_label:batchLabel,group_no:i+1,
       subject:item.is_reminder&&item.parent_subject?cleanPitchText(item.parent_subject):rawSub,
