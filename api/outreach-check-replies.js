@@ -154,8 +154,9 @@ export async function actOnReply({ sb, sender, rows, reply, mailer, sheetLink })
   if (kind === "auto") {
     upd.error_msg = "Auto-reply";
   } else if (kind === "stop") {
-    const domain = cleanDom(reply.row.domain || (reply.row.recipient_email || "").split("@")[1]);
-    upd.error_msg = "Unsubscribed (auto)";
+  // Blacklist nahi karna — 30 din baad follow-up ke liye sirf note save karein
+  upd.error_msg = "Declined (re-pitch in 30d)";
+}
     if (domain) {
       await sb.from("outreach_blacklist").upsert({ domain, reason: "Unsubscribed" }, { onConflict: "domain" });
       const { data: pend } = await sb.from("outreach_queue").select("id,domain").eq("status", "pending").limit(5000);
