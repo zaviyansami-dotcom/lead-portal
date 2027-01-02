@@ -239,7 +239,6 @@ th,td{padding:9px 11px;border-bottom:1px solid var(--l);text-align:left;vertical
         <div class="kpi"><small>Total Emails Sent</small><div id="o-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-pend">0 Scheduled</small></div>
         <div class="kpi"><small>Total Replies Received</small><div id="o-rep" style="font-weight:800;font-size:18px;color:var(--w)">0</div><small id="o-bnc">0 Bounced</small></div>
         <div class="kpi"><small>Active Gmail Quota Today</small><div id="o-cap" style="font-weight:800;font-size:18px;color:var(--p)">0 / 0</div><small id="o-day">Auto Across All Active Gmails</small></div>
-<div class="kpi"><small>Unique Domains Emailed</small><div id="o-dom-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-dom-rem">0 Domains Left</small></div>
 <div class="kpi"><small>Unique Domains Emailed</small><div id="o-dom-sent" style="font-weight:800;font-size:18px;color:var(--ok)">0</div><small id="o-dom-rem">0 Domains Left</small><div id="o-days-left" style="font-size:11px;color:var(--p);font-weight:700;margin-top:4px">~0 Days Left</div></div>
 
       </div>
@@ -1260,14 +1259,14 @@ async function threadFollowupsNow(){
 const isHumanReplyRow=row=>row?.status==="replied"&&!/auto-reply|autoreply|out of office|vacation|automatic reply|mailer-daemon|delivery status/i.test(String(row.error_msg||"").toLowerCase());
 const normQ=r=>(r.status==="replied"&&!isHumanReplyRow(r))?{...r,status:"sent"}:r;
 
-const REMINDER_GAP_MS=6*86400000, MAX_REMINDERS=6;
+const REMINDER_GAP_MS=6*86400000, REPEAT_GAP_MS=30*86400000, FAST_REMINDERS=4;
 const REMINDER_COPY=[
   d=>`Hi there,\n\nI wanted to follow up on my earlier email about guest post and link placements for ${d}.\n\nI have a Google Sheet of sites that fit your category, with DR, monthly traffic, price and delivery time for each. Just reply "yes" and I'll send it over.`,
   d=>`Hi there,\n\nJust checking in, in case my last email got buried. I can share a short list of guest post sites relevant to ${d}, with DR, traffic and pricing, whenever it's useful.\n\nA simple "yes" is all I need.`,
   d=>`Hello,\n\nI know inboxes get busy, so a quick reminder about my earlier note. If guest posts or links could help ${d} rank better on Google, I'd be glad to send over the options and prices.\n\nJust reply "yes" and I'll share the sheet.`,
   d=>`Hi,\n\nFollowing up once more on the guest post options I mentioned for ${d}. The sheet is ready, so if you'd like to see the sites, DR, traffic and prices, just reply "yes".\n\nIf the timing isn't right, no problem at all.`,
   d=>`Hi there,\n\nA short reminder: I still have the guest post sheet ready for ${d}, with each site's DR, monthly traffic, price and turnaround time.\n\nWould you like me to send it? A quick "yes" is enough.`,
-  d=>`Hi,\n\nThis is my last note on this. If guest posts or links aren't a priority for ${d} right now, no worries and I won't email again. If you'd like the sheet of options, just reply "yes" and I'll send it straight away.`
+  d=>`Hi,\n\nJust checking back in on guest posts and link options for ${d}. If you'd like the sheet of options, just reply "yes" and I'll send it straight away.`
 ];
 function reminderBodyText(domain,n){
   const i=Math.min(Math.max(Number(n)||1,1),REMINDER_COPY.length)-1;
@@ -1290,42 +1289,24 @@ function clientReminderStates(){
   return m;
 }
 
-// har 6 din baad reminder, zyada se zyada 6 bar; jis ka human reply aa chuka ho usay nahi
+// pehle 4 reminders har 6 din baad, us ke baad har 30 din baad hamesha (reply/decline ke bawajood)
 function findDue10DayReminders(schedDate){
   const nowMs=Date.parse(schedDate+"T23:59:59+05:00");
-  const repliedDomains=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
   const reminders=[];
   for(const [rec,st] of clientReminderStates()){
-    if(!st.initial||st.pending||st.sentCount>=MAX_REMINDERS)continue;
+    if(!st.initial||st.pending)continue;
     const d=cDom(st.domain);
-    if(!d||oBlacklist.has(d)||BAD_EMAILS.has(rec)||repliedDomains.has(d)||!st.lastMs||(nowMs-st.lastMs)<REMINDER_GAP_MS)continue;
+    const waitMs=st.sentCount<FAST_REMINDERS?REMINDER_GAP_MS:REPEAT_GAP_MS;
+    if(!d||BAD_EMAILS.has(rec)||!st.lastMs||(nowMs-st.lastMs)<waitMs)continue;
     const subj=String(st.subj||"").trim();
     reminders.push({domain:st.domain,email:rec,isReminder:true,reminderNo:st.sentCount+1,preferredSender:st.sender,parentSubject:/^re:/i.test(subj)?subj:`Re: ${subj||"Guest post options"}`});
   }
   return reminders;
 }
 
-// 6 reminders ke baad bhi (aur 6 din ruk kar) reply na aaye to domain blacklist
-async function blacklistExhaustedDomains(schedDate){
-  const nowMs=Date.parse(schedDate+"T23:59:59+05:00");
-  const replied=new Set(oQueue.filter(isHumanReplyRow).map(r=>cDom(r.domain)));
-  const byDom=new Map();
-  for(const st of clientReminderStates().values()){
-    if(!st.initial)continue;
-    const d=cDom(st.domain);
-    if(!byDom.has(d))byDom.set(d,[]);
-    byDom.get(d).push(st);
-  }
-  const out=[];
-  for(const [d,list] of byDom){
-    if(!d||oBlacklist.has(d)||replied.has(d)||!list.length)continue;
-    if(list.every(st=>!st.pending&&st.sentCount>=MAX_REMINDERS&&(nowMs-st.lastMs)>=REMINDER_GAP_MS))out.push(d);
-  }
-  for(const d of out){
-    const{error}=await sb.from("outreach_blacklist").upsert({domain:d,reason:"No reply after 6 reminders"},{onConflict:"domain"});
-    if(!error)oBlacklist.add(d);
-  }
-  return out;
+// Auto-blacklist band: 4 reminders (6d) ke baad har 30 din baad forever follow-up jayega
+async function blacklistExhaustedDomains(){
+  return [];
 }
 
 async function prepareOutreachGroups(){
@@ -1705,49 +1686,4 @@ async function autoRun(force){
     }
     const st=new Date(nowMs()+2*60000);
     $("o-start").value=khiInput(st.getTime());
-    $("o-blabel").value=`Batch ${new Date().toLocaleDateString("en-GB",{timeZone:KHI_TZ})} (Auto)`;
-    await prepareOutreachGroups();
-    if(!oGroups.length){
-      c.done=today;autoStore(c);
-      autoStatus(`${today}: koi eligible email nahi mili ya aaj ki Gmail limit poori hai. Kal dobara chalega.`);
-      return;
-    }
-    const n=oGroups.length;
-    await scheduleAllGroups();
-    if(oGroups.length){
-      autoTries++;
-      autoStatus(`Schedule nahi ho saka (koshish ${autoTries}/3). Upar ka message dekhein.`);
-      if(autoTries>=3){c.done=today;autoStore(c);autoStatus(`${today}: 3 koshishon ke baad ruk gaya. Haath se batch load karein aur error dekhein.`)}
-      return;
-    }
-    autoTries=0;c.done=today;autoStore(c);
-    autoStatus(`${today} ${new Date().toLocaleTimeString("en-GB",{timeZone:KHI_TZ}).slice(0,5)}: ${n} emails khud schedule ho gayin.`);
-  }catch(e){
-    autoStatus("Auto error: "+(e?.message||e));
-  }finally{
-    autoBusy=false;
-  }
-}
-async function autoTick(){
-  const c=autoCfg();
-  if(!c.on||autoBusy||!u||!canAccessOutreach())return;
-  const now=new Date(nowMs());
-  if(c.done===localYMD(now)||khiHour(now)<c.hr)return;
-  if(autoTries>=3)return;
-  await autoRun(false);
-}
-setInterval(autoTick,60000);
-const khiClockFmt=new Intl.DateTimeFormat("en-GB",{timeZone:KHI_TZ,weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
-function tickClock(){const el=document.getElementById("khi-clock");if(el)el.innerText="Karachi (PKT): "+khiClockFmt.format(new Date(nowMs()))}
-setInterval(tickClock,1000);tickClock();
-syncClock().then(()=>{tickClock();setInterval(syncClock,600000)});
-
-setInterval(()=>{
-  if(canAccessOutreach()&&(activeTab==="out"?oQueue.some(r=>r.status==="pending"&&new Date(r.scheduled_at)<=new Date()):autoCfg().on)){
-    fetch("/api/outreach-send").then(r=>r.json()).then(j=>{if(j?.sent>0)initOutreach()}).catch(()=>{});
-  }
-},30000);
-</script>
-<div id="khi-clock" style="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(15,23,42,.9);color:#e2e8f0;padding:5px 11px;border-radius:999px;font:600 12px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none">Karachi: --</div>
-</body>
-</html>
+    $("o-blabel").value=`Batch ${new Date().toLocaleDateStri
