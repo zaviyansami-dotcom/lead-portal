@@ -25,7 +25,8 @@ export const config = { maxDuration: 30 };
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 const WAIT_DAYS = 6;  // meri last reply ke kitne din baad follow-up
-const MAX_AGE_DAYS = 45; // is se purani threads ko follow-up nahi
+const REPEAT_DAYS = 30; // is ke baad har 30 din baad dobara follow-up
+const MAX_AGE_DAYS = 365; // 30-din recurring follow-up ke liye lambi limit
 const MAX_PER_RUN = 5; // ek run me zyada se zyada kitne send (Gmail safety + 30s limit)
 const TIME_BUDGET_MS = 24000;
 const SENDER_NAME = process.env.SENDER_NAME || "Sami Kamal";
@@ -212,9 +213,20 @@ async function processSender(sender, ctx, opts) {
     return ns && bySubject.has(ns) ? bySubject.get(ns) : null;
   };
 
-  // 2) pehle se bheje / skip hue
-  const { data: done } = await sb.from("outreach_thread_followups").select("domain,status,created_at").eq("sender_email", sender.email);
-  const doneKeys = new Set((done || []).filter((d) => d.status !== "failed").map((d) => d.domain));
+  // 2) pichle follow-ups (30 din guzarne par dobara due hoga)
+  const { data: done } = await sb
+    .from("outreach_thread_followups")
+    .select("domain,recipient_email,status,sent_at,created_at")
+    .eq("sender_email", sender.email);
+  const lastFollowupByKey = new Map();
+  for (const d of done || []) {
+    if (d.status !== "sent") continue;
+    const k = d.domain;
+    const t = new Date(d.sent_at || d.created_at || 0).getTime();
+    if (!lastFollowupByKey.has(k) || t > lastFollowupByKey.get(k)) {
+      lastFollowupByKey.set(k, t);
+    }
+  }
 
   const client = new ImapFlow({
     host: "imap.gmail.com", port: 993, secure: true,
@@ -239,7 +251,7 @@ async function processSender(sender, ctx, opts) {
             if (!addrs.length || !env.date) continue;
             res.scanned++;
             const key = keyFor(addrs, env.subject);
-            if (!key || doneKeys.has(key) || ctx.blacklist.has(key)) continue;
+            if (!key || (lastFollowupByKey.get(key) && (now - lastFollowupByKey.get(key) < REPEAT_DAYS * 86400000))) continue;
             const d = new Date(env.date);
             const prev = lastMineByKey.get(key);
             if (!prev || d > prev.date) {
@@ -288,19 +300,7 @@ async function processSender(sender, ctx, opts) {
           due.push({ ...c, theirs });
         }
 
-        // jis ne "not interested / unsubscribe" likha ho usay follow-up nahi
-        for (const c of [...due]) {
-          const one = await client.fetchOne(c.theirs.uid, { source: true }, { uid: true });
-          const txt = stripQuoted(plainText(one?.source ? one.source.toString("utf8") : "")).slice(0, 2500);
-          if (DECLINED.test(txt)) {
-            due.splice(due.indexOf(c), 1);
-            res.skipped++;
-            if (!opts.dryRun) await sb.from("outreach_thread_followups").insert({
-              sender_email: sender.email, domain: c.key, recipient_email: c.to[0], subject: c.subject,
-              last_message_id: c.messageId, last_my_at: c.date.toISOString(), status: "skipped", error_msg: "They declined / unsubscribe",
-            });
-          }
-        }
+        // Declined/unsubscribe ko skip nahi karna — 30 din baad dobara follow-up jayega
       } finally { lock.release(); }
     }
 
