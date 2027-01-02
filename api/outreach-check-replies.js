@@ -154,15 +154,8 @@ export async function actOnReply({ sb, sender, rows, reply, mailer, sheetLink })
   if (kind === "auto") {
     upd.error_msg = "Auto-reply";
   } else if (kind === "stop") {
-  // Blacklist nahi karna — 30 din baad follow-up ke liye sirf note save karein
-  upd.error_msg = "Declined (re-pitch in 30d)";
-}
-    if (domain) {
-      await sb.from("outreach_blacklist").upsert({ domain, reason: "Unsubscribed" }, { onConflict: "domain" });
-      const { data: pend } = await sb.from("outreach_queue").select("id,domain").eq("status", "pending").limit(5000);
-      const ids = (pend || []).filter((p) => cleanDom(p.domain) === domain).map((p) => p.id);
-      if (ids.length) await sb.from("outreach_queue").update({ status: "bounced", error_msg: "Unsubscribed (skipped)" }).in("id", ids).eq("status", "pending");
-    }
+    // Blacklist nahi karna — 30 din baad follow-up ke liye sirf note save karein
+    upd.error_msg = "Declined (re-pitch in 30d)";
   } else if (kind === "yes") {
     if (!sheetLink) {
       upd.error_msg = "NEEDS REPLY: send sheet (SHEET_LINK not set)";
