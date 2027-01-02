@@ -490,7 +490,7 @@ const hnd=()=>(realAdmin&&imp)?canonName(imp).toLowerCase():canonName((u?.email|
 const disp=()=>canonName(hnd());
 const canEditRow=r=>admin||sameMember(r?.added_by,hnd());
 const canAccessOutreach=()=>realAdmin||isQamar;
-const fmtMsg=s=>capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
+const fmtMsg=s=>/^Filhal /.test(s)?s:capWords(String(s||"").replace(/sites_domain_key/gi,"Domain Already Exists").replace(/duplicate key value violates unique constraint/gi,"Domain Already Exists"));
 const cDom=s=>String(s||"").trim().toLowerCase().replace(/^mailto:/i,"").replace(/^(https?:\/\/)+/i,"").replace(/^www\./i,"").split(/[\/?#\s]/)[0].replace(/\.+$/,"");
 const checkSiteAlive=d=>fetch(`/api/check-site?domain=${encodeURIComponent(d)}`).then(x=>x.json()).then(j=>!!j?.alive).catch(()=>false);
 
